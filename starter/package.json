@@ -11,6 +11,7 @@
     "mock": "node scripts/mock-woo.mjs",
     "mock:shopify": "MOCK_PLATFORM=shopify node scripts/mock-woo.mjs",
     "theme": "node scripts/build-theme.mjs",
+    "hero": "node scripts/make-hero.mjs",
     "tones": "node scripts/tones.mjs",
     "dev": "astro dev",
     "check": "astro check",
@@ -36,6 +37,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "axe-core": "^4.14.1",
     "cf": "^1.4.0",
     "typescript": "^6.0.3"
   }

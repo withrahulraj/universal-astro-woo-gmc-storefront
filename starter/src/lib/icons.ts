@@ -24,7 +24,11 @@ import heart from 'lucide-static/icons/heart.svg?raw';
 import zap from 'lucide-static/icons/zap.svg?raw';
 import droplets from 'lucide-static/icons/droplets.svg?raw';
 
+// About a hundred more for clothing, care, lighting, furniture, flooring, tools, beauty, pets and so on: kit/icons/niche (Tabler, MIT). The list is in docs/icons.md.
+const niche = Object.fromEntries(Object.entries(import.meta.glob<string>('../../kit/icons/niche/*.svg', { query: '?raw', import: 'default', eager: true })).map(([f, svg]) => [f.split('/').pop()!.slice(0, -4), svg]));
+
 export const icons: Record<string, string> = {
+  ...niche,
   bag, menu, x, search, truck, returns, lock, mail, phone, pin, clock, arrow, minus, plus,
   ruler, leaf, wrench, layers, box, headset, heart, zap, droplets,
 };

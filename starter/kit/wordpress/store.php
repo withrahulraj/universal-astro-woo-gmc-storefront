@@ -61,6 +61,8 @@ function st_elements() {
 						$row .= '<a href="' . esc_url( $p->get_permalink() ) . '" aria-label="' . esc_attr( $p->get_name() ) . '">' . st_photo( $p->get_image_id(), '34vw', true, $p->get_name() ) . '</a>';
 					}
 					$html .= '<div class="' . ( 'row' === $a['style'] ? 'st-hero-row' : 'st-hero-four' ) . '">' . $row . '</div>';
+				} elseif ( ! $a['image'] && ! empty( pp_design()['hero']['asset'] ) ) {
+					$html .= '<picture class="st-photo is-made"><source media="(max-width: 47.99rem)" srcset="' . esc_url( plugins_url( 'st-hero-phone.webp', __FILE__ ) ) . '"><img src="' . esc_url( plugins_url( pp_design()['hero']['asset'], __FILE__ ) ) . '" alt="' . esc_attr( pp_design()['hero']['assetAlt'] ) . '" width="2400" height="1200" fetchpriority="high"></picture>';
 				} else {
 					$id    = $a['image'] ? absint( $a['image'] ) : ( $items ? $items[0]->get_image_id() : 0 );
 					$html .= st_photo( $id, '(min-width: 62rem) 55vw, 100vw', true, $a['image'] || ! $items ? null : $items[0]->get_name() );

@@ -43,8 +43,9 @@ One file holds the whole store. `null` means unknown: the site leaves that line 
 | `copy.categoryIntros` | `{ "category-address": "Two or three sentences" }`. Used when the store has no category text |
 | `copy.guides` | `[{ "slug", "title", "summary", "sections": [{ "heading", "body" }], "link": { "label", "href" } }]` |
 | `copy.info` | Picture-and-text blocks: `[{ "heading", "body", "points": [], "slug": "product whose photo to use" or "image": "/file.webp", "alt", "link": { "label", "href" } }]` |
-| `copy.values` | `[{ "icon": "truck", "title": "...", "body": "..." }]`. Icon names are in `src/lib/icons.ts` |
+| `copy.values` | `[{ "icon": "truck", "title": "...", "body": "..." }]`. Icon names are in `docs/icons.md` |
 | `copy.faq` | `[{ "q": "...", "a": "..." }]` |
+| `copy.heroImage`, `heroImageAlt` | Set by `npm run hero`, or your own file in `public/`. `null` shows the first hero product |
 | `copy.heroProducts` | Product addresses for the first screen, strongest photo first. Three for `collage`, four for `mosaic` |
 | `copy.featuredProducts` | Up to eight product addresses for the featured row. Empty means the most popular |
 | `copy.categoryNames` | Short menu labels: `{ "colorful-knitwear-cardigans": "Knitwear" }` |

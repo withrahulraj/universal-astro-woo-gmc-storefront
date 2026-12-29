@@ -21,6 +21,7 @@ If a gallery asks for payment or sign-in, move on to the next one.
 | Source | Good for |
 |---|---|
 | [ecomm.design](https://ecomm.design) | More than 4,000 online stores, sorted by platform and category. **Start here** |
+| [Stores built with Shopify themes](https://themes.shopify.com/websites) | Real stores with a filter by industry. Shows what a theme can look like with good photos |
 | [Lapa Ninja, e-commerce](https://www.lapa.ninja/category/ecommerce/) | Nearly 1,000 full-page pictures of store home pages |
 | [SiteInspire](https://www.siteinspire.com) | Carefully chosen sites. Has an e-commerce category |
 | [Land-book](https://land-book.com) | New work every day. The free plan limits filters |

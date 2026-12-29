@@ -8,7 +8,9 @@ const withPics = products.filter((p) => p.images[0]);
 const heading = copy.heroHeading ?? store.tagline ?? store.name;
 const facts = [shippingLine(), returnsLine()].filter(Boolean);
 const lead = withPics[0];
-const src = copy.heroImage ?? lead?.images[0].src;
+// Pictures made by "npm run hero" come in two shapes: wide with room for the text, and upright with the product in the middle.
+const made = copy.heroImage === '/hero.webp';
+const src = made && !['cover', 'editorial'].includes(design.hero) ? '/hero-phone.webp' : copy.heroImage ?? lead?.images[0].src;
 const alt = copy.heroImage ? copy.heroImageAlt : (lead?.images[0].alt || lead?.name || '');
 const srcset = copy.heroImage ? undefined : lead?.images[0].srcset || undefined;
 ---
@@ -18,7 +20,7 @@ const srcset = copy.heroImage ? undefined : lead?.images[0].srcset || undefined;
       <h1 class="h-xl">{heading}</h1>
       <div class="lg:pb-2">{copy.heroBody && <p class="text-lg text-muted">{copy.heroBody}</p>}<a href="/shop" class="btn mt-6">{copy.heroCta}</a></div>
     </div>
-    {src && <img src={src} srcset={srcset} sizes="100vw" alt={alt} class="mt-10 aspect-[4/3] w-full rounded-card object-cover lg:aspect-[21/9]" fetchpriority="high" width="1600" height="686" />}
+    {src && <picture>{made && <source media="(max-width: 639px)" srcset="/hero-phone.webp" />}<img src={src} srcset={srcset} sizes="100vw" alt={alt} class:list={['mt-10 w-full rounded-card object-cover', made ? 'aspect-[4/5] sm:aspect-[2/1]' : 'aspect-[4/3] lg:aspect-[21/9]']} fetchpriority="high" width="1600" height="800" /></picture>}
   </section>
 )}
 {design.hero === 'mosaic' && (
@@ -35,7 +37,7 @@ const srcset = copy.heroImage ? undefined : lead?.images[0].srcset || undefined;
 )}
 {design.hero === 'cover' && src && (
   <section class="relative lg:flex lg:min-h-[min(46rem,86vh)] lg:items-end">
-    <img src={src} srcset={srcset} sizes="100vw" alt={alt} class="aspect-[4/5] w-full object-cover sm:aspect-[16/10] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full" fetchpriority="high" width="1800" height="1100" />
+    <picture>{made && <source media="(max-width: 639px)" srcset="/hero-phone.webp" />}<img src={src} srcset={srcset} sizes="100vw" alt={alt} class:list={['aspect-[4/5] w-full object-cover sm:aspect-[16/10] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full', made && 'sm:object-right']} fetchpriority="high" width="1800" height="1100" /></picture>
     <div class="wrap relative -mt-16 lg:mt-0 lg:pb-12">
       <div class="rounded-card bg-bg p-7 lg:max-w-2xl lg:p-12">
         <h1 class="h-xl">{heading}</h1>
@@ -68,6 +70,6 @@ const srcset = copy.heroImage ? undefined : lead?.images[0].srcset || undefined;
       <div class="mt-8"><a href="/shop" class="btn">{copy.heroCta}</a></div>
       {facts.length > 0 && <p class="mt-8 text-muted">{facts.join('. ')}.</p>}
     </div>
-    {src && <div class="relative aspect-[4/3] bg-surface lg:aspect-auto"><img src={src} srcset={srcset} sizes="(min-width:1024px) 50vw, 100vw" alt={alt} class="pic lg:absolute lg:inset-0" fetchpriority="high" width="1200" height="900" /></div>}
+    {src && <div class:list={['relative bg-surface lg:aspect-auto', made ? 'aspect-[4/5] sm:aspect-[4/3]' : 'aspect-[4/3]']}><picture>{made && <source media="(min-width: 640px)" srcset="/hero.webp" />}<img src={src} srcset={srcset} sizes="(min-width:1024px) 50vw, 100vw" alt={alt} class:list={['pic lg:absolute lg:inset-0', made && 'sm:object-right']} fetchpriority="high" width="1200" height="900" /></picture></div>}
   </section>
 )}

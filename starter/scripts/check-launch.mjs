@@ -48,7 +48,7 @@ for (const [k, ok] of Object.entries({ gallery: ['stage', 'mosaic', 'thumbs', 's
 for (const [s, ok, how] of [['spotlight', c.copy.spotlight, 'copy.spotlight'], ['colors', c.copy.colors.length > 2, 'three or more copy.colors'], ['lookbook', c.copy.lookbook.length > 2, 'three copy.lookbook entries'], ['info', c.copy.info.length > 0, 'copy.info']]) if (c.design.sections.includes(s) && !ok) fix.push(`section "${s}" is on but empty: fill ${how}, or take it out of design.sections`);
 if (['collage', 'mosaic'].includes(c.design.hero) && !(c.copy.heroProducts?.length >= 3)) fix.push('choose the products for the first screen: put 3 slugs (4 for mosaic) with the strongest photos in copy.heroProducts');
 const icons = new Set([...readFileSync(`${root}src/lib/icons.ts`, 'utf8').split('export const icons')[1].matchAll(/\b([a-z]+)\b(?=,)/g)].map((m) => m[1]));
-for (const v of c.copy.values) if (!icons.has(v.icon)) fix.push(`copy.values icon "${v.icon}" is not in src/lib/icons.ts`);
+for (const v of c.copy.values) if (!icons.has(v.icon) && !existsSync(`${root}kit/icons/niche/${v.icon}.svg`)) fix.push(`copy.values icon "${v.icon}" does not exist. Names are in docs/icons.md`);
 if (!['astro', 'shopify', 'wordpress'].includes(c.target ?? 'astro')) fix.push('target must be "astro", "shopify" or "wordpress"');
 if (!['woocommerce', 'shopify'].includes(c.platform)) fix.push('platform must be "woocommerce" or "shopify"');
 const words = JSON.stringify({ ...c, design: null });

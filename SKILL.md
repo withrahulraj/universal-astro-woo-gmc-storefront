@@ -68,7 +68,7 @@ npm run inspect -- https://THE-STORE-LINK
 
 **3. Research.** Follow `docs/content.md`: five competitors, at least three of them small stores, the must-have features, ten buyer questions. Then `docs/inspiration.md`: three design references. Write all of it in `research.json`.
 
-**4. Design.** Read `docs/page-plan.md` and decide for this store what goes on each page: which image, which information, which trust facts. Read `docs/niches.md` and `docs/design.md`, write the brief, run `npm run design -- suggest`, then `npm run design -- PRESET`. Tune colours, fonts and layout in `store.config.json` until they belong to this store. Choose the first-screen photos yourself in `copy.heroProducts`. Use at least two of the richer sections: `spotlight`, `lookbook`, `colors`. If you change a font, run `npm run design` again without a name.
+**4. Design.** Read `docs/page-plan.md` and decide for this store what goes on each page: which image, which information, which trust facts. Read `docs/niches.md` and `docs/design.md`, write the brief, run `npm run design -- suggest`, then `npm run design -- PRESET`. Tune colours, fonts and layout in `store.config.json` until they belong to this store. Choose the first-screen photos yourself in `copy.heroProducts`, and make the picture with `npm run hero` (`docs/hero-image.md`). Use at least two of the richer sections: `spotlight`, `lookbook`, `colors`. If you change a font, run `npm run design` again without a name.
 
 **5. Content.** Fill in the rest of `store.config.json` (`docs/config.md`): home, category introductions, a buying guide, FAQ, About, and the facts for the policies, payment and tracking pages. The policy pages are written from those facts; `docs/policy-format.md` shows their format and what to add by hand. Then the product page: `docs/product-page.md`. Leave unknown owner facts as `null` and ask for them in one message.
 
@@ -114,6 +114,9 @@ Follow `docs/score.md`: fix, look at the pictures, write the round, improve the 
 | What goes where: images, information, trust strip | `docs/page-plan.md` |
 | The 100-point score and the loop | `docs/score.md` |
 | Choose colours, type, layout; score the look | `docs/design.md` |
+| Make the first-screen picture from the store's own photos | `docs/hero-image.md` |
+| A hundred icons by kind of product | `docs/icons.md` |
+| Speed, SEO, accessibility and design guides by other experts | `library/README.md` |
 | Which direction for which products, and how stores stay different | `docs/niches.md` |
 | The order of work, role by role | `docs/roles.md` |
 | Product page, and how descriptions feed it | `docs/product-page.md` |

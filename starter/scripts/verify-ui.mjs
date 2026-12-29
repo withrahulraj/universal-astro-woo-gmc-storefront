@@ -3,6 +3,7 @@
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
+import { accessFaults } from './access.mjs';
 import { faintText } from './contrast.mjs';
 import { buildId, root, saveReport } from './lib.mjs';
 const audit = readFileSync(new URL('./audit-page.js', import.meta.url), 'utf8');
@@ -53,6 +54,7 @@ for (const [device, viewport] of [['phone', { width: 390, height: 844 }], ['desk
     await open(p);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     for (const f of await faint()) bad(f);
+    if (device === 'desktop') for (const f of await accessFaults(page)) bad(f);
     if (wide > 1) bad(`scrolls sideways by ${wide}px`);
     await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } scrollTo(0, 0); });
     await page.waitForLoadState('networkidle').catch(() => {});

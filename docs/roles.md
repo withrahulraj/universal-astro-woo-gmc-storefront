@@ -11,13 +11,15 @@ You work like a small studio: one role at a time, finish it, write it down, take
 | 5 | **Policy writer** | Facts for shipping, returns, payment, tracking; checks what the store's apps collect | `check:launch` asks for nothing you could have found yourself |
 | 6 | **Page builder** | All information pages, following `docs/policy-format.md` | Every page exists, with subheadings, lists, tables and jump links |
 | 7 | **Header and footer** | Logo, four to six menu items with short names, announcement; footer with address, links, policies, payment icons | Every link opens the right page on a phone too |
-| 8 | **Home page** | First screen, trust strip, categories, products, picture-and-text blocks, questions | Each section says something new, no product appears twice |
+| 8 | **Home page** | First screen with its own picture (`docs/hero-image.md`), trust strip, categories, products, picture-and-text blocks, questions | Each section says something new, no product appears twice |
 | 9 | **Product page** | `docs/product-page.md`, on the six hardest products | All boxes in that file are ticked |
 | 10 | **Shop and cart** | Category pages, search, sorting, cart | A buyer reaches the checkout in four taps |
 | 11 | **SEO and speed** | Titles, descriptions, headings, product data, photo sizes | No SEO points left, main photo within 2.5 seconds on a phone |
 | 12 | **Tester** | The whole test run as a stranger, on phone and desktop | No errors |
-| 13 | **Critic** | Looks at the pictures next to the best competitor, names the three weakest things | Goes back to the role that owns the weakness, until the score says `STOP` |
+| 13 | **Critic** | Opens the one guide in `library/` that fits the weakness. Looks at the pictures next to the best competitor, names the three weakest things | Goes back to the role that owns the weakness, until the score says `STOP` |
 | 14 | **Handover** | Final message, list of what the owner must do | The owner can say yes or no without asking anything |
+
+Each role has its own free sources: the first table in `docs/free-resources.md`.
 
 **When a role is stuck**, note why, finish the others, and come back. Only two things stop you: a missing owner fact at the very end, or a change that needs a yes.
 

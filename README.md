@@ -28,6 +28,7 @@ Design this store: https://
 | `SKILL.md` | The master prompt |
 | `starter/` | A complete store: home, shop, collections, search, product pages with options, cart, contact, about, order tracking, FAQ, buying guides, five policies, real reviews, payment icons, 404, sitemap and Google feed |
 | `starter/kit/` | The same design for Shopify (Dawn sections) and WordPress (plugin with UX Builder elements), and the shared product page |
+| `library/` | Guides on speed, SEO, accessibility and design by Addy Osmani, Vercel and Anthropic, with their licences |
 | `starter/design-presets.json` | Thirteen starting designs for different kinds of products |
 | `starter/scripts/` | Store reader, design tool, link, button, contrast and weight tests, launch check, mock stores |
 | `docs/` | Order of work by role, product page, policy format, Shopify and Flatsome guides, competitor research and content, the 100-point score, free design inspiration, design guide, working in the owner's browser, Merchant Center rules with sources, free icons, fonts and photos, quality gates, deployment |

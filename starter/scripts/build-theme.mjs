@@ -31,7 +31,7 @@ const facts = [
 const svg = (n) => read(`icons/${n}.svg`).replace(/<!--[\s\S]*?-->/g, '').replace('<svg', '<svg aria-hidden="true"').replace(/\s+/g, ' ').trim();
 const factItems = facts.map((f) => `<li>${svg(f.icon)}<div><b><a href="${f.href}">${esc(f.text)}</a></b>${f.detail ? `<span>${esc(f.detail)}</span>` : ''}</div></li>`).join('');
 
-const lucide = (n) => { const f = `${root}node_modules/lucide-static/icons/${{ returns: 'undo-2', pin: 'map-pin', box: 'package', arrow: 'arrow-right', bag: 'shopping-bag' }[n] ?? n}.svg`; return existsSync(f) ? readFileSync(f, 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/\sclass="[^"]*"/, '').replace('<svg', '<svg aria-hidden="true"').replace(/\s+/g, ' ').trim() : ''; };
+const lucide = (n) => { const f0 = `${root}node_modules/lucide-static/icons/${{ returns: 'undo-2', pin: 'map-pin', box: 'package', arrow: 'arrow-right', bag: 'shopping-bag' }[n] ?? n}.svg`, own = `${root}kit/icons/niche/${n}.svg`, f = existsSync(own) ? own : f0; return existsSync(f) ? readFileSync(f, 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/\sclass="[^"]*"/, '').replace('<svg', '<svg aria-hidden="true"').replace(/\s+/g, ' ').trim() : ''; };
 const valuesHtml = c.copy.values.length ? `<ul>${c.copy.values.slice(0, 4).map((x) => `<li>${lucide(x.icon)}<h3>${esc(x.title)}</h3><p>${esc(x.body)}</p></li>`).join('')}</ul>` : '';
 
 // Pages
@@ -70,6 +70,11 @@ const px = (t) => t.replace(/@media[^{]*\{|(-?\d*\.?\d+)rem\b/g, (m, n) => (n ==
 const css = (...files) => strong(px(vars + files.map(read).join('\n')));
 const code = buildId();
 
+const heroStyle = { cover: 'cover', collage: 'row', mosaic: 'mosaic', editorial: 'editorial' }[d.hero] ?? 'stage', heroCount = { row: 3, mosaic: 4 }[heroStyle] ?? 0;
+// A picture made by "npm run hero", or a mood photo in public/, travels with the theme.
+const heroFile = c.copy.heroImage?.startsWith('/') && existsSync(`${root}public${c.copy.heroImage}`) ? c.copy.heroImage.slice(1) : null, made = heroFile === 'hero.webp';
+// The layout with text and one photo shows the upright picture, the others the wide one.
+const heroAsset = heroFile ? [['st-hero.webp', `${root}public/${made && heroStyle === 'stage' ? 'hero-phone.webp' : heroFile}`], ['st-hero-phone.webp', `${root}public/${made ? 'hero-phone.webp' : heroFile}`]] : [];
 const out = `${root}theme/${target}`;
 rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
 const put = (f, t) => { mkdirSync(`${out}/${f}`.replace(/\/[^/]*$/, ''), { recursive: true }); writeFileSync(`${out}/${f}`, t); };
@@ -78,7 +83,6 @@ const walk = (dir) => readdirSync(dir, { recursive: true }).map(String).filter((
 // Home sections, in the order chosen for this store
 const profile = existsSync(`${root}store-profile.json`) ? JSON.parse(readFileSync(`${root}store-profile.json`, 'utf8')) : {};
 const cats = (profile.categories ?? []).filter((x) => x.slug && !/^(all|frontpage|uncategorized)$/.test(x.slug)).slice(0, 4);
-const heroStyle = { cover: 'cover', collage: 'row', mosaic: 'mosaic', editorial: 'editorial' }[d.hero] ?? 'stage', heroCount = { row: 3, mosaic: 4 }[heroStyle] ?? 0;
 const inset = parseFloat(d.radius) * (d.radius.includes('rem') ? 16 : 1) >= 8;
 const heroProducts = c.copy.heroProducts ?? [], order = [...new Set(d.sections.map((x) => ({ trust: 'facts', featured: 'products', info: 'story', spotlight: 'story', lookbook: 'look', reviews: null }[x] === undefined ? x : { trust: 'facts', featured: 'products', info: 'story', spotlight: 'story', lookbook: 'look' }[x])).filter(Boolean))];
 const stories = [...c.copy.info.map((x) => ({ heading: x.heading, text: x.body, points: x.points ?? [], product: x.slug ?? '', label: x.link?.label ?? '', link: x.link?.href ?? '' })), ...(c.copy.spotlight ? [{ heading: c.copy.spotlight.heading, text: c.copy.spotlight.body, points: [], product: c.copy.spotlight.slug, label: '', link: '', strong: true }] : []), ...(c.copy.storyHeading ? [{ heading: c.copy.storyHeading, text: c.copy.storyBody ?? '', points: [], product: heroProducts[1] ?? '', label: '', link: '' }] : [])].slice(0, 4);
@@ -104,10 +108,10 @@ if (target === 'shopify') {
     put(`sections/${f}`, t);
   }
   put('assets/pp-page.css', css('design/page.css', 'design/breakout.css', 'shopify/shopify.css'));
-  put('assets/pp-page.js', `${read('design/tone.js')}\n${read('design/page.js')}`);
+  put('assets/pp-page.js', `${read('design/tone.js')}\n${read('design/page.js')}\n${read('design/care.js')}`);
   put('assets/st-store.css', `${fontCss.join('\n')}\n:root { --font-body-family: ${fam(d.fonts.body)}; --font-heading-family: ${fam(d.fonts.display)}; --font-heading-weight: ${d.displayWeight}; }\n${read('shopify/dawn.css').replaceAll('VAR_TRACKING', d.displayTracking).replaceAll('VAR_CASE', d.displayCase).replaceAll('VAR_LINE', v.line).replaceAll('VAR_RADIUS', d.radius)}\n${css('design/store.css', 'design/breakout.css')}`);
   put('assets/st-tone.js', read('design/tone.js'));
-  for (const [f, src] of fontFiles) cpSync(src, `${out}/assets/${f}`);
+  for (const [f, src] of [...fontFiles, ...heroAsset]) cpSync(src, `${out}/assets/${f}`);
   let layout = readFileSync(`${out}/layout/theme.liquid`, 'utf8');
   if (!layout.includes('st-store.css')) layout = layout.replace('</head>', "    {{ 'st-store.css' | asset_url | stylesheet_tag }}\n    <script src=\"{{ 'st-tone.js' | asset_url }}\" defer=\"defer\"></script>\n  </head>");
   put('layout/theme.liquid', layout);
@@ -121,7 +125,7 @@ if (target === 'shopify') {
 
   const sec = (type, settings, blocks = []) => ({ type, ...(blocks.length ? { blocks: Object.fromEntries(blocks.map((b, i) => [`b${i + 1}`, b])), block_order: blocks.map((_, i) => `b${i + 1}`) } : {}), settings });
   const make = {
-    hero: () => [sec('st-hero', { style: heroStyle, heading: c.copy.heroHeading, text: c.copy.heroBody ?? '', label: c.copy.heroCta ?? '', link: 'shopify://collections/all', product: heroProducts[0] ?? '' }, heroCount ? heroProducts.slice(0, heroCount).map((p) => ({ type: 'product', settings: { product: p } })) : [])],
+    hero: () => [sec('st-hero', { style: heroStyle, heading: c.copy.heroHeading, text: c.copy.heroBody ?? '', label: c.copy.heroCta ?? '', link: 'shopify://collections/all', product: heroProducts[0] ?? '', asset: heroAsset.length && !heroCount ? 'st-hero.webp' : '', asset_alt: heroAsset.length ? c.copy.heroImageAlt : '' }, heroCount ? heroProducts.slice(0, heroCount).map((p) => ({ type: 'product', settings: { product: p } })) : [])],
     facts: () => (facts.length ? [sec('st-facts', {})] : []),
     categories: () => (cats.length > 1 ? [sec('st-categories', { style: d.categories, heading: words.categories }, cats.map((x) => ({ type: 'group', settings: { collection: x.slug, name: c.copy.categoryNames[x.slug] ?? '' } })))] : []),
     products: () => [sec('st-products', { heading: words.products, all: words.all, collection: 'all', style: d.featured, card: d.card, count: d.featured === 'feature' ? 5 : 8 })],
@@ -149,17 +153,17 @@ if (target === 'shopify') {
   const map = Object.fromEntries([...readFileSync(`${root}src/lib/payments.ts`, 'utf8').matchAll(/(?:'([^']+)'|(\w+)): '(\w+)'/g)].map((m) => [m[1] ?? m[2], m[3]]));
   for (const p of c.payments) if (map[p.toLowerCase()]) paymentFiles[p] = `${map[p.toLowerCase()]}.svg`;
   for (const f of readdirSync(`${root}kit/wordpress`)) if (/\.(php|js)$/.test(f)) put(`${P}/${f}`, read(`wordpress/${f}`));
-  put(`${P}/page.css`, css('design/page.css', 'design/breakout.css', 'wordpress/woo.css')); put(`${P}/page.js`, read('design/page.js')); put(`${P}/tone.js`, read('design/tone.js'));
+  put(`${P}/page.css`, css('design/page.css', 'design/breakout.css', 'wordpress/woo.css')); put(`${P}/page.js`, `${read('design/page.js')}\n${read('design/care.js')}`); put(`${P}/tone.js`, read('design/tone.js'));
   put(`${P}/store.css`, `${fontCss.join('\n')}\n${read('wordpress/theme.css').replace(/VAR_(\w+)/g, (m, x) => ({ BODY: fam(d.fonts.body), DISPLAY: fam(d.fonts.display), WEIGHT: d.displayWeight, TRACKING: d.displayTracking, CASE: d.displayCase, LINE: v.line, INK: v.ink, BG: v.bg, SURFACE: v.surface, ACCENT: v.accent, ACCENTINK: v.accentInk, MUTED: v.muted, RADIUS: d.radius })[x] ?? m)}\n${css('design/store.css', 'design/breakout.css')}`);
-  for (const [f, src] of fontFiles) cpSync(src, `${out}/${P}/${f}`);
+  for (const [f, src] of [...fontFiles, ...heroAsset]) cpSync(src, `${out}/${P}/${f}`);
   put(`${P}/design.json`, JSON.stringify({
     build: code, name: c.name, description: c.description ?? c.copy.heroBody ?? '', categoryIntros: c.copy.categoryIntros ?? {}, layout: d.product, facts, words, sizeGuideHeadings, paymentFiles, colors: v, radius: d.radius, announcement: c.announcement, headerCenter: d.header === 'center',
     dark, styles: { categories: d.categories, products: d.featured, card: d.card, inset }, lookbook: c.copy.lookbook.slice(0, 3), colorLinks: c.copy.colors.length > 2 ? c.copy.colors.map((x) => ({ ...x, href: toLink(x.href) })) : [], colorsHeading: c.copy.colorsHeading ?? '', values: valuesHtml,
-    home: order, hero: { style: heroStyle, heading: c.copy.heroHeading, text: c.copy.heroBody ?? '', label: c.copy.heroCta ?? '', link: links.shop, products: heroProducts },
+    home: order, hero: { style: heroStyle, heading: c.copy.heroHeading, text: c.copy.heroBody ?? '', label: c.copy.heroCta ?? '', link: links.shop, products: heroProducts, asset: heroAsset.length ? 'st-hero.webp' : '', assetAlt: c.copy.heroImageAlt ?? '' },
     categories: cats.map((x) => ({ slug: x.slug, name: c.copy.categoryNames[x.slug] ?? '' })), stories: stories.map((x) => ({ ...x, link: toLink(x.link) })), faq: c.copy.faq.slice(0, 6), featured: c.copy.featuredProducts ?? [],
     footer: { light: d.footer !== 'statement', address, owner: c.legalName ?? c.name, links: footerLinks }, pages,
   }, null, 2));
-  cpSync(`${root}kit/icons`, `${out}/${P}/icons`, { recursive: true }); cpSync(`${root}public/payments`, `${out}/${P}/payments`, { recursive: true });
+  cpSync(`${root}kit/icons`, `${out}/${P}/icons`, { recursive: true, filter: (f) => !/icons.niche/.test(f) }); cpSync(`${root}public/payments`, `${out}/${P}/payments`, { recursive: true });
   zip(`${root}theme/store-design-wordpress.zip`, walk(`${out}/${P}`).map((f) => [`${P}/${f}`, readFileSync(`${out}/${P}/${f}`)]));
   console.log(`BUILT ${code}  theme/store-design-wordpress.zip. Next: docs/wordpress-flatsome.md`);
 }

@@ -3,6 +3,7 @@
 // The results go to the same reports as the storefront tests, so "npm run score" works for every platform.
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
+import { accessFaults } from './access.mjs';
 import { faintText } from './contrast.mjs';
 import { buildId, readConfig, root, saveReport } from './lib.mjs';
 import { formatProblems } from '../src/lib/page-format.mjs';
@@ -27,6 +28,7 @@ for (const [device, viewport] of [['desktop', { width: 1440, height: 900 }], ['p
   if (first !== 200) { console.error(`The store answered ${first || 'nothing'} at ${start.href}. A password page or a firewall must be opened by the owner first.`); process.exit(2); }
   if (await page.locator('form[action*="/password"]').count()) { console.error('The store shows its password page. Test through the preview link of the theme.'); process.exit(2); }
   pages[device] = await page.evaluate(audit); await shot('home');
+  for (const f of await accessFaults(page)) faint.set(f, new Set([...(faint.get(f) ?? []), '/']));
   for (const f of await page.evaluate(faintText)) faint.set(f, new Set([...(faint.get(f) ?? []), '/']));
   for (const f of pages[device].missingFonts) add(buttons, `${device} /: font "${f}" is not loaded, visitors see a system font`);
   if (device === 'desktop') {
@@ -49,6 +51,7 @@ for (const [device, viewport] of [['desktop', { width: 1440, height: 900 }], ['p
         broken: [...document.images].filter((i) => seen(i) && i.complete && !i.naturalWidth && i.src).map((i) => i.src.split('/').pop()).slice(0, 3), noalt: [...main.querySelectorAll('img:not([alt])')].length, dead: [...main.querySelectorAll('a')].filter((a) => ['#', '', null].includes(a.getAttribute('href')) && seen(a) && a.textContent.trim()).map((a) => a.textContent.trim().slice(0, 40)).slice(0, 3),
         ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent).join(' '), price: main.querySelector('[data-pp-price], .price')?.textContent.trim() ?? '' };
     });
+    if (device === 'desktop') for (const x of await accessFaults(page)) faint.set(x, new Set([...(faint.get(x) ?? []), p]));
     for (const x of await page.evaluate(faintText)) faint.set(x, new Set([...(faint.get(x) ?? []), p]));
     if (f.wide > 1) add(buttons, `${device} ${p}: scrolls sideways by ${f.wide}px`);
     if (f.broken.length) add(links, `${p}: photos do not load: ${f.broken.join(', ')}`);
@@ -83,7 +86,7 @@ for (const [device, viewport] of [['desktop', { width: 1440, height: 900 }], ['p
   await ctx.close();
 }
 await browser.close();
-// The same faint text in a header or footer is one fault, not one for each page.
+// The same fault in a header or footer counts once, not for each page.
 for (const [x, on] of faint) add(buttons, `${[...on][0]}: ${x}${on.size > 1 ? ` (on ${on.size} pages)` : ''}`);
 const err404 = await fetch(`${base}/no-such-page-xyz`).then((r) => r.status).catch(() => 0); if (err404 !== 404) add(links, `a page that does not exist answers ${err404}, must be 404`);
 saveReport('verify', { base, errors: links, seo, withoutIntro }); saveReport('ui', { base, errors: buttons, pages, heavy: [] });

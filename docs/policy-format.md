@@ -57,5 +57,7 @@ If the store runs analytics, ads, reviews apps or email marketing, the privacy p
 ## Free models to learn from
 
 - [Basecamp's policies](https://github.com/basecamp/policies): plain words, licensed CC BY 4.0. If you adapt text, keep the credit line they ask for.
+- [Automattic's Legalmattic](https://github.com/Automattic/legalmattic): terms and privacy, CC BY-SA 4.0. Adapted text needs credit and the same licence.
+- [GOV.UK: clear language](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-language/): how to say it in short, common words.
 - [Google: return policy](https://support.google.com/merchants/answer/14011730) and [misrepresentation](https://support.google.com/merchants/answer/6150127): what must not be missing.
 - Never copy a competitor's policy. It describes their business, not this one.
