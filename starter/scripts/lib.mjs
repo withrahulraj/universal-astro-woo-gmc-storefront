@@ -1,0 +1,22 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+export const root = fileURLToPath(new URL('..', import.meta.url));
+export const readJson = (f) => JSON.parse(readFileSync(root + f, 'utf8'));
+export const writeJson = (f, d) => writeFileSync(root + f, JSON.stringify(d, null, 2) + '\n');
+const lum = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+export const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+/** WCAG AA pairs that the starter really uses. */
+export const paletteProblems = (c) => {
+  const bad = Object.entries(c).filter(([, v]) => !/^#[\da-f]{6}$/i.test(v)).map(([k, v]) => `colors.${k} "${v}" must be a 6-digit hex value`);
+  if (bad.length) return bad;
+  return [['ink', 'bg'], ['ink', 'surface'], ['muted', 'bg'], ['muted', 'surface'], ['accentInk', 'accent']]
+    .filter(([a, b]) => contrast(c[a], c[b]) < 4.5).map(([a, b]) => `colors.${a} on colors.${b} has contrast ${contrast(c[a], c[b]).toFixed(2)}, needs 4.5`);
+};
+/** "Bodoni Moda Variable" -> "@fontsource-variable/bodoni-moda"; "Young Serif" -> "@fontsource/young-serif" */
+export const fontPackage = (family) => {
+  const variable = / Variable$/.test(family);
+  return `@fontsource${variable ? '-variable' : ''}/${family.replace(/ Variable$/, '').toLowerCase().replace(/ /g, '-')}`;
+};

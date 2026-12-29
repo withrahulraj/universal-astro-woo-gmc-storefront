@@ -1,0 +1,29 @@
+---
+import ProductGrid from './ProductGrid.astro';
+import type { WooProduct } from '../lib/woocommerce';
+interface Props { products: WooProduct[]; page: number; pages: number; empty?: string }
+const { products, page, pages, empty = 'There are no products here yet.' } = Astro.props;
+const url = (changes: Record<string, string | null>) => {
+  const q = new URLSearchParams(Astro.url.search);
+  for (const [k, v] of Object.entries(changes)) v === null ? q.delete(k) : q.set(k, v);
+  return Astro.url.pathname + (q.size ? `?${q}` : '');
+};
+const sort = Astro.url.searchParams.get('sort') ?? 'newest';
+const hidden = [...Astro.url.searchParams].filter(([k]) => k !== 'sort' && k !== 'page');
+---
+{products.length === 0 ? <div class="py-16"><p class="h-md">{empty}</p><a href="/shop" class="btn mt-6">See all products</a></div> : <>
+  <form method="get" class="mb-8 flex items-end justify-end gap-2">
+    {hidden.map(([k, v]) => <input type="hidden" name={k} value={v} />)}
+    <label class="text-sm">Sort by
+      <select name="sort" class="field mt-1 block min-w-44">
+        {[['newest', 'Newest'], ['popular', 'Most popular'], ['price-low', 'Price, low to high'], ['price-high', 'Price, high to low']].map(([v, l]) => <option value={v} selected={v === sort}>{l}</option>)}
+      </select></label>
+    <button type="submit" class="btn btn-line">Sort</button>
+  </form>
+  <ProductGrid products={products} eager={4} />
+  {pages > 1 && <nav aria-label="Pages" class="mt-14 flex items-center justify-center gap-4">
+    {page > 1 && <a class="btn btn-line" rel="prev" href={url({ page: page === 2 ? null : String(page - 1) })}>Previous</a>}
+    <span class="tabular-nums">Page {page} of {pages}</span>
+    {page < pages && <a class="btn btn-line" rel="next" href={url({ page: String(page + 1) })}>Next</a>}
+  </nav>}
+</>}

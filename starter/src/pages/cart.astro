@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { store, WOO, shippingLine } from '../lib/store';
+if (!store.cart) return Astro.rewrite('/404');
+---
+<BaseLayout title="Your cart" path="/cart" noindex>
+  <section class="wrap py-10 lg:py-14" data-cart data-woo={WOO} data-locale={store.locale}>
+    <h1 class="h-lg">Your cart</h1>
+    <p data-state role="status" class="mt-6">Loading your cart</p>
+    <div data-empty hidden class="mt-6"><p>Your cart is empty.</p><a href="/shop" class="btn mt-6">See all products</a></div>
+    <div data-full hidden class="mt-8 grid gap-10 lg:grid-cols-[1.8fr_1fr]">
+      <ul data-lines class="border-t border-line"></ul>
+      <div class="self-start rounded-card bg-surface p-6">
+        <p class="flex justify-between text-lg font-semibold"><span>Subtotal</span><span data-total class="tabular-nums"></span></p>
+        <p class="mt-2 text-muted">{shippingLine() ? `${shippingLine()}. ` : ''}Tax and final shipping cost are shown at checkout before you pay.</p>
+        <a data-checkout class="btn mt-6 w-full" href={`${WOO}/checkout/`}>Check out</a>
+        <a class="link mt-4 inline-block py-2" href="/shop">Keep shopping</a>
+      </div>
+    </div>
+  </section>
+  <template id="line"><li class="grid grid-cols-[5.5rem_1fr] gap-4 border-b border-line py-5">
+    <img alt="" class="aspect-square w-full rounded-card bg-surface object-cover" width="88" height="88" />
+    <div class="flex flex-wrap justify-between gap-3"><div><a class="font-medium hover:underline"></a><p data-label class="text-muted"></p><p data-warn class="font-medium"></p></div>
+      <p data-price class="tabular-nums"></p>
+      <div class="flex w-full items-center gap-4"><label class="flex items-center gap-2">Quantity <input type="number" min="1" max="99" class="field !w-20" /></label><button type="button" class="link min-h-11">Remove</button></div></div>
+  </li></template>
+</BaseLayout>
+<script>
+  import { readCart, setQty } from '../lib/cart';
+  type Line = { id: number; name: string; label: string; price: string; unit: number; currency: string; inStock: boolean; image: string | null; href: string };
+  const root = document.querySelector<HTMLElement>('[data-cart]')!;
+  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const tpl = document.querySelector<HTMLTemplateElement>('#line')!;
+  let lines: Line[] = [];
+  const paint = () => {
+    const cart = readCart();
+    const rows = lines.filter((l) => cart[l.id]);
+    const has = rows.length > 0;
+    $('[data-state]').hidden = true; $('[data-empty]').hidden = has; $('[data-full]').hidden = !has;
+    $('[data-lines]').replaceChildren(...rows.map((l) => {
+      const li = tpl.content.cloneNode(true) as DocumentFragment;
+      const img = li.querySelector('img')!; if (l.image) img.src = l.image; else img.removeAttribute('src');
+      const a = li.querySelector('a')!; a.href = l.href; a.textContent = l.name;
+      li.querySelector('[data-label]')!.textContent = l.label;
+      li.querySelector('[data-warn]')!.textContent = l.inStock ? '' : 'Out of stock. This item is left out at checkout.';
+      li.querySelector('[data-price]')!.textContent = l.price;
+      const q = li.querySelector('input')!; q.value = String(cart[l.id]);
+      q.addEventListener('change', () => { setQty(l.id, Math.max(1, Number(q.value) || 1)); paint(); });
+      const rm = li.querySelector('button')!; rm.setAttribute('aria-label', `Remove ${l.name}`);
+      rm.addEventListener('click', () => { setQty(l.id, 0); paint(); });
+      return li;
+    }));
+    const buy = rows.filter((l) => l.inStock);
+    if (rows[0]) $('[data-total]').textContent = new Intl.NumberFormat(root.dataset.locale, { style: 'currency', currency: rows[0].currency }).format(buy.reduce((t, l) => t + l.unit * cart[l.id], 0));
+    const go = $<HTMLAnchorElement>('[data-checkout]');
+    go.hidden = !buy.length;
+    go.href = `${root.dataset.woo}/checkout-link/?products=${buy.map((l) => `${l.id}:${cart[l.id]}`).join(',')}`;
+  };
+  const ids = Object.keys(readCart());
+  if (!ids.length) paint();
+  else fetch(`/api/cart.json?ids=${ids.join(',')}`).then((r) => { if (!r.ok) throw 0; return r.json(); })
+    .then((d) => { lines = d; const live = new Set(d.map((l: Line) => String(l.id))); ids.forEach((i) => { if (!live.has(i)) setQty(i, 0); }); paint(); })
+    .catch(() => { $('[data-state]').textContent = 'Your cart is saved, but prices are not loading. Refresh the page in a minute.'; });
+</script>

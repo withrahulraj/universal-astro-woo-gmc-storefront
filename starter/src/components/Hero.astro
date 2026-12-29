@@ -1,0 +1,46 @@
+---
+import { store, shippingLine, returnsLine } from '../lib/store';
+import type { WooProduct } from '../lib/woocommerce';
+interface Props { products: WooProduct[] }
+const { products } = Astro.props;
+const { copy, design } = store;
+const withPics = products.filter((p) => p.images[0]);
+const heading = copy.heroHeading ?? store.tagline ?? store.name;
+const facts = [shippingLine(), returnsLine()].filter(Boolean);
+const lead = withPics[0];
+const src = copy.heroImage ?? lead?.images[0].src;
+const alt = copy.heroImage ? copy.heroImageAlt : (lead?.images[0].alt || lead?.name || '');
+const srcset = copy.heroImage ? undefined : lead?.images[0].srcset || undefined;
+---
+{design.hero === 'editorial' && (
+  <section class="wrap pt-10 lg:pt-16">
+    <div class="grid items-end gap-6 lg:grid-cols-[1.7fr_1fr] lg:gap-12">
+      <h1 class="h-xl">{heading}</h1>
+      <div class="lg:pb-2">{copy.heroBody && <p class="text-lg text-muted">{copy.heroBody}</p>}<a href="/shop" class="btn mt-6">{copy.heroCta}</a></div>
+    </div>
+    {src && <img src={src} srcset={srcset} sizes="100vw" alt={alt} class="mt-10 aspect-[4/3] w-full rounded-card object-cover lg:aspect-[21/9]" fetchpriority="high" width="1600" height="686" />}
+  </section>
+)}
+{design.hero === 'mosaic' && (
+  <section class="wrap grid gap-4 pt-6 lg:grid-cols-4 lg:grid-rows-2 lg:gap-5">
+    <div class="flex flex-col justify-end rounded-card bg-accent p-7 text-accent-ink lg:col-span-2 lg:row-span-2 lg:p-12">
+      <h1 class="h-xl">{heading}</h1>
+      {copy.heroBody && <p class="mt-5 max-w-md text-lg">{copy.heroBody}</p>}
+      <div><a href="/shop" class="btn mt-8 !border-bg !bg-bg !text-ink">{copy.heroCta}</a></div>
+    </div>
+    <ul class="grid grid-cols-2 gap-4 lg:col-span-2 lg:row-span-2 lg:gap-5">
+      {withPics.slice(0, 4).map((p) => <li class="overflow-hidden rounded-card bg-surface"><a href={`/products/${p.slug}`} class="block aspect-square"><img src={p.images[0].src} srcset={p.images[0].srcset || undefined} sizes="(min-width:1024px) 25vw, 50vw" alt={p.images[0].alt || p.name} class="pic transition-transform duration-500 hover:scale-[1.03]" width="600" height="600" /></a></li>)}
+    </ul>
+  </section>
+)}
+{!['editorial', 'mosaic'].includes(design.hero) && (
+  <section class="border-b border-line lg:grid lg:min-h-[34rem] lg:grid-cols-2">
+    <div class="wrap flex flex-col justify-center py-12 lg:mr-0 lg:max-w-[42rem] lg:py-20 lg:pr-16">
+      <h1 class="h-xl">{heading}</h1>
+      {copy.heroBody && <p class="mt-6 max-w-lg text-lg text-muted">{copy.heroBody}</p>}
+      <div class="mt-8"><a href="/shop" class="btn">{copy.heroCta}</a></div>
+      {facts.length > 0 && <p class="mt-8 text-muted">{facts.join('. ')}.</p>}
+    </div>
+    {src && <div class="relative aspect-[4/3] bg-surface lg:aspect-auto"><img src={src} srcset={srcset} sizes="(min-width:1024px) 50vw, 100vw" alt={alt} class="pic lg:absolute lg:inset-0" fetchpriority="high" width="1200" height="900" /></div>}
+  </section>
+)}

@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Listing from '../components/Listing.astro';
+import Unavailable from '../components/Unavailable.astro';
+import { load, pageNumber } from '../lib/respond';
+import { listProducts, getCategories } from '../lib/woocommerce';
+const page = pageNumber(Astro.url);
+const data = await load(Astro.response, async () => {
+  const [list, cats] = await Promise.all([listProducts({ page, sort: Astro.url.searchParams.get('sort') ?? 'newest' }), getCategories()]);
+  return { ...list, cats };
+});
+if (data && page > 1 && page > data.pages) return Astro.rewrite('/404');
+---
+<BaseLayout title="Shop all products" path={page > 1 ? `/shop?page=${page}` : '/shop'}>
+  {!data ? <Unavailable /> : <section class="wrap py-10 lg:py-14">
+    <h1 class="h-lg">All products</h1>
+    {data.cats.length > 0 && <ul class="mt-6 flex flex-wrap gap-2">{data.cats.map((c) => <li><a class="inline-flex min-h-11 items-center rounded-card border border-line px-4 hover:border-ink" href={`/collections/${c.slug}`}>{c.name}</a></li>)}</ul>}
+    <Listing products={data.items} page={page} pages={data.pages} />
+  </section>}
+</BaseLayout>

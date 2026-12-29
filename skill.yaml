@@ -1,0 +1,5 @@
+name: universal-astro-woo-gmc-storefront
+title: "Astro + WooCommerce storefront for Google Merchant Center"
+description: "Build a complete, custom-designed storefront from a WooCommerce store link. Reads the store, chooses colours, fonts and layout, follows Google Merchant Center rules, and tests every link and button."
+category: "Coding and web"
+include_in_prompt: false

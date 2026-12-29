@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Listing from '../components/Listing.astro';
+import Unavailable from '../components/Unavailable.astro';
+import { load, pageNumber } from '../lib/respond';
+import { listProducts } from '../lib/woocommerce';
+const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100);
+const page = pageNumber(Astro.url);
+const data = await load(Astro.response, () => (q ? listProducts({ search: q, page, sort: Astro.url.searchParams.get('sort') ?? undefined }) : Promise.resolve({ items: [], pages: 0 })));
+---
+<BaseLayout title={q ? `Search: ${q}` : 'Search'} path="/search" noindex>
+  {!data ? <Unavailable /> : <section class="wrap py-10 lg:py-14">
+    <h1 class="h-lg">{q ? `Results for “${q}”` : 'Search the store'}</h1>
+    <form method="get" role="search" class="my-8 flex max-w-xl gap-2"><label class="flex-1"><span class="sr-only">Search products</span><input class="field" type="search" name="q" value={q} required /></label><button type="submit" class="btn">Search</button></form>
+    {q && <Listing products={data.items} page={page} pages={data.pages} empty="Nothing matched. Try a shorter or more general word." />}
+  </section>}
+</BaseLayout>

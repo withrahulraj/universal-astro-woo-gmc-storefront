@@ -1,88 +1,41 @@
----
-name: universal-astro-woo-gmc-storefront
-description: Scaffolds and verifies a universal, multi-niche Astro + Tailwind CSS SSR e-commerce storefront backed by WooCommerce Store API and compliant with Google Merchant Center (GMC) rules for unbranded/generic products. Optimized for token efficiency in Muse AI.
----
+# Universal Astro + WooCommerce + Google Merchant Center storefront
 
-# Universal Astro + WooCommerce + GMC Storefront Builder
+Give an AI agent your WooCommerce store link and get back a custom-designed storefront. The agent chooses the colours, typography and layout, writes the copy, and tests every link and button.
 
-## 1. Execution & Token-Efficiency Rules
-- **Write files directly to disk** using workspace file tools; **NEVER** dump full source code blocks into chat responses.
-- **Keep chat replies under 6 lines** summarizing only created files and `npm run build` status.
-- **Drive all branding, niche copy, colors, and policy numbers from `.env`** so the template works universally across any niche without code edits.
-- **Verify the build** by running `npm run build` before finishing and fixing any TypeScript or Astro errors immediately.
+> **AI agents: read [`SKILL.md`](SKILL.md) now and follow it.** It is the master prompt. This page is for people.
 
----
+## How to use it
 
-## 2. Google Merchant Center (GMC) Strict Compliance Rules
-- **Unbranded / Generic Products:** NEVER invent brand names, use the retail store name as the brand, or output `"Generic"`, `"Unbranded"`, or `"N/A"`.
-  - In `schema.org/Product` JSON-LD: **Omit** `brand`, `gtin`, and `mpn` properties completely. Include `sku`, exact decimal `price`, `priceCurrency`, `availability`, `itemCondition`, and `seller`.
-  - In `/feed/gmc.xml.ts`: Always output `<g:identifier_exists>no</g:identifier_exists>` and omit `<g:brand>`, `<g:gtin>`, and `<g:mpn>`.
-- **SSR HTML Parity:** Render product title, exact price, currency, stock status, and JSON-LD in server-side HTML (never client-only).
-- **Mandatory Footer & Policy Routes:** Every page must render a global footer displaying physical `PUBLIC_BUSINESS_ADDRESS`, `PUBLIC_SUPPORT_EMAIL`, `PUBLIC_SUPPORT_PHONE`, and links to `/contact`, `/policies/shipping`, `/policies/returns`, `/policies/privacy`, and `/policies/terms`.
-- **Checkout Routing:** Submit purchases via GET to `${PUBLIC_WP_URL}/checkout/?add-to-cart=<id>&quantity=<qty>` so payment processing stays on the verified WooCommerce backend.
+Paste this into Muse (or another agent that can run commands) and put your link at the end:
 
----
+```text
+Read https://github.com/withrahulraj/universal-astro-woo-gmc-storefront completely, starting with SKILL.md, and follow it step by step.
+Decide the colours, typography, layout and copy yourself. Ask me only for business facts you cannot find.
+My store: https://
+```
 
-## 3. Required File Architecture
+### বাংলায়
 
-### A. Configuration (`.env` & `astro.config.mjs`)
-1. **`.env`** (populate with user-provided values or safe defaults):
-   ```env
-   SITE=https://yourdomain.com
-   PUBLIC_WP_URL=https://yourdomain.com
-   PUBLIC_STORE_NAME=Everyday Goods Co.
-   PUBLIC_STORE_TAGLINE=Thoughtfully selected essentials for daily living.
-   PUBLIC_ACCENT_COLOR=#18181b
-   PUBLIC_SUPPORT_EMAIL=support@yourdomain.com
-   PUBLIC_SUPPORT_PHONE=+1-555-019-2834
-   PUBLIC_BUSINESS_ADDRESS=123 Commerce St, Suite 100, Austin, TX 78701
-   PUBLIC_HANDLING_DAYS=1–2 business days
-   PUBLIC_TRANSIT_DAYS=3–7 business days
-   PUBLIC_RETURN_DAYS=30
-   ```
-2. **`astro.config.mjs`**: Configure `output: 'server'` with `@astrojs/cloudflare` and `@astrojs/tailwind`.
+১. উপরের লেখাটা কপি করে Muse-এ দিন, শেষে আপনার WooCommerce স্টোরের লিঙ্ক বসান।
+২. রং, ফন্ট, লেআউট আর লেখা Muse নিজে ঠিক করবে।
+৩. ঠিকানা, শিপিং খরচ, ডেলিভারির সময় আর রিটার্নের নিয়ম না পেলে সে একবারে জিজ্ঞেস করবে। সত্যি তথ্য দিন, কারণ ভুল তথ্যে Merchant Center অ্যাকাউন্ট সাসপেন্ড হতে পারে।
+৪. মাঝপথে থেমে গেলে লিখুন: `Read PROGRESS.md and continue.`
 
-### B. WooCommerce Store API Client (`src/lib/woocommerce.ts`)
-- Base URL: `${import.meta.env.PUBLIC_WP_URL}/wp-json/wc/store/v1`
-- Export typed interfaces (`WooProduct`, `WooVariation`, `WooPrice`, `WooImage`, `WooAttribute`) and functions:
-  - `formatMajorPrice(minorAmount: string, minorUnit?: number): string`
-  - `getProducts(perPage?: number, page?: number, categorySlug?: string): Promise<WooProduct[]>`
-  - `getCategories(): Promise<{ id: number; name: string; slug: string; count: number }[]>`
-  - `getProductBySlug(slug: string): Promise<WooProduct | null>`
-  - `getVariationDetails(variationIds: number[])`: Fetches individual variation prices, stock status, and images in parallel.
-- Wrap all `fetch` calls in `try/catch` so unreachable or empty WooCommerce endpoints return `[]` or `null` cleanly.
+## What is inside
 
-### C. Global Layout (`src/layouts/BaseLayout.astro`)
-- Accept `{ title, description, canonical }` props.
-- Inject `--accent: ${import.meta.env.PUBLIC_ACCENT_COLOR || '#18181b'}` on `:root`.
-- Include `<link rel="canonical" href={canonical} />`.
-- Render responsive sticky header + 3-column GMC trust footer with contact details and all 5 required policy/contact links.
+| Path | What it is |
+|---|---|
+| `SKILL.md` | The master prompt |
+| `starter/` | A complete store: home, shop, collections, search, product pages with options, cart, contact, about, four policies, 404, sitemap and Google feed |
+| `starter/design-presets.json` | Nine starting designs for different kinds of products |
+| `starter/scripts/` | Store reader, design tool, link and button tests, launch check, mock store |
+| `docs/` | Design guide, Merchant Center rules with sources, free icons, fonts and photos, quality gates, deployment |
 
-### D. Storefront & Product Routes
-1. **`src/pages/index.astro`**:
-   - Set `Cache-Control: public, s-maxage=60, stale-while-revalidate=300`.
-   - Render compact niche-agnostic hero (`PUBLIC_STORE_NAME` + `PUBLIC_STORE_TAGLINE`), dynamic category filter pills (`getCategories()`), and responsive 2/4-column product card grid (`getProducts(24, 1)`).
-2. **`src/pages/collections/[slug].astro`**:
-   - Render category-filtered product grid; return `404` if category does not exist.
-3. **`src/pages/products/[slug].astro`**:
-   - Set `Cache-Control: public, s-maxage=60, stale-while-revalidate=300`.
-   - Emit `schema.org/Product` JSON-LD (no `brand`/`gtin`/`mpn`).
-   - Render 2-column PDP (square image gallery + buy box with price, stock badge, variation selectors, quantity input, checkout form, and trust bullets).
-   - Include lightweight vanilla `<script define:vars={...}>` (~1 KB) for thumbnail switching and syncing variation dropdowns to `variationMap` (updating visible price, image, stock badge, and hidden `add-to-cart` input).
+## Good to know
 
-### E. Live GMC XML Feed (`src/pages/feed/gmc.xml.ts`)
-- Export `GET: APIRoute` returning `application/xml; charset=utf-8` with `Cache-Control: public, s-maxage=300, stale-while-revalidate=600`.
-- Escape all XML entities safely.
-- Output `<rss xmlns:g="http://google.com" version="2.0">` containing `g:id`, `g:title`, `g:description`, `g:link` (`${SITE}/products/${slug}`), `g:image_link`, `g:additional_image_link`, `g:condition` (`new`), `g:availability` (`in_stock` / `out_of_stock`), `g:price` (`XX.XX USD`), and `<g:identifier_exists>no</g:identifier_exists>`.
+- **WooCommerce only.** For a Shopify link the agent stops and says so.
+- **Before launch, WordPress needs its own address**, such as `shop.store.com`. See [`docs/deploy.md`](docs/deploy.md). You can try the design on a test address without moving anything.
+- **Google decides on approval.** The tests remove common causes of rejection. They cannot promise approval.
+- **Needs** Node.js 22.23.4 or newer. The browser test also needs Playwright.
 
-### F. Legal & Contact Pages
-1. **`src/pages/contact.astro`**: Displays `PUBLIC_STORE_NAME`, `PUBLIC_BUSINESS_ADDRESS`, `PUBLIC_SUPPORT_EMAIL`, `PUBLIC_SUPPORT_PHONE`, support hours, and inquiry form.
-2. **`src/pages/policies/[policy].astro`**: Dynamic SSR route handling `shipping`, `returns`, `privacy`, and `terms` using `.env` variables (`PUBLIC_HANDLING_DAYS`, `PUBLIC_TRANSIT_DAYS`, `PUBLIC_RETURN_DAYS`, `PUBLIC_BUSINESS_ADDRESS`, `PUBLIC_SUPPORT_EMAIL`). Return `new Response('Not Found', { status: 404 })` for unknown slugs.
-
----
-
-## 4. Execution Steps
-1. Check `package.json`; if Astro/Tailwind/Cloudflare adapter are missing, install them (`npm install astro @astrojs/tailwind @astrojs/cloudflare tailwindcss`).
-2. Create or overwrite all files listed in Section 3 cleanly.
-3. Run `npm run build` and verify zero errors.
-4. Reply with a brief confirmation checklist of created files and build status.
+To keep it as a skill in Muse, community guides copy the folder to `~/workspace/custom-skills/`, with `SKILL.md` and `skill.yaml` together.

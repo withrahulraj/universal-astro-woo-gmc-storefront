@@ -1,0 +1,47 @@
+// npm run check:launch   is the configuration complete, truthful-looking and readable?
+import { existsSync, readFileSync } from 'node:fs';
+import { fontPackage, paletteProblems, readJson, root } from './lib.mjs';
+const c = readJson('store.config.json');
+const owner = [], fix = [], warn = [];
+const need = (ok, what) => ok || owner.push(what);
+need(c.contact.email, 'support email (contact.email)');
+need(c.contact.address, 'real business address (contact.address)');
+need(c.shipping.countries.length, 'countries you ship to (shipping.countries, two-letter codes)');
+need(c.shipping.shipsFrom, 'country or region orders ship from (shipping.shipsFrom)');
+need(c.shipping.handlingDays, 'handling time (shipping.handlingDays {min,max})');
+need(c.shipping.transitDays, 'delivery time (shipping.transitDays {min,max})');
+need(c.shipping.flatRate !== null, 'shipping cost (shipping.flatRate; 0 means free)');
+need(c.returns.accepted !== null, 'whether returns are accepted (returns.accepted)');
+if (c.returns.accepted) {
+  need(c.returns.windowDays, 'return window in days (returns.windowDays)');
+  need(c.returns.returnShippingPaidBy, 'who pays return shipping (returns.returnShippingPaidBy: "customer" or "store")');
+  need(c.returns.restockingFeePercent !== null, 'restocking fee percent (returns.restockingFeePercent; 0 means none)');
+  need(c.returns.refundDays, 'days until a refund is paid (returns.refundDays)');
+}
+need(c.payments.length, 'payment methods the checkout really offers (payments)');
+if (!c.contact.phone) warn.push('No phone on the site. Google needs at least one contact method here, but Merchant Center itself asks for a verified phone.');
+if (!c.products.ownerConfirmedNoIdentifiers) warn.push('identifier_exists=no is off. Ask the owner whether the products have any brand, GTIN or MPN. Turn it on only if they have none.');
+for (const u of ['siteUrl', 'wooUrl']) if (!/^https:\/\/[^/]+$/.test(c[u]) || /example\.com/.test(c[u])) fix.push(`${u} must be a real https origin with no trailing path, got ${c[u]}`);
+if (existsSync(`${root}.env`) && /localhost|127\.0\.0\.1/.test(readFileSync(`${root}.env`, 'utf8'))) fix.push('.env still points at the mock store: delete .env, then build again');
+if (c.siteUrl === c.wooUrl) fix.push('siteUrl and wooUrl are the same host. The new front end and WordPress cannot both answer on one address. See docs/deploy.md.');
+if (!c.name || c.name === 'Store name') fix.push('name is not set');
+for (const k of ['tagline', 'description', 'policiesUpdated']) if (!c[k]) fix.push(`${k} is empty`);
+for (const k of ['heroHeading', 'heroBody', 'storyHeading', 'storyBody']) if (!c.copy[k]) fix.push(`copy.${k} is empty`);
+if (!c.copy.about.length) fix.push('copy.about is empty: Google looks for an About page');
+if (!c.design.preset) fix.push('no design chosen: run npm run design -- <preset>, then tune it');
+paletteProblems(c.design.colors).forEach((p) => fix.push(p));
+for (const f of Object.values(c.design.fonts)) {
+  if (!existsSync(`${root}node_modules/${fontPackage(f)}`) || !readFileSync(`${root}src/styles/fonts.ts`, 'utf8').includes(fontPackage(f))) fix.push(`font "${f}" is not installed: run npm run design`);
+}
+const icons = new Set([...readFileSync(`${root}src/lib/icons.ts`, 'utf8').split('export const icons')[1].matchAll(/\b([a-z]+)\b(?=,)/g)].map((m) => m[1]));
+for (const v of c.copy.values) if (!icons.has(v.icon)) fix.push(`copy.values icon "${v.icon}" is not in src/lib/icons.ts`);
+const words = JSON.stringify({ ...c, design: null });
+for (const [re, why] of [
+  [/lorem ipsum|TODO|TBD|yourdomain|your store|123 (commerce|main)|\b555[- ]?\d{4}/i, 'placeholder text'],
+  [/best[- ]sell|#1|number one|award|guarantee|certified|doctor|clinically|trusted by|\d+[k+]* (happy )?customers|risk[- ]free|limited time|only \d+ left|miracle/i, 'a claim that needs proof from the owner'],
+]) { const m = words.match(re); if (m) fix.push(`"${m[0]}" looks like ${why}`); }
+owner.forEach((x) => console.log(`ASK OWNER  ${x}`));
+fix.forEach((x) => console.log(`FIX        ${x}`));
+warn.forEach((x) => console.log(`NOTE       ${x}`));
+console.log(owner.length + fix.length ? `NOT READY: ${owner.length} facts missing, ${fix.length} to fix` : 'READY');
+process.exit(owner.length + fix.length ? 1 : 0);

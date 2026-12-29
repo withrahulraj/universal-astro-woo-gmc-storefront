@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+Astro.response.status = 404;
+---
+<BaseLayout title="Page not found" noindex>
+  <section class="wrap band"><h1 class="h-lg">We can’t find that page</h1><p class="mt-4 max-w-prose text-muted">The product may have been removed, or the address may have a typo.</p>
+    <div class="mt-8 flex flex-wrap gap-3"><a class="btn" href="/shop">See all products</a><a class="btn btn-line" href="/search">Search the store</a></div></section>
+</BaseLayout>

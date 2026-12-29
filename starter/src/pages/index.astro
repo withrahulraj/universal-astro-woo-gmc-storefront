@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Icon from '../components/Icon.astro';
+import ProductGrid from '../components/ProductGrid.astro';
+import Unavailable from '../components/Unavailable.astro';
+import { store } from '../lib/store';
+import { load } from '../lib/respond';
+import { organization } from '../lib/schema';
+import { listProducts, getCategories } from '../lib/woocommerce';
+const data = await load(Astro.response, async () => {
+  const [popular, newest, cats] = await Promise.all([listProducts({ perPage: 8, sort: 'popular' }), listProducts({ perPage: 12 }), getCategories()]);
+  return { popular: popular.items, newest: newest.items.filter((p) => newest.items.length <= 8 || !store.design.sections.includes('featured') || !popular.items.slice(0, 4).some((x) => x.id === p.id)).slice(0, 8), cats: cats.sort((a, b) => b.count - a.count) };
+});
+const { copy, design } = store;
+const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: store.name, url: store.siteUrl };
+---
+<BaseLayout title={store.name} path="/" jsonLd={[organization(), website]}>
+  {!data ? <Unavailable /> : design.sections.map((section) => (
+    <>
+      {section === 'hero' && <Hero products={data.popular} />}
+      {section === 'categories' && data.cats.length > 1 && (
+        <section class="wrap band">
+          <h2 class="h-lg">Shop by category</h2>
+          <ul class="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+            {data.cats.slice(0, 4).map((c) => {
+              const pic = c.image?.src ?? data.newest.concat(data.popular).find((p) => p.images[0] && p.categories.some((x) => x.id === c.id))?.images[0].src;
+              return <li><a href={`/collections/${c.slug}`} class="group block">
+                {pic && <span class="block aspect-[4/5] overflow-hidden rounded-card bg-surface"><img src={pic} alt="" loading="lazy" class="pic transition-transform duration-500 group-hover:scale-[1.03]" width="480" height="600" /></span>}
+                <span class="mt-3 flex justify-between gap-2 font-medium"><span class="group-hover:underline underline-offset-4">{c.name}</span><span class="text-muted tabular-nums">{c.count}</span></span>
+              </a></li>;
+            })}
+          </ul>
+        </section>
+      )}
+      {section === 'featured' && data.popular.length > 0 && (
+        <section class="wrap band"><div class="mb-8 flex flex-wrap items-end justify-between gap-4"><h2 class="h-lg">Featured products</h2><a class="link py-2" href="/shop?sort=popular">See all products</a></div><ProductGrid products={data.popular.slice(0, 4)} /></section>
+      )}
+      {section === 'story' && copy.storyHeading && copy.storyBody && (
+        <section class="bg-surface"><div class="wrap band grid gap-6 lg:grid-cols-[1fr_1.3fr] lg:gap-16"><h2 class="h-lg">{copy.storyHeading}</h2><div><p class="max-w-prose text-lg">{copy.storyBody}</p><a class="link mt-5 inline-block py-2" href="/about">About {store.name}</a></div></div></section>
+      )}
+      {section === 'values' && copy.values.length > 0 && (
+        <section class="wrap band"><ul class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-12">
+          {copy.values.map((v) => <li><Icon name={v.icon} size={26} /><h2 class="h-md mt-4">{v.title}</h2><p class="mt-2 text-muted">{v.body}</p></li>)}
+        </ul></section>
+      )}
+      {section === 'products' && (data.newest.length > 0 || data.popular.length === 0) && (
+        <section class="wrap band"><h2 class="h-lg mb-8">New in the store</h2>{data.newest.length ? <ProductGrid products={data.newest} /> : <p>Products will appear here as soon as they are published in WooCommerce.</p>}</section>
+      )}
+      {section === 'faq' && copy.faq.length > 0 && (
+        <section class="wrap band grid gap-8 lg:grid-cols-[1fr_1.6fr]"><h2 class="h-lg">Questions before you order</h2><div class="border-t border-line">
+          {copy.faq.map((f) => <details class="qa border-b border-line"><summary class="py-4 text-lg font-medium">{f.q}</summary><p class="max-w-prose pb-5 text-muted">{f.a}</p></details>)}
+        </div></section>
+      )}
+    </>
+  ))}
+</BaseLayout>

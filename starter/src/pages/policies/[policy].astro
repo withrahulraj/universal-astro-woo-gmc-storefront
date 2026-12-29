@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { store, policies, days, money, countryName, SITE } from '../../lib/store';
+const slug = Astro.params.policy as keyof typeof policies;
+if (!Object.hasOwn(policies, slug)) return Astro.rewrite('/404');
+const { shipping: s, returns: r, contact: c } = store;
+const who = store.legalName ?? store.name;
+const mail = c.email;
+const host = new URL(SITE).host;
+---
+<BaseLayout title={policies[slug]} description={`${policies[slug]} for ${store.name}.`}>
+  <article class="wrap band"><h1 class="h-lg">{policies[slug]}</h1>
+    {store.policiesUpdated && <p class="mt-3 text-muted">Last updated {store.policiesUpdated}</p>}
+    <div class="prose mt-8">
+      {slug === 'shipping' && <>
+        {s.countries.length > 0 && <><h2>Where we ship</h2><p>We ship to {s.countries.map(countryName).join(', ')}.{s.shipsFrom && ` Orders ship from ${s.shipsFrom}.`}</p></>}
+        {(s.handlingDays || s.transitDays) && <><h2>How long it takes</h2><table><tbody>
+          {s.handlingDays && <tr><th>Handling, before the order leaves</th><td>{days(s.handlingDays)}</td></tr>}
+          {s.transitDays && <tr><th>Transit, after it leaves</th><td>{days(s.transitDays)}</td></tr>}
+          {s.handlingDays && s.transitDays && <tr><th>Total</th><td>{days({ min: s.handlingDays.min + s.transitDays.min, max: s.handlingDays.max + s.transitDays.max })}</td></tr>}
+        </tbody></table></>}
+        {s.flatRate !== null && <><h2>What it costs</h2><p>{s.flatRate === 0 ? 'Shipping is free on every order.' : `Shipping costs ${money(s.flatRate)} per order.`}{s.freeOver !== null && s.flatRate > 0 && ` Orders of ${money(s.freeOver)} or more ship free.`}</p></>}
+        {s.notes.map((n) => <p>{n}</p>)}
+        <h2>Damaged, late or missing orders</h2><p>Contact us with your order number and we will look into it. {mail && <a href={`mailto:${mail}`}>{mail}</a>}</p>
+      </>}
+      {slug === 'returns' && <>
+        {r.accepted === false && <p>All sales are final. We do not accept returns, except where the law gives you that right or the item arrives damaged, faulty or not as described.</p>}
+        {r.accepted && r.windowDays && <><h2>Return window</h2><p>You can return an item within {r.windowDays} days of the day it is delivered. It must be unused and in its original packaging.</p>
+          <h2>How to return an item</h2><ol><li>Contact us{mail && <> at <a href={`mailto:${mail}`}>{mail}</a></>} with your order number and the item you want to return.</li><li>We send you the return address and instructions.</li><li>Pack the item securely and send it back.</li></ol>
+          {r.returnShippingPaidBy && <><h2>Return costs</h2><p>{r.returnShippingPaidBy === 'store' ? 'We pay for return shipping.' : 'You pay for return shipping, unless the item arrived damaged, faulty or not as ordered. In that case we pay.'} {r.restockingFeePercent === 0 && 'There is no restocking fee.'}{!!r.restockingFeePercent && `A restocking fee of ${r.restockingFeePercent}% of the item price is taken from the refund.`}</p></>}
+          {r.refundDays && <><h2>Refunds</h2><p>We refund your original payment method within {r.refundDays} business days of receiving the return.</p></>}</>}
+        {r.notes.map((n) => <p>{n}</p>)}
+        <h2>Damaged or wrong items</h2><p>If an item arrives damaged, faulty or different from what you ordered, contact us and send a photo.</p>
+      </>}
+      {slug === 'privacy' && <>
+        <p>This policy explains what {who} does with your information when you use {host}.</p>
+        <h2>What we collect</h2><ul><li>Order details you give at checkout: name, email, phone number, billing address and delivery address.</li><li>Messages you send us.</li><li>Technical information that a web server receives, such as IP address, browser type and the pages requested.</li></ul>
+        <h2>How we use it</h2><ul><li>To take payment, deliver your order and handle returns.</li><li>To answer your questions.</li><li>To prevent fraud, keep the store working and meet legal duties such as tax records.</li></ul>
+        <h2>Who receives it</h2><p>We share only what is needed with the companies that process payments, deliver orders and host this store. We do not sell your personal information.</p>
+        <h2>Payments</h2><p>Payments are handled by our payment providers on the checkout page. We do not store full card numbers.</p>
+        <h2>Cookies and browser storage</h2><p>This site keeps your cart in your browser’s storage. The checkout uses cookies that are needed to complete an order.</p>
+        <h2>Your choices</h2><p>You can ask to see, correct or delete the personal information we hold about you. {mail && <>Write to <a href={`mailto:${mail}`}>{mail}</a>.</>}</p>
+      </>}
+      {slug === 'terms' && <>
+        <p>These terms apply to orders placed with {who} through {host}.</p>
+        <h2>Products and prices</h2><p>Prices are shown in {s.currency}. Taxes and shipping that apply are shown at checkout before you pay. If we find a mistake in a price or description after you order, we contact you before sending the order, and you can cancel for a full refund.</p>
+        <h2>Orders</h2><p>We may decline or cancel an order if an item is unavailable or a payment cannot be verified. If you have already paid, you get a full refund.</p>
+        {store.payments.length > 0 && <><h2>Payment</h2><p>We accept {store.payments.join(', ')}.</p></>}
+        <h2>Shipping and returns</h2><p>See the <a href="/policies/shipping">shipping policy</a> and <a href="/policies/returns">returns policy</a>.</p>
+        <h2>Your legal rights</h2><p>Nothing in these terms limits rights that consumer law gives you where you live.</p>
+      </>}
+      <h2>Contact</h2><p>{who}{c.address && <><br />{c.address}</>}{mail && <><br /><a href={`mailto:${mail}`}>{mail}</a></>}{c.phone && <><br /><a href={`tel:${c.phone.replace(/[^+\d]/g, '')}`}>{c.phone}</a></>}</p>
+    </div></article>
+</BaseLayout>

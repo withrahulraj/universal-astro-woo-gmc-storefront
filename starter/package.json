@@ -1,0 +1,33 @@
+{
+  "name": "universal-woo-storefront",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "inspect": "node scripts/inspect-store.mjs",
+    "design": "node scripts/apply-design.mjs",
+    "mock": "node scripts/mock-woo.mjs",
+    "dev": "astro dev",
+    "check": "astro check",
+    "check:launch": "node scripts/check-launch.mjs",
+    "build": "astro build",
+    "preview": "astro preview",
+    "verify": "node scripts/verify-site.mjs",
+    "verify:ui": "node scripts/verify-ui.mjs"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^15.0.1",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.4",
+    "lucide-static": "^1.96.0",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "cf": "^1.4.0",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,9 @@
+.astro/
+.cloudflare/
+.dev.vars
+.env
+.screens/
+.wrangler/
+dist/
+node_modules/
+store-profile.json

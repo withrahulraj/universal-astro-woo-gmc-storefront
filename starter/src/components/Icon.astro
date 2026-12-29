@@ -1,0 +1,9 @@
+---
+import { icons } from '../lib/icons';
+interface Props { name: string; size?: number }
+const { name, size = 20 } = Astro.props;
+const svg = icons[name];
+if (!svg) throw new Error(`Unknown icon "${name}". Add it in src/lib/icons.ts.`);
+const inner = svg.replace(/<!--[\s\S]*?-->/g, '').replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+---
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0" set:html={inner} />

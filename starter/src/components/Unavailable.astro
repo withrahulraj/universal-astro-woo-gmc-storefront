@@ -1,0 +1,8 @@
+---
+import { store } from '../lib/store';
+---
+<section class="wrap band">
+  <h1 class="h-lg">The catalog is not loading right now</h1>
+  <p class="mt-4 max-w-prose text-muted">Please try again in a minute or two.{store.contact.email && <> You can also email <a class="link" href={`mailto:${store.contact.email}`}>{store.contact.email}</a>.</>}</p>
+  <a href={Astro.url.pathname + Astro.url.search} class="btn mt-6">Try again</a>
+</section>
