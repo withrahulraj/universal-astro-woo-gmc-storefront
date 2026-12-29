@@ -18,7 +18,7 @@ The score is out of 100. **The target is 95.** You are finished only when the la
 | Design, measured | 15 | Photo share, heading size, sharpness, repeated products, variety of sections |
 | Design, judged | 25 | Your own review, below |
 
-`STOP` also needs at least **five different design rounds** and finished **research** (`docs/content.md`).
+`STOP` also needs at least **five different design rounds**, finished **research** (`docs/content.md`), and **a look of its own**: the score compares hero, heading font, accent color, layout and section order with the stores you built before (`npm run designs`).
 
 ## The loop
 

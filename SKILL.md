@@ -28,6 +28,7 @@ First look for the owner's facts in `store-profile.json`. If you have the owner'
 This is deep work, often several hours for one store. Quality ends it, not the clock:
 - **Done** means `npm run score` prints `STOP`: 95 points or more, five competitors studied, and at least five real design rounds.
 - Do not hand over a first version, and do not ask the owner "is this better?" between rounds. The score and your own review decide.
+- **Every store gets its own design.** Never repeat the look of an earlier store. `npm run designs` lists them, and the score checks it. Always clean, open, easy to use and trustworthy.
 - **The owner explains nothing twice.** A store link is the whole order, for every store and every kind of product. Work out the rest from these files.
 - **Cross-check before you rely on something.** Use the free sources in `docs/inspiration.md` and `docs/free-resources.md` widely. A design idea should appear in two good stores or in published research. A product fact must come from the store itself. A Google rule must come from Google's own page.
 - Do not wait or repeat work to fill time.
@@ -51,7 +52,7 @@ npm run inspect -- https://THE-STORE-LINK
 - Exit code 3 means the catalog is not public, or the store runs on something else. Tell the owner what it printed, and stop.
 - Exit code 2 means the store did not open. If a firewall blocks you, try your own browser on `/wp-json/wc/store/v1/products` or `/products.json`. You can keep designing with the mock store: run `npm run mock`, then copy `.env.example` to `.env`. Delete `.env` before the final build.
 
-**3. Research.** Follow `docs/content.md`: five competitors, ten buyer questions. Then `docs/inspiration.md`: three design references. Write all of it in `research.json`.
+**3. Research.** Follow `docs/content.md`: five competitors, at least three of them small stores, the must-have features, ten buyer questions. Then `docs/inspiration.md`: three design references. Write all of it in `research.json`.
 
 **4. Design.** Read `docs/page-plan.md` and decide for this store what goes on each page: which image, which information, which trust facts. Read `docs/design.md`, write its brief, then `npm run design -- PRESET`. Tune colours, fonts and layout in `store.config.json` until they belong to this store. Choose the first-screen photos yourself in `copy.heroProducts`. Use at least two of the richer sections: `spotlight`, `lookbook`, `colors`. If you change a font, run `npm run design` again without a name.
 

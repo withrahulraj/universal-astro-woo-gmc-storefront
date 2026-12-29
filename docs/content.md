@@ -4,7 +4,7 @@ A design is only as good as what it says. Do this **before** choosing a preset. 
 
 ## 1. Study five competitors
 
-Search Google the way a buyer would: the main product, the product with a use ("cushion covers for a grey sofa"), and the product with "buy". Choose five stores that sell something similar at a similar price. Leave out marketplaces such as Amazon and Etsy.
+Search Google the way a buyer would: the main product, the product with a use ("cushion covers for a grey sofa"), and the product with "buy". Choose five stores that sell something similar at a similar price. Leave out marketplaces such as Amazon and Etsy. **At least three must be small independent stores.** They win without a famous name, so they show what builds trust and what buyers of this product need.
 
 Open each on a phone: home, one category, one product, shipping and returns.
 
@@ -13,10 +13,14 @@ Open each on a phone: home, one category, one product, shipping and returns.
   "competitors": [
     {
       "url": "https://example-store.com",
+      "small": true,
       "doesWell": "Product page shows the size on a sofa, and fabric care in one line",
       "missing": "Does not say if the insert is included. Return cost is hidden in the terms",
       "weDoBetter": "State 'cover only' next to the price and show the return cost on the product page"
     }
+  ],
+  "mustHave": [
+    { "feature": "Size chart on the product page", "seenAt": 4, "ourPlace": "Product description, specifications" }
   ],
   "references": [
     { "url": "https://...", "idea": "One large photo with two small ones, no text on the photos", "howWeUseIt": "Collage hero with the poppy scarf as the large photo" }
@@ -26,6 +30,8 @@ Open each on a phone: home, one category, one product, shipping and returns.
   ]
 }
 ```
+
+**Must-haves:** count what most of the five offer, such as a size chart, delivery date, care instructions, comparison, order tracking, guest checkout or sorting. For each, write where this store has it. If the starter lacks something that buyers of this product really need, build it in `src/` and test it. Do not add features only because others have them.
 
 Collect **ten real buyer questions** from "People also ask", competitor FAQs and public reviews of similar products.
 

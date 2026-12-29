@@ -2,6 +2,22 @@
 
 The target is a store that looks commissioned, not templated. That comes from choices that fit these products, real copy and careful finishing. More effects do not add value.
 
+## The look every store shares
+
+Clean, open, easy and trustworthy. That is a standard, not a style:
+- **Clean:** white space, few colors, one job per section, nothing that blinks or moves by itself.
+- **Open:** full price, shipping cost, return cost and contact details are visible before the buyer has to look for them.
+- **Easy:** a buyer reaches any product in two taps and finds the price and button without searching.
+- **Trustworthy:** real photos, exact facts, real reviews only, no pressure.
+
+## No two stores alike
+
+Start with `npm run designs`. It lists the looks of the stores you built before. Choose something visibly different: another hero, another heading font, another color family, another order of sections. The score compares them and does not stop while a new store looks like an earlier one.
+
+- Do not take the same preset twice in a row, even for a similar product. Any preset can be retuned: `workshop` with a serif and a photo hero is a different store.
+- Let the products decide. Two scarf stores differ in photos, price and buyers, so they can differ in design.
+- After five stores, make a layout of your own in `src/components/` instead of reusing the five heroes.
+
 ## 1. Write a five-line brief
 
 Put it in `PROGRESS.md` before you touch a colour.

@@ -19,7 +19,8 @@
     "verify:ui": "node scripts/verify-ui.mjs",
     "score": "node scripts/score.mjs",
     "test:all": "npm run check && npm run build && node scripts/test-all.mjs",
-    "audit:import": "node scripts/import-audit.mjs"
+    "audit:import": "node scripts/import-audit.mjs",
+    "designs": "node scripts/design-log.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.1",

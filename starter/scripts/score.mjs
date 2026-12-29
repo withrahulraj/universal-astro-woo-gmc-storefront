@@ -1,5 +1,6 @@
 // npm run score   one number out of 100, what costs points, and whether to stop or do another round
 import { existsSync, readFileSync, statSync } from 'node:fs';
+import { remember, tooSimilar } from './design-log.mjs';
 import { buildId, readConfig, readJson, root } from './lib.mjs';
 const TARGET = 95, FLOOR = 90, MIN_ROUNDS = 5, MAX_ROUNDS = 12;
 const id = buildId(), c = readConfig();
@@ -11,6 +12,8 @@ const research = existsSync(`${root}research.json`) ? readJson('research.json') 
 const gaps = [];
 const full = (o, ks) => ks.every((k) => String(o?.[k] ?? '').trim().length >= 20);
 const rivals = (research.competitors ?? []).filter((x) => /^https?:\/\//.test(x.url ?? '') && full(x, ['doesWell', 'missing', 'weDoBetter']));
+if (rivals.filter((x) => x.small === true).length < 3) gaps.push('at least 3 of the competitors must be small independent stores, marked "small": true (research.json)');
+if ((research.mustHave ?? []).length < 5) gaps.push('list at least 5 things that most of the competitors offer and buyers expect, and where this store has each ("mustHave" in research.json)');
 if (new Set(rivals.map((x) => new URL(x.url).host)).size < 5) gaps.push(`study 5 competitors, ${rivals.length} complete so far (research.json, see docs/content.md)`);
 if ((research.references ?? []).filter((x) => /^https?:\/\//.test(x.url ?? '') && full(x, ['idea', 'howWeUseIt'])).length < 3) gaps.push('write down 3 design references (research.json, see docs/inspiration.md)');
 if ((research.buyerQuestions ?? []).length < 10) gaps.push('collect 10 real buyer questions and where you found them (research.json)');
@@ -67,8 +70,11 @@ console.log(`SCORE ${total} / 100   round ${rounds.length}   build ${id}`);
 next.sort((a, b) => b[0] - a[0]).slice(0, 4).forEach(([lost, n, why]) => console.log(`\nNEXT  ${n} (${Math.round(lost * 10) / 10} points)\n${why.slice(0, 6).map((w) => `  - ${w}`).join('\n')}`));
 if (launch.owner?.length) console.log(`\nWAITING FOR THE OWNER (costs no points, but the site cannot go live without it)\n${launch.owner.map((x) => `  - ${x}`).join('\n')}`);
 if (gaps.length) console.log(`\nRESEARCH IS NOT FINISHED\n${gaps.map((x) => `  - ${x}`).join('\n')}`);
-const done = total >= TARGET && rounds.length >= MIN_ROUNDS && !gaps.length;
+const twins = tooSimilar();
+if (twins.length) console.log(`\nEVERY STORE NEEDS ITS OWN LOOK\n${twins.map((x) => `  - ${x}`).join('\n')}`);
+const done = total >= TARGET && rounds.length >= MIN_ROUNDS && !gaps.length && !twins.length;
+if (done) remember();
 if (done) console.log(`\nSTOP: ${total} points after ${rounds.length} rounds. Show it to the owner.`);
 else if (rounds.length >= MAX_ROUNDS) console.log(`\nSTOP: ${MAX_ROUNDS} rounds used. Tell the owner the real score, ${total}, and what holds it back.${total < FLOOR ? ' It is below 90, so do not call it finished.' : ''}`);
-else console.log(`\nKEEP GOING: ${total < TARGET ? `the target is ${TARGET}` : rounds.length < MIN_ROUNDS ? `at least ${MIN_ROUNDS} rounds are needed` : 'the research is missing'}. Fix the points above, build, test, look at the new pictures, add a round, score again. Do not hand over yet.`);
+else console.log(`\nKEEP GOING: ${total < TARGET ? `the target is ${TARGET}` : rounds.length < MIN_ROUNDS ? `at least ${MIN_ROUNDS} rounds are needed` : gaps.length ? 'the research is missing' : 'the look is too close to an earlier store'}. Fix the points above, build, test, look at the new pictures, add a round, score again. Do not hand over yet.`);
 process.exit(done ? 0 : 1);
