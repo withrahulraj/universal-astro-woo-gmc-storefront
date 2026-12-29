@@ -49,7 +49,7 @@ createServer((req, res) => {
       variants: vars(p).map((v) => ({ id: v.id + 4e13, title: p.variations.length ? `${opt(p, v, 0)} / ${opt(p, v, 1)}` : 'Default Title', option1: opt(p, v, 0) ?? 'Default Title', option2: opt(p, v, 1), option3: null, sku: v.sku, available: v.is_in_stock, price: js ? Number(v.prices.price) : (v.prices.price / 100).toFixed(2), compare_at_price: p.on_sale ? (js ? Number(p.prices.regular_price) : (p.prices.regular_price / 100).toFixed(2)) : null, barcode: p.id === 101 ? '4006381333931' : '', featured_image: { src: v.images[0].src } })) });
     const cut = (l) => l.slice((Number(q.get('page') ?? 1) - 1) * Number(q.get('limit') ?? 30), Number(q.get('page') ?? 1) * Number(q.get('limit') ?? 30));
     let k;
-    if (u.pathname === '/meta.json') return send({ name: 'Mock Floors', currency: 'USD', published_products_count: products.length, ships_to_countries: ['US'], shopify_pay_enabled_card_brands: ['visa', 'master'] });
+    if (u.pathname === '/meta.json') return send({ name: 'Sample store (test data)', currency: 'USD', published_products_count: products.length, ships_to_countries: ['US'], shopify_pay_enabled_card_brands: ['visa', 'master'] });
     if (u.pathname === '/collections.json') return send({ collections: cats.map((c) => ({ id: c.id, title: title(c), handle: c.slug, description: '', products_count: products.filter((p) => p.categories[0].id === c.id).length, image: null })) });
     if (u.pathname === '/products.json') return send({ products: cut(products).map((p) => out(p)) });
     if ((k = u.pathname.match(/^\/collections\/([^/]+)\/products\.json$/))) return send({ products: cut(products.filter((p) => p.categories[0].slug === k[1])).map((p) => out(p)) });
@@ -80,6 +80,6 @@ createServer((req, res) => {
     return send(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" width="800" height="${seed % 3 === 0 ? 1200 : 800}"><defs><pattern id="${id}" width="160" height="${catOf[seed] === 0 ? 800 : 160}" patternUnits="userSpaceOnUse">${pat}</pattern></defs><rect width="800" height="800" fill="#ffffff"/><rect x="${small ? 150 : 0}" y="${small ? 190 : 0}" width="${small ? 500 : 800}" height="${small ? 420 : 800}" rx="${small ? 14 : 0}" fill="url(#${id})"/></svg>`, 'image/svg+xml');
   }
   if (/^\/(checkout|checkout-link|cart|product)\b/.test(u.pathname)) return send(`<title>Mock checkout</title><h1>Mock WooCommerce checkout</h1><pre>${u.search.replace(/[<&]/g, '')}</pre>`, 'text/html');
-  if (u.pathname === '/') return send('<title>Mock Floors</title><meta name="description" content="Sample store"><h1>Mock store</h1>', 'text/html');
+  if (u.pathname === '/') return send('<title>Sample store (test data)</title><meta name="description" content="Sample store"><h1>Mock store</h1>', 'text/html');
   send({ code: 'not_found' }, 'application/json', 404);
 }).listen(PORT, () => console.log(`Mock WooCommerce on ${base}`));

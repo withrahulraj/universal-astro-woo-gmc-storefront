@@ -5,8 +5,9 @@ One file holds the whole store. `null` means unknown: the site leaves that line 
 | Field | Meaning |
 |---|---|
 | `platform` | `woocommerce` or `shopify`. `inspect` sets it |
-| `siteUrl` | Public address of this new site, such as `https://store.com`. No slash at the end |
-| `wooUrl` | Address where the WooCommerce **or Shopify** store and its checkout run, such as `https://shop.store.com` or `https://name.myshopify.com`. Must differ from `siteUrl` at launch |
+| `target` | Where the design goes: `astro`, `shopify` (Dawn theme) or `wordpress` (Flatsome plugin) |
+| `siteUrl` | Public address of the site, such as `https://store.com`. No slash at the end. For `shopify` and `wordpress` this is the store's own address |
+| `wooUrl` | Address where the WooCommerce **or Shopify** store and its checkout run, such as `https://shop.store.com` or `https://name.myshopify.com`. Must differ from `siteUrl` at launch when `target` is `astro`. Otherwise both are the same |
 | `name`, `legalName` | Store name and registered business name |
 | `tagline`, `description` | One line, and one or two sentences (used in Google results) |
 | `logo` | Path in `public/`, such as `/logo.svg`, or `null` for the name in type |
@@ -57,7 +58,7 @@ One file holds the whole store. `null` means unknown: the site leaves that line 
 | `design.categories` | `tiles`, `index` or `banner` |
 | `design.footer` | `plain` or `statement` |
 | `design.card` | `plain`, `framed` or `overlay` |
-| `design.gallery` | `thumbs` or `stack` |
+| `design.product` | Product page: `{ "gallery": "stage", "buy": "plain", "details": "index", "highlights": true, "related": true }`. Choices in `docs/product-page.md` |
 | `design.header` | `left` or `center` |
 | `design.colors` | Seven 6-digit hex values |
 

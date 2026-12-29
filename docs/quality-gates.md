@@ -10,6 +10,8 @@
 | `npm run verify:ui` | **Buttons that cannot be clicked** because something covers them; sideways scroll; tap targets that are too small; script errors; menu, photo, option and quantity controls; Add to cart, cart and Buy now, on phone and desktop; text that is too faint; a price pushed too far down on phones; **page weight** |
 | `npm run check:launch` | Missing owner facts, placeholder text, claims without proof, weak contrast, fonts that are not installed, mock data still connected |
 
+| `npm run verify:live -- URL` | The same for a Shopify or WordPress store: links, photos, options, Add to cart, menu, sideways scroll, titles, descriptions, product data, and the **format of every policy page**. It never checks out |
+
 `verify` reads up to 400 pages and compares up to about 60 feed items. For a big catalog run `VERIFY_LIMIT=5000 npm run verify -- http://localhost:4321`.
 
 ## Weight limits

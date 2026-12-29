@@ -1,0 +1,9 @@
+.pp product-form { display: block; }
+.pp .pp-btn .loading__spinner { width: 1.125rem; margin-left: .6rem; }
+.pp .pp-btn .loading__spinner.hidden { display: none; }
+.pp .pp-btn.loading > span { opacity: .5; }
+.pp .pp-note.product-form__error-message-wrapper { color: var(--pp-ink); font-weight: 600; margin: 0; }
+.pp .pp-now-button .shopify-payment-button__button { width: 100%; min-height: 3.375rem; border-radius: var(--pp-radius-control); font-size: 1.0625rem; }
+.pp .pp-now-button .shopify-payment-button__button--unbranded { background: transparent; color: var(--pp-ink); border: 1px solid var(--pp-ink); font-family: inherit; font-weight: 650; }
+.pp .pp-now-button .shopify-payment-button__more-options { color: var(--pp-ink); font-size: .9375rem; margin-top: .6rem; }
+.pp .pp-option legend b { font-weight: 600; }

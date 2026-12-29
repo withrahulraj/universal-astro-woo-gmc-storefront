@@ -1,0 +1,31 @@
+{%- assign count = section.blocks.size -%}
+{%- if count > 4 -%}{%- assign count = 4 -%}{%- endif -%}
+<div class="st st-cats is-{{ section.settings.style }}">
+  <div class="st-in">
+    <div class="st-head"><h2>{{ section.settings.heading | escape }}</h2></div>
+    <ul style="--n: {{ count }}">
+      {%- for block in section.blocks -%}
+        {%- assign group = block.settings.collection -%}
+        {%- assign photo = group.image | default: group.products.first.featured_image -%}
+        {%- if group.url != blank -%}
+          <li {{ block.shopify_attributes }}>
+            <a href="{{ group.url }}">
+              <span class="st-photo">
+                {%- if photo -%}{{ photo | image_url: width: 1000 | image_tag: widths: '300, 500, 750, 1000', sizes: '(min-width: 48rem) 50vw, 90vw', loading: 'lazy', alt: '' }}{%- endif -%}
+              </span>
+              <b>{{ block.settings.name | default: group.title | escape }}</b>
+            </a>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Categories",
+  "settings": [{ "type": "select", "id": "style", "label": "Layout", "default": "tiles", "options": [{ "value": "tiles", "label": "Upright photos" }, { "value": "index", "label": "Large names" }, { "value": "banner", "label": "Wide photos" }] }, { "type": "text", "id": "heading", "label": "Heading", "default": "Shop by category" }],
+  "blocks": [{ "type": "group", "name": "Category", "settings": [{ "type": "collection", "id": "collection", "label": "Collection" }, { "type": "text", "id": "name", "label": "Shorter name" }] }],
+  "presets": [{ "name": "Categories" }]
+}
+{% endschema %}

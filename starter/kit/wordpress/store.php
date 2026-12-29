@@ -1,0 +1,317 @@
+<?php
+/** Home page sections and footer as elements: [st_hero] [st_facts] [st_categories] [st_products] [st_story] [st_faq] [st_footer]. Text comes from design.json and can be changed in UX Builder. */
+defined( 'ABSPATH' ) || exit;
+
+/** Is the new store design shown to this visitor? */
+function st_is_on() {
+	return 'live' === get_option( 'pp_mode' ) || ( current_user_can( 'manage_woocommerce' ) && ( isset( $_GET['pp_preview'] ) || is_preview() ) ); // phpcs:ignore WordPress.Security.NonceVerification
+}
+
+function st_photo( $id, $sizes, $eager = false, $alt = null ) {
+	if ( ! $id ) {
+		return '<span class="st-photo"></span>';
+	}
+	$tone = pp_tone( $id );
+	$args = array( 'sizes' => $sizes, 'loading' => $eager ? 'eager' : 'lazy' );
+	if ( $eager ) {
+		$args['fetchpriority'] = 'high';
+	}
+	if ( null !== $alt ) {
+		$args['alt'] = $alt;
+	}
+	return '<span class="st-photo' . ( 'white' === $tone ? ' is-white' : '' ) . '" data-tone="' . esc_attr( $tone ) . '"' . ( $tone && 'white' !== $tone ? ' style="--pp-tone:' . esc_attr( ltrim( $tone, '~' ) ) . '"' : '' ) . '>' . wp_get_attachment_image( $id, 'full', false, $args ) . '</span>';
+}
+
+function st_product( $slug ) {
+	$post = $slug ? get_page_by_path( $slug, OBJECT, 'product' ) : null;
+	return $post ? wc_get_product( $post->ID ) : null;
+}
+
+function st_fact_items() {
+	$out = '';
+	foreach ( pp_design()['facts'] as $f ) {
+		$out .= '<li>' . pp_icon( $f['icon'] ) . '<div><b><a href="' . esc_url( home_url( $f['href'] ) ) . '">' . esc_html( $f['text'] ) . '</a></b>' . ( $f['detail'] ? '<span>' . esc_html( $f['detail'] ) . '</span>' : '' ) . '</div></li>';
+	}
+	return $out;
+}
+
+function st_wrap( $class, $html ) {
+	pp_assets();
+	return '<div class="st ' . esc_attr( $class ) . '">' . $html . '</div>';
+}
+function st_url( $link ) {
+	return esc_url( preg_match( '#^https?:|^mailto:|^tel:#', $link ) ? $link : home_url( $link ) );
+}
+
+function st_elements() {
+	$d = pp_design();
+	return array(
+		'st_hero'       => array(
+			'name'    => 'First screen',
+			'options' => array( 'style' => array( 'select', $d['hero']['style'], array( 'stage' => 'Text and one photo', 'cover' => 'Photo behind a text panel', 'row' => 'Text above three photos', 'editorial' => 'Very large heading above a wide photo', 'mosaic' => 'Text beside four photos' ) ), 'heading' => array( 'textfield', $d['hero']['heading'] ), 'text' => array( 'textarea', $d['hero']['text'] ), 'label' => array( 'textfield', $d['hero']['label'] ), 'link' => array( 'textfield', $d['hero']['link'] ), 'products' => array( 'textfield', implode( ',', $d['hero']['products'] ) ), 'image' => array( 'image', '' ) ),
+			'render'  => function ( $a ) {
+				$items = array_values( array_filter( array_map( 'st_product', array_map( 'trim', explode( ',', $a['products'] ) ) ) ) );
+				if ( ! $items ) {
+					$items = wc_get_products( array( 'limit' => 4, 'status' => 'publish', 'orderby' => 'popularity' ) );
+				}
+				$html = '<div><h1>' . esc_html( $a['heading'] ) . '</h1>' . ( $a['text'] ? '<p>' . esc_html( $a['text'] ) . '</p>' : '' ) . ( $a['label'] && $a['link'] ? '<a class="st-btn" href="' . st_url( $a['link'] ) . '">' . esc_html( $a['label'] ) . '</a>' : '' ) . '</div>';
+				if ( in_array( $a['style'], array( 'row', 'mosaic' ), true ) ) {
+					$row = '';
+					foreach ( array_slice( $items, 0, 'row' === $a['style'] ? 3 : 4 ) as $p ) {
+						$row .= '<a href="' . esc_url( $p->get_permalink() ) . '" aria-label="' . esc_attr( $p->get_name() ) . '">' . st_photo( $p->get_image_id(), '34vw', true, $p->get_name() ) . '</a>';
+					}
+					$html .= '<div class="' . ( 'row' === $a['style'] ? 'st-hero-row' : 'st-hero-four' ) . '">' . $row . '</div>';
+				} else {
+					$id    = $a['image'] ? absint( $a['image'] ) : ( $items ? $items[0]->get_image_id() : 0 );
+					$html .= st_photo( $id, '(min-width: 62rem) 55vw, 100vw', true, $a['image'] || ! $items ? null : $items[0]->get_name() );
+				}
+				return st_wrap( '', '<div class="st-hero is-' . esc_attr( $a['style'] ) . '">' . $html . '</div>' );
+			},
+		),
+		'st_facts'      => array( 'name' => 'Shipping, returns, contact', 'options' => array(), 'render' => function () { $li = st_fact_items(); return $li ? st_wrap( 'st-facts', '<div class="st-in"><ul>' . $li . '</ul></div>' ) : ''; } ),
+		'st_categories' => array(
+			'name'    => 'Categories',
+			'options' => array( 'style' => array( 'select', $d['styles']['categories'], array( 'tiles' => 'Upright photos', 'index' => 'Large names', 'banner' => 'Wide photos' ) ), 'heading' => array( 'textfield', pp_word( 'categories' ) ), 'slugs' => array( 'textfield', implode( ',', array_column( $d['categories'], 'slug' ) ) ) ),
+			'render'  => function ( $a ) {
+				$names = array_column( pp_design()['categories'], 'name', 'slug' );
+				$li    = '';
+				$n     = 0;
+				foreach ( array_filter( array_map( 'trim', explode( ',', $a['slugs'] ) ) ) as $slug ) {
+					$term = get_term_by( 'slug', $slug, 'product_cat' );
+					if ( ! $term ) {
+						continue;
+					}
+					$photo = get_term_meta( $term->term_id, 'thumbnail_id', true );
+					if ( ! $photo ) {
+						foreach ( wc_get_products( array( 'limit' => 6, 'status' => 'publish', 'category' => array( $slug ) ) ) as $p ) {
+							if ( $p->get_image_id() ) { $photo = $p->get_image_id(); break; }
+						}
+					}
+					$li .= '<li><a href="' . esc_url( get_term_link( $term ) ) . '">' . st_photo( $photo, '(min-width: 48rem) 50vw, 90vw', false, '' ) . '<b>' . esc_html( ! empty( $names[ $slug ] ) ? $names[ $slug ] : $term->name ) . '</b></a></li>';
+					$n++;
+				}
+				return $n > 1 ? st_wrap( 'st-cats is-' . $a['style'], '<div class="st-in"><div class="st-head"><h2>' . esc_html( $a['heading'] ) . '</h2></div><ul style="--n:' . min( 4, $n ) . '">' . $li . '</ul></div>' ) : '';
+			},
+		),
+		'st_products'   => array(
+			'name'    => 'Products',
+			'options' => array( 'style' => array( 'select', $d['styles']['products'], array( 'grid' => 'Even grid', 'feature' => 'One large, others small', 'rail' => 'Swipe sideways' ) ), 'card' => array( 'select', $d['styles']['card'], array( 'plain' => 'Plain', 'framed' => 'Framed', 'overlay' => 'Name on the photo' ) ), 'heading' => array( 'textfield', pp_word( 'products' ) ), 'products' => array( 'textfield', implode( ',', $d['featured'] ) ), 'category' => array( 'textfield', '' ), 'count' => array( 'textfield', 'feature' === $d['styles']['products'] ? '5' : '8' ) ),
+			'render'  => function ( $a ) {
+				$items = array_values( array_filter( array_map( 'st_product', array_map( 'trim', explode( ',', $a['products'] ) ) ) ) );
+				if ( ! $items ) {
+					$items = wc_get_products( array_filter( array( 'limit' => max( 4, absint( $a['count'] ) ), 'status' => 'publish', 'visibility' => 'catalog', 'orderby' => 'date', 'order' => 'DESC', 'category' => $a['category'] ? array( $a['category'] ) : null ) ) );
+				}
+				$li = '';
+				foreach ( $items as $p ) {
+					$li .= st_card( $p );
+				}
+				return $li ? st_wrap( 'st-goods is-' . $a['style'] . ' is-' . $a['card'], '<div class="st-in"><div class="st-head"><h2>' . esc_html( $a['heading'] ) . '</h2><a href="' . esc_url( wc_get_page_permalink( 'shop' ) ) . '">' . esc_html( pp_word( 'all' ) ) . '</a></div><ul>' . $li . '</ul></div>' ) : '';
+			},
+		),
+		'st_story'      => array(
+			'name'    => 'Photo and text',
+			'options' => array( 'number' => array( 'textfield', '1' ), 'heading' => array( 'textfield', '' ), 'text' => array( 'textarea', '' ), 'points' => array( 'textarea', '' ), 'label' => array( 'textfield', '' ), 'link' => array( 'textfield', '' ), 'product' => array( 'textfield', '' ), 'image' => array( 'image', '' ), 'side' => array( 'select', '', array( '' => 'Take turns', 'left' => 'Left', 'right' => 'Right' ) ), 'strong' => array( 'select', '', array( '' => 'As designed', 'yes' => 'On the accent color', 'no' => 'Plain' ) ) ),
+			'render'  => function ( $a ) {
+				$n    = max( 1, absint( $a['number'] ) );
+				$base = pp_design()['stories'][ $n - 1 ] ?? array( 'heading' => '', 'text' => '', 'points' => array(), 'product' => '', 'label' => '', 'link' => '' );
+				foreach ( array( 'heading', 'text', 'label', 'link', 'product' ) as $k ) {
+					$base[ $k ] = '' !== $a[ $k ] ? $a[ $k ] : $base[ $k ];
+				}
+				$points = '' !== $a['points'] ? array_filter( array_map( 'trim', preg_split( '/[\r\n|]+/', $a['points'] ) ) ) : $base['points'];
+				if ( ! $base['heading'] ) {
+					return '';
+				}
+				$p    = st_product( $base['product'] );
+				$id   = $a['image'] ? absint( $a['image'] ) : ( $p ? $p->get_image_id() : 0 );
+				$html = '<div><h2>' . esc_html( $base['heading'] ) . '</h2>' . ( $base['text'] ? '<p>' . esc_html( $base['text'] ) . '</p>' : '' ) . ( $points ? '<ul><li>' . implode( '</li><li>', array_map( 'esc_html', $points ) ) . '</li></ul>' : '' ) . ( $base['label'] && $base['link'] ? '<p><a href="' . st_url( $base['link'] ) . '">' . esc_html( $base['label'] ) . '</a></p>' : '' ) . '</div>';
+				$right = 'right' === $a['side'] || ( '' === $a['side'] && 0 === $n % 2 );
+				return st_wrap( '', '<div class="st-story' . ( $right ? ' is-right' : '' ) . ( 'yes' === $a['strong'] || ( '' === $a['strong'] && ! empty( $base['strong'] ) ) ? ' is-strong' : ( pp_design()['styles']['inset'] ? ' is-inset' : '' ) ) . '">' . ( $id ? st_photo( $id, '(min-width: 48rem) 50vw, 100vw' ) : '' ) . $html . '</div>' );
+			},
+		),
+		'st_look'       => array(
+			'name'    => 'Photos with captions',
+			'options' => array(),
+			'render'  => function () {
+				$li = '';
+				foreach ( pp_design()['lookbook'] as $l ) {
+					$p = st_product( $l['slug'] );
+					if ( $p && $p->get_image_id() ) {
+						$li .= '<li><a href="' . esc_url( $p->get_permalink() ) . '">' . st_photo( $p->get_image_id(), '(min-width: 48rem) 40vw, 92vw', false, $p->get_name() ) . '<p>' . esc_html( $l['caption'] ) . '</p></a></li>';
+					}
+				}
+				return $li ? st_wrap( 'st-look', '<div class="st-in"><ul>' . $li . '</ul></div>' ) : '';
+			},
+		),
+		'st_colors'     => array(
+			'name'    => 'Color stripes',
+			'options' => array(),
+			'render'  => function () {
+				$d  = pp_design();
+				$li = '';
+				foreach ( $d['colorLinks'] as $c ) {
+					$li .= '<li><a href="' . st_url( $c['href'] ) . '" style="--c:' . esc_attr( $c['hex'] ) . '"><span>' . esc_html( $c['name'] ) . '</span></a></li>';
+				}
+				return $li ? st_wrap( 'st-colors', ( $d['colorsHeading'] ? '<div class="st-in" style="padding-bottom:0"><div class="st-head"><h2>' . esc_html( $d['colorsHeading'] ) . '</h2></div></div>' : '' ) . '<ul>' . $li . '</ul>' ) : '';
+			},
+		),
+		'st_values'     => array(
+			'name'    => 'Three facts',
+			'options' => array(),
+			'render'  => function () {
+				$v = pp_design()['values'];
+				return $v ? st_wrap( 'st-values', '<div class="st-in">' . $v . '</div>' ) : '';
+			},
+		),
+		'st_faq'        => array(
+			'name'    => 'Questions',
+			'options' => array( 'heading' => array( 'textfield', pp_word( 'questions' ) ) ),
+			'render'  => function ( $a ) {
+				$out = '';
+				foreach ( pp_design()['faq'] as $f ) {
+					$out .= '<details><summary>' . esc_html( $f['q'] ) . '</summary><p>' . esc_html( $f['a'] ) . '</p></details>';
+				}
+				return $out ? st_wrap( 'st-faq', '<div class="st-in"><h2>' . esc_html( $a['heading'] ) . '</h2><div>' . $out . '</div></div>' ) : '';
+			},
+		),
+		'st_footer'     => array(
+			'name'    => 'Footer',
+			'options' => array(),
+			'render'  => function () {
+				$d   = pp_design();
+				$f   = $d['footer'];
+				$nav = '';
+				foreach ( $f['links'] as $col ) {
+					$li = '';
+					foreach ( $col[1] as $l ) {
+						$li .= '<li><a href="' . st_url( $l[1] ) . '">' . esc_html( $l[0] ) . '</a></li>';
+					}
+					$nav .= '<nav aria-label="' . esc_attr( $col[0] ) . '"><h3>' . esc_html( $col[0] ) . '</h3><ul>' . $li . '</ul></nav>';
+				}
+				$pay = '';
+				foreach ( $d['paymentFiles'] as $name => $file ) {
+					$pay .= '<li><img src="' . esc_url( plugins_url( 'payments/' . $file, __FILE__ ) ) . '" alt="' . esc_attr( $name ) . '" width="38" height="24" loading="lazy"></li>';
+				}
+				return st_wrap( 'st-foot' . ( $f['light'] ? ' is-light' : '' ), '<div class="st-in" style="--n:' . count( $f['links'] ) . '"><div><p class="st-name">' . esc_html( $d['name'] ) . '</p><address>' . wp_kses_post( $f['address'] ) . '</address></div>' . $nav . '<div class="st-foot-end"><span>© ' . esc_html( gmdate( 'Y' ) . ' ' . $f['owner'] ) . '</span><ul class="st-pay">' . $pay . '</ul></div></div>' );
+			},
+		),
+	);
+}
+
+function st_card( $p ) {
+	$title = explode( '<span class="pp-dash">', pp_title( $p->get_name() ), 2 );
+	$sub   = isset( $title[1] ) ? wp_strip_all_tags( explode( '<span class="pp-sub">', $title[1] )[1] ) : '';
+	return '<li><a href="' . esc_url( $p->get_permalink() ) . '">' . str_replace( '</span>', ( $p->is_in_stock() ? '' : '<span class="st-tag">' . esc_html( pp_word( 'out' ) ) . '</span>' ) . '</span>', st_photo( $p->get_image_id(), '(min-width: 48rem) 24vw, 48vw', false, '' ) ) . '<span class="st-text"><b>' . $title[0] . '</b>' . ( $sub ? '<small>' . esc_html( $sub ) . '</small>' : '' ) . '<span class="st-price">' . $p->get_price_html() . '</span></span></a></li>';
+}
+
+add_action(
+	'init',
+	function () {
+		if ( ! function_exists( 'WC' ) ) {
+			return;
+		}
+		foreach ( st_elements() as $tag => $el ) {
+			add_shortcode(
+				$tag,
+				function ( $atts ) use ( $el, $tag ) {
+					$defaults = array_map( function ( $o ) { return $o[1]; }, $el['options'] );
+					return call_user_func( $el['render'], shortcode_atts( $defaults, (array) $atts, $tag ) );
+				}
+			);
+		}
+	}
+);
+
+add_action(
+	'ux_builder_setup',
+	function () {
+		if ( ! function_exists( 'add_ux_builder_shortcode' ) ) {
+			return;
+		}
+		foreach ( st_elements() as $tag => $el ) {
+			$options = array();
+			foreach ( $el['options'] as $k => $o ) {
+				$options[ $k ] = array( 'type' => $o[0], 'heading' => ucfirst( $k ), 'default' => $o[1] );
+				if ( isset( $o[2] ) ) {
+					$options[ $k ]['options'] = $o[2];
+				}
+			}
+			add_ux_builder_shortcode( $tag, array( 'name' => 'Store design: ' . $el['name'], 'category' => 'Store design', 'priority' => 1, 'options' => $options ) );
+		}
+	}
+);
+
+/* A page template without a title or sidebar, for the home page in any theme. */
+add_filter( 'theme_page_templates', function ( $t ) { $t['st-full.php'] = 'Store design: full width'; return $t; } );
+add_filter(
+	'template_include',
+	function ( $template ) {
+		return is_page() && 'st-full.php' === get_page_template_slug( get_queried_object_id() ) ? __DIR__ . '/full.php' : $template;
+	},
+	98
+);
+add_filter( 'body_class', function ( $c ) { if ( is_page() && 'st-full.php' === get_page_template_slug( get_queried_object_id() ) ) { $c[] = 'st-full'; } return $c; } );
+add_action(
+	'wp_enqueue_scripts',
+	function () {
+		if ( st_is_on() || is_page( array_column( pp_design()['pages'], 'slug' ) ) ) {
+			pp_assets();
+		}
+	},
+	100
+);
+
+/* Search descriptions, only when no SEO plugin does it. */
+add_action(
+	'wp_head',
+	function () {
+		if ( ! st_is_on() || defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' ) || defined( 'THE_SEO_FRAMEWORK_VERSION' ) ) {
+			return;
+		}
+		$d    = pp_design();
+		$text = '';
+		if ( is_product() ) {
+			$p    = wc_get_product( get_queried_object_id() );
+			$text = $p->get_short_description() ? $p->get_short_description() : $p->get_description();
+			$text = strlen( wp_strip_all_tags( $text ) ) < 50 ? $p->get_name() . '. ' . $text : $text;
+		} elseif ( is_product_category() ) {
+			$t    = get_queried_object();
+			$text = $t->description ? $t->description : ( $d['categoryIntros'][ $t->slug ] ?? '' );
+		} elseif ( is_front_page() || is_shop() ) {
+			$text = $d['description'];
+		} elseif ( is_page() ) {
+			$text = get_post()->post_excerpt ? get_post()->post_excerpt : get_post()->post_content;
+		}
+		$text = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( strip_shortcodes( str_replace( '<', ' <', $text ) ) ) ) );
+		foreach ( array_merge( array_column( $d['facts'], 'text' ), array( $d['description'] ) ) as $more ) {
+			if ( $text && strlen( $text ) < 90 ) {
+				$text = rtrim( $text, '. ' ) . '. ' . $more . '.';
+			}
+		}
+		if ( $text ) {
+			echo '<meta name="description" content="' . esc_attr( mb_strlen( $text ) > 160 ? preg_replace( '/\s+\S*$/u', '', mb_substr( $text, 0, 158 ) ) . '…' : $text ) . '">' . "\n";
+		}
+	},
+	2
+);
+/* Introductions of categories that have no text of their own. */
+add_action(
+	'woocommerce_archive_description',
+	function () {
+		$t = is_product_category() ? get_queried_object() : null;
+		if ( $t && ! $t->description && st_is_on() && ! empty( pp_design()['categoryIntros'][ $t->slug ] ) ) {
+			echo '<div class="term-description"><p>' . esc_html( pp_design()['categoryIntros'][ $t->slug ] ) . '</p></div>';
+		}
+	},
+	9
+);
+
+/* Themes without Flatsome's footer block: our footer replaces the theme's own one. */
+add_action(
+	'wp_footer',
+	function () {
+		if ( st_is_on() && 'flatsome' !== get_template() && 'off' !== get_option( 'st_footer', 'on' ) ) {
+			echo '<div id="st-footer" role="contentinfo">' . do_shortcode( '[st_footer]' ) . '</div><style>body > footer, .site-footer, .wp-site-blocks > footer, .widget-area { display: none !important; }</style>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		}
+	},
+	5
+);

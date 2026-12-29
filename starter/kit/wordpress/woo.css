@@ -1,0 +1,65 @@
+
+/* WooCommerce's own buying form, dressed to match */
+.pp .pp-price.price { color: inherit; font-size: 1.625rem; font-weight: 650; line-height: 1.2; }
+.pp .pp-price ins { background: none; text-decoration: none; order: -1; color: inherit; }
+.pp .pp-price del { color: var(--pp-muted); font-size: 1.0625rem; font-weight: 400; opacity: 1; text-decoration: line-through; }
+.pp .pp-price .woocommerce-price-suffix { flex-basis: 100%; font-size: .875rem; font-weight: 400; color: var(--pp-muted); }
+.pp div.product { margin: 0; padding: 0; max-width: none; width: 100%; float: none; }
+.pp form.cart { display: grid; grid-template-columns: auto 1fr; gap: 1.1rem .75rem; margin: 0; padding: 0; border: 0; width: 100%; }
+.pp form.cart > :not(.quantity):not(.pp-qty):not(.single_add_to_cart_button), .pp form.variations_form > * { grid-column: 1 / -1; }
+.pp form.cart::before, .pp form.cart::after { display: none; }
+.pp form.variations_form { display: block; }
+.pp table.variations { display: block; width: 100%; margin: 0 0 1.35rem; border: 0; background: none; }
+.pp table.variations :is(tbody, tr, th, td) { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; line-height: inherit; }
+.pp table.variations tr + tr { margin-top: 1.35rem; }
+.pp table.variations th.label, .pp table.variations td.label { margin-bottom: .6rem; }
+.pp table.variations label { display: inline; margin: 0; font-size: 1rem; font-weight: 600; color: inherit; float: none; text-transform: none; }
+.pp table.variations .pp-picked { margin-left: .6rem; color: var(--pp-muted); }
+.pp table.variations select { width: 100%; min-height: 3rem; padding: .5rem 2.25rem .5rem .9rem; border: 1px solid var(--pp-line); border-radius: var(--pp-radius-control); background-color: var(--pp-bg); color: inherit; font: inherit; }
+.pp .reset_variations { display: inline-block; margin-top: .6rem; padding: .25rem 0; font-size: .9375rem; text-underline-offset: .2em; }
+.pp .reset_variations[style*="hidden"] { display: none !important; }
+.pp .woocommerce-variation-price { display: none; }
+.pp .woocommerce-variation-description:not(:empty) { margin-bottom: 1rem; }
+.pp .woocommerce-variation-add-to-cart { display: grid; grid-template-columns: auto 1fr; gap: .75rem; margin: 0; }
+.pp .woocommerce-variation-add-to-cart > :not(.quantity):not(.pp-qty):not(.single_add_to_cart_button) { grid-column: 1 / -1; }
+.pp .quantity { margin: 0; float: none; }
+.pp .pp-qty .quantity { display: contents; }
+.pp .stock { display: flex; align-items: center; gap: .5rem; margin: 0 0 .25rem; padding: 0; font-size: .9375rem; color: inherit; background: none; border: 0; }
+.pp .stock::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: var(--pp-ok); }
+.pp .stock.out-of-stock::before { background: var(--pp-muted); }
+.pp .woocommerce-variation-availability .stock { margin-bottom: 1rem; }
+.pp button.single_add_to_cart_button.button, .pp a.single_add_to_cart_button.button { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 3.375rem; margin: 0; padding: .75rem 1.5rem; float: none; border: 1px solid var(--pp-accent); border-radius: var(--pp-radius-control); background: var(--pp-accent); color: var(--pp-accent-ink); font: inherit; font-size: 1.0625rem; font-weight: 650; line-height: 1.2; text-align: center; text-decoration: none; text-transform: none; letter-spacing: 0; cursor: pointer; opacity: 1; }
+.pp button.single_add_to_cart_button.button:hover { opacity: .9; }
+.pp .single_add_to_cart_button.wc-variation-is-unavailable.button { background: var(--pp-surface); border-color: var(--pp-line); color: var(--pp-muted); cursor: not-allowed; }
+.pp .cart:not(.variations_form):not(.grouped_form):has(> .single_add_to_cart_button:first-child) .single_add_to_cart_button { grid-column: 1 / -1; }
+.pp .pp-note { color: var(--pp-ink); font-weight: 600; }
+.pp .woocommerce-notices-wrapper:not(:empty) { margin-top: 1rem; }
+.pp .pp-reviews h2 { font-size: clamp(1.4rem, 2.4vw, 2rem); margin-bottom: 1.25rem; }
+.pp .pp-reviews .commentlist { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; gap: 1.25rem; }
+.pp .pp-reviews #review_form_wrapper { max-width: 40rem; }
+.pp .pp-text table.shop_attributes { width: 100%; margin: 0; border: 0; }
+.pp .pp-text table.shop_attributes :is(th, td) p { margin: 0; padding: 0; font-style: normal; }
+.pp .pp-cards span .amount { font-variant-numeric: tabular-nums; }
+.pp .pp-cards del { color: var(--pp-muted); }
+.pp .pp-cards ins { background: none; text-decoration: none; }
+.pp-notices { max-width: 86rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 3rem); }
+/* Flatsome and the swatch plugins it is often used with */
+.pp .quantity .button.minus, .pp .quantity .button.plus, .pp .quantity .ux-quantity__button { display: none; }
+.pp .variable-items-wrapper { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.pp .variable-items-wrapper .button-variable-item { width: auto; min-width: 3rem; height: auto; min-height: 2.875rem; margin: 0; padding: .4rem 1rem; border: 1px solid var(--pp-line); border-radius: var(--pp-radius-control); background: var(--pp-bg); color: var(--pp-ink); box-shadow: none; }
+.pp .variable-items-wrapper .button-variable-item.selected { border-color: var(--pp-ink); box-shadow: inset 0 0 0 1px var(--pp-ink); font-weight: 600; }
+.pp .variable-items-wrapper .button-variable-item .variable-item-span { padding: 0; font-size: 1rem; }
+.pp .woo-selected-variation-item-name { font-weight: 400; color: var(--pp-muted); }
+.pp .pp-write > summary { display: inline-flex; width: auto; list-style: none; }
+.pp .pp-write > summary::-webkit-details-marker { display: none; }
+.pp .pp-write[open] > summary { display: none; }
+.pp .pp-reviews form label { display: block; margin: 0 0 .35rem; font-weight: 600; }
+.pp .pp-reviews form :is(input[type=text], input[type=email], textarea, select) { display: block; width: 100%; min-height: 3rem; padding: .6rem .9rem; border: 1px solid var(--pp-line); border-radius: var(--pp-radius-control); background: var(--pp-bg); color: inherit; font: inherit; box-shadow: none; }
+.pp .pp-reviews form p, .pp .pp-reviews form .comment-form-rating { margin: 0 0 1.1rem; }
+.pp .pp-reviews form .comment-form-cookies-consent { display: flex; gap: .6rem; align-items: start; }
+.pp .pp-reviews form .comment-form-cookies-consent label { font-weight: 400; margin: 0; }
+.pp .pp-reviews form .submit { width: auto; min-height: 3rem; padding: .6rem 1.6rem; border: 1px solid var(--pp-accent); border-radius: var(--pp-radius-control); background: var(--pp-accent); color: var(--pp-accent-ink); font: inherit; font-weight: 650; text-transform: none; letter-spacing: 0; cursor: pointer; }
+/* Full page: no empty band of the theme above or beside the design */
+.pp-product { max-width: none !important; margin: 0 !important; padding: 0 !important; float: none !important; width: auto !important; }
+.pp .pp-hidden { position: absolute !important; left: 0; top: 0; width: 1px !important; min-width: 0; max-width: 1px; height: 1px !important; min-height: 0; padding: 0 !important; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.pp :is(td, div):has(> .pp-hidden) { position: relative; }

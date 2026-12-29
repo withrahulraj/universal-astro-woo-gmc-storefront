@@ -1,0 +1,2 @@
+/* Shopify and WordPress only: out of a theme's narrow column, to the full width of the screen */
+.pp, .st { width: 100vw; width: calc(100vw - var(--pp-bar-width, 0px)); max-width: none !important; margin-inline: calc(50% - (100vw - var(--pp-bar-width, 0px)) / 2); }

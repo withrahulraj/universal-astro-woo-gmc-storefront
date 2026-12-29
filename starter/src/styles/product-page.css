@@ -1,0 +1,8 @@
+/* The product page (kit/design/page.css) takes its look from store.config.json, like every other page. */
+.pp {
+  --pp-bg: var(--c-bg); --pp-surface: var(--c-surface); --pp-ink: var(--c-ink); --pp-muted: var(--c-muted); --pp-line: var(--c-line); --pp-accent: var(--c-accent); --pp-accent-ink: var(--c-accentInk);
+  --pp-body: var(--f-body); --pp-display: var(--f-display); --pp-display-weight: var(--d-weight); --pp-display-tracking: var(--d-tracking);
+  --pp-radius: var(--radius); --pp-radius-control: var(--radius); --pp-photo-ratio: 4 / 5; --pp-photo-fit: cover;
+}
+.pp h1, .pp h2, .pp h3 { text-transform: var(--d-case); }
+.pp .pp-photo img { max-width: none; }

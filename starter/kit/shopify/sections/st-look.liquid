@@ -1,0 +1,26 @@
+<div class="st st-look">
+  <div class="st-in">
+    {%- if section.settings.heading != blank -%}<div class="st-head"><h2>{{ section.settings.heading | escape }}</h2></div>{%- endif -%}
+    <ul>
+      {%- for block in section.blocks -%}
+        {%- assign item = block.settings.product -%}
+        {%- if item.featured_image -%}
+          <li {{ block.shopify_attributes }}>
+            <a href="{{ item.url }}">
+              <span class="st-photo">{{ item.featured_image | image_url: width: 1300 | image_tag: widths: '400, 700, 1000, 1300', sizes: '(min-width: 48rem) 40vw, 92vw', loading: 'lazy', alt: item.title }}</span>
+              <p>{{ block.settings.caption | escape }}</p>
+            </a>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Photos with captions",
+  "settings": [{ "type": "text", "id": "heading", "label": "Heading" }],
+  "blocks": [{ "type": "look", "name": "Photo", "limit": 3, "settings": [{ "type": "product", "id": "product", "label": "Product" }, { "type": "text", "id": "caption", "label": "Caption" }] }],
+  "presets": [{ "name": "Photos with captions" }]
+}
+{% endschema %}

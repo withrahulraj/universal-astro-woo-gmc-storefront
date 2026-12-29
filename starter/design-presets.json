@@ -4,7 +4,6 @@
     "design": {
       "hero": "split",
       "card": "framed",
-      "gallery": "thumbs",
       "header": "left",
       "sections": [
         "hero",
@@ -37,7 +36,14 @@
       "photos": "cover",
       "featured": "grid",
       "categories": "banner",
-      "footer": "plain"
+      "footer": "plain",
+      "product": {
+        "gallery": "stage",
+        "buy": "plain",
+        "details": "index",
+        "highlights": true,
+        "related": true
+      }
     }
   },
   "gallery": {
@@ -45,7 +51,6 @@
     "design": {
       "hero": "cover",
       "card": "plain",
-      "gallery": "stack",
       "header": "center",
       "sections": [
         "hero",
@@ -80,7 +85,14 @@
       "photos": "blend",
       "featured": "feature",
       "categories": "index",
-      "footer": "statement"
+      "footer": "statement",
+      "product": {
+        "gallery": "mosaic",
+        "buy": "plain",
+        "details": "accordion",
+        "highlights": true,
+        "related": true
+      }
     }
   },
   "apothecary": {
@@ -88,7 +100,6 @@
     "design": {
       "hero": "split",
       "card": "plain",
-      "gallery": "thumbs",
       "header": "center",
       "sections": [
         "hero",
@@ -122,7 +133,14 @@
       "photos": "blend",
       "featured": "rail",
       "categories": "tiles",
-      "footer": "plain"
+      "footer": "plain",
+      "product": {
+        "gallery": "stage",
+        "buy": "plain",
+        "details": "index",
+        "highlights": true,
+        "related": true
+      }
     }
   },
   "field": {
@@ -130,7 +148,6 @@
     "design": {
       "hero": "cover",
       "card": "plain",
-      "gallery": "thumbs",
       "header": "left",
       "sections": [
         "hero",
@@ -164,7 +181,14 @@
       "photos": "cover",
       "featured": "grid",
       "categories": "banner",
-      "footer": "statement"
+      "footer": "statement",
+      "product": {
+        "gallery": "thumbs",
+        "buy": "plain",
+        "details": "index",
+        "highlights": true,
+        "related": true
+      }
     }
   },
   "signal": {
@@ -172,7 +196,6 @@
     "design": {
       "hero": "mosaic",
       "card": "framed",
-      "gallery": "thumbs",
       "header": "left",
       "sections": [
         "hero",
@@ -206,7 +229,14 @@
       "photos": "blend",
       "featured": "feature",
       "categories": "tiles",
-      "footer": "plain"
+      "footer": "plain",
+      "product": {
+        "gallery": "stage",
+        "buy": "plain",
+        "details": "accordion",
+        "highlights": true,
+        "related": true
+      }
     }
   },
   "playroom": {
@@ -214,7 +244,6 @@
     "design": {
       "hero": "collage",
       "card": "plain",
-      "gallery": "thumbs",
       "header": "left",
       "sections": [
         "hero",
@@ -247,7 +276,14 @@
       "photos": "blend",
       "featured": "rail",
       "categories": "tiles",
-      "footer": "statement"
+      "footer": "statement",
+      "product": {
+        "gallery": "mosaic",
+        "buy": "plain",
+        "details": "index",
+        "highlights": true,
+        "related": true
+      }
     }
   },
   "atelier": {
@@ -255,7 +291,6 @@
     "design": {
       "hero": "collage",
       "card": "plain",
-      "gallery": "stack",
       "header": "center",
       "sections": [
         "hero",
@@ -289,7 +324,14 @@
       "photos": "blend",
       "featured": "feature",
       "categories": "index",
-      "footer": "statement"
+      "footer": "statement",
+      "product": {
+        "gallery": "stage",
+        "buy": "plain",
+        "details": "index",
+        "highlights": true,
+        "related": true
+      }
     }
   },
   "pantry": {
@@ -297,7 +339,6 @@
     "design": {
       "hero": "split",
       "card": "overlay",
-      "gallery": "thumbs",
       "header": "left",
       "sections": [
         "hero",
@@ -332,7 +373,14 @@
       "photos": "blend",
       "featured": "grid",
       "categories": "banner",
-      "footer": "plain"
+      "footer": "plain",
+      "product": {
+        "gallery": "stage",
+        "buy": "plain",
+        "details": "accordion",
+        "highlights": true,
+        "related": true
+      }
     }
   },
   "general": {
@@ -340,7 +388,6 @@
     "design": {
       "hero": "mosaic",
       "card": "plain",
-      "gallery": "thumbs",
       "header": "left",
       "sections": [
         "hero",
@@ -374,7 +421,14 @@
       "photos": "blend",
       "featured": "feature",
       "categories": "tiles",
-      "footer": "plain"
+      "footer": "plain",
+      "product": {
+        "gallery": "thumbs",
+        "buy": "plain",
+        "details": "open",
+        "highlights": true,
+        "related": true
+      }
     }
   },
   "loom": {
@@ -382,7 +436,6 @@
     "design": {
       "hero": "collage",
       "card": "plain",
-      "gallery": "stack",
       "header": "left",
       "photos": "blend",
       "featured": "feature",
@@ -418,7 +471,158 @@
       "displayWeight": 600,
       "displayTracking": "-0.035em",
       "displayCase": "none",
-      "radius": "2px"
+      "radius": "2px",
+      "product": {
+        "gallery": "stage",
+        "buy": "plain",
+        "details": "index",
+        "highlights": true,
+        "related": true
+      }
+    }
+  },
+  "wardrobe": {
+    "for": "Clothing and shoes",
+    "design": {
+      "hero": "editorial",
+      "card": "overlay",
+      "header": "left",
+      "sections": [
+        "hero",
+        "featured",
+        "categories",
+        "trust",
+        "lookbook",
+        "products",
+        "info",
+        "reviews",
+        "story",
+        "faq"
+      ],
+      "colors": {
+        "bg": "#ffffff",
+        "surface": "#f1f1ef",
+        "ink": "#1a1a1a",
+        "muted": "#5c5c5c",
+        "line": "#dcdcd8",
+        "accent": "#1a1a1a",
+        "accentInk": "#ffffff"
+      },
+      "fonts": {
+        "display": "Archivo Variable",
+        "body": "Archivo Variable"
+      },
+      "displayWeight": 750,
+      "displayTracking": "-0.035em",
+      "displayCase": "none",
+      "radius": "0px",
+      "photos": "cover",
+      "featured": "rail",
+      "categories": "banner",
+      "footer": "plain",
+      "product": {
+        "gallery": "mosaic",
+        "buy": "plain",
+        "details": "accordion",
+        "highlights": true,
+        "related": true
+      }
+    }
+  },
+  "lantern": {
+    "for": "Lighting, lamps, dark interiors, audio",
+    "design": {
+      "hero": "split",
+      "card": "plain",
+      "header": "left",
+      "sections": [
+        "hero",
+        "trust",
+        "featured",
+        "spotlight",
+        "categories",
+        "info",
+        "products",
+        "story",
+        "reviews",
+        "faq"
+      ],
+      "colors": {
+        "bg": "#14171c",
+        "surface": "#1f242b",
+        "ink": "#f3efe6",
+        "muted": "#b3b4b0",
+        "line": "#363c45",
+        "accent": "#f0b64a",
+        "accentInk": "#1b1405"
+      },
+      "fonts": {
+        "display": "Newsreader Variable",
+        "body": "Figtree Variable"
+      },
+      "displayWeight": 400,
+      "displayTracking": "-0.02em",
+      "displayCase": "none",
+      "radius": "2px",
+      "photos": "cover",
+      "featured": "feature",
+      "categories": "index",
+      "footer": "plain",
+      "product": {
+        "gallery": "stage",
+        "buy": "plain",
+        "details": "index",
+        "highlights": true,
+        "related": true
+      }
+    }
+  },
+  "showroom": {
+    "for": "Furniture, storage, larger pieces for a room",
+    "design": {
+      "hero": "cover",
+      "card": "plain",
+      "header": "center",
+      "sections": [
+        "hero",
+        "categories",
+        "info",
+        "featured",
+        "trust",
+        "spotlight",
+        "products",
+        "story",
+        "reviews",
+        "faq"
+      ],
+      "colors": {
+        "bg": "#ffffff",
+        "surface": "#eef1ea",
+        "ink": "#23301f",
+        "muted": "#56604f",
+        "line": "#d5dbcd",
+        "accent": "#3d5a2a",
+        "accentInk": "#ffffff"
+      },
+      "fonts": {
+        "display": "Bricolage Grotesque Variable",
+        "body": "Instrument Sans Variable"
+      },
+      "displayWeight": 550,
+      "displayTracking": "-0.03em",
+      "displayCase": "none",
+      "radius": "10px",
+      "photos": "cover",
+      "featured": "grid",
+      "categories": "tiles",
+      "footer": "statement",
+      "product": {
+        "gallery": "mosaic",
+        "buy": "card",
+        "details": "index",
+        "highlights": true,
+        "related": true
+      }
     }
   }
 }

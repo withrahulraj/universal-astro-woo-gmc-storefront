@@ -1,5 +1,6 @@
 {
   "platform": "woocommerce",
+  "target": "astro",
   "social": [],
   "payments": [],
   "cart": true,
@@ -44,6 +45,13 @@
     "photos": "cover",
     "featured": "grid",
     "categories": "tiles",
-    "footer": "plain"
+    "footer": "plain",
+    "product": {
+      "gallery": "stage",
+      "buy": "plain",
+      "details": "index",
+      "highlights": true,
+      "related": true
+    }
   }
 }

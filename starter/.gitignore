@@ -8,3 +8,5 @@ dist/
 node_modules/
 store-profile.json
 .report/
+theme/
+.dawn/

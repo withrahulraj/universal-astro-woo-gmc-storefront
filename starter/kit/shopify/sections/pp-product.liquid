@@ -1,0 +1,380 @@
+{{ 'pp-page.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'pp-page.js' | asset_url }}" defer="defer"></script>
+{%- liquid
+  assign current = product.selected_or_first_available_variant
+  assign guide_words = '__sizeGuideHeadings__' | split: '|'
+  assign digits = '0,1,2,3,4,5,6,7,8,9' | split: ','
+
+  assign name = product.title
+  assign sub = ''
+  assign halves = product.title | replace: ' — ', ' – ' | replace: ' - ', ' – ' | split: ' – '
+  if halves.size == 2 and halves[1].size < 46
+    assign tail = halves[1] | downcase
+    assign is_size = false
+    for d in digits
+      if tail contains d
+        assign is_size = true
+      endif
+    endfor
+    if tail contains 'size' or tail contains 'pack' or tail contains 'set' or tail contains 'only'
+      assign is_size = true
+    endif
+    if is_size
+      assign name = halves[0]
+      assign sub = halves[1]
+    endif
+  endif
+
+  assign each = ''
+  assign low_title = product.title | downcase | replace: '-', ' '
+  if low_title contains ' pack' and product.variants.size == 1
+    assign before = low_title | split: ' pack' | first | split: ' ' | last | remove: ',' | plus: 0
+    if before > 1 and before < 200
+      assign each = current.price | divided_by: before | money
+    endif
+  endif
+
+  assign html = product.description | replace: '<h3', '<h2' | replace: '</h3>', '</h2>' | replace: '<H2', '<h2'
+  assign pieces = html | split: '<h2'
+  assign intro = pieces | first
+  if html == blank
+    assign intro = ''
+  endif
+  if intro contains '<div' or intro contains '<section' or intro contains '<article'
+    assign intro = product.description
+    assign pieces = ''
+  endif
+  assign lead_text = html | slice: 0, 3
+  if lead_text == '<h2'
+    assign intro = ''
+  endif
+
+  assign intro_words = intro | strip_html | strip | split: ' ' | size
+  assign hook = ''
+  assign lead = ''
+  if intro_words > 0 and intro_words <= 110
+    if intro contains '</p>'
+      assign hook = intro | split: '</p>' | first | append: '</p>'
+      assign lead = intro | remove_first: hook | strip
+      assign lead_plain = lead | strip_html | strip
+      if lead_plain == blank
+        assign lead = ''
+      endif
+    else
+      assign hook = intro
+    endif
+    assign intro = ''
+  endif
+
+  assign high_title = ''
+  assign high_body = ''
+  assign guide_title = ''
+  assign guide_body = ''
+  assign first_part = 1
+  for piece in pieces offset: 1
+    assign head = piece | split: '</h2>' | first
+    assign title = head | prepend: '<h2' | strip_html | strip
+    assign cut = head | append: '</h2>'
+    assign body = piece | remove_first: cut | strip
+    if forloop.first
+      assign items = body | split: '<li' | size | minus: 1
+      assign opening = body | slice: 0, 3
+      if opening == '<ul' and items >= 3 and items <= 6
+        assign last_tag = body | slice: -5, 5
+        if last_tag == '</ul>'
+          assign high_title = title
+          assign high_body = body
+          assign first_part = 2
+        endif
+      endif
+    endif
+    assign low = title | downcase
+    for word in guide_words
+      if guide_title == blank and low contains word
+        assign guide_title = title
+        assign guide_body = body
+      endif
+    endfor
+  endfor
+  unless section.settings.highlights
+    assign first_part = 1
+    assign high_body = ''
+  endunless
+-%}
+<div
+  class="pp"
+  data-name="{{ product.title | escape }}"
+  data-gallery="{{ section.settings.gallery }}"
+  data-buy="{{ section.settings.buy }}"
+  data-details="{{ section.settings.details }}"
+  data-word-add="__add__"
+  data-word-out="__out__"
+  data-word-in="__in__"
+  data-word-missing="__missing__"
+>
+  <div class="pp-in">
+    <div class="pp-top">
+      <div class="pp-gallery">
+        <div class="pp-photos" tabindex="0" role="group" aria-label="{{ product.title | escape }}">
+          {%- for media in product.media -%}
+            {%- if media.media_type == 'image' -%}
+              {%- liquid
+                assign lazy = 'lazy'
+                assign priority = 'auto'
+                assign widths = '330, 500, 700, 900, 1200'
+                assign sizes = '(min-width: 62rem) 30vw, 100vw'
+                if forloop.first
+                  assign lazy = 'eager'
+                  assign priority = 'high'
+                  assign widths = '500, 800, 1100, 1500, 2000'
+                  assign sizes = '(min-width: 62rem) 60vw, 100vw'
+                endif
+                assign alt = media.alt
+                if alt == blank
+                  assign alt = product.title
+                endif
+              -%}
+              <figure class="pp-photo" data-key="{{ media.src | split: '/' | last | split: '?' | first | escape }}">
+                {{ media | image_url: width: 2000 | image_tag: widths: widths, sizes: sizes, loading: lazy, fetchpriority: priority, alt: alt }}
+              </figure>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if product.featured_image == blank -%}
+            <div class="pp-photo"><span class="pp-none">__noPhoto__</span></div>
+          {%- endif -%}
+        </div>
+        {%- if product.images.size > 1 -%}
+          <span class="pp-count" data-pp-count aria-hidden="true">1 / {{ product.images.size }}</span>
+          {%- if section.settings.gallery == 'thumbs' -%}
+            <ul class="pp-thumbs">
+              {%- for image in product.images -%}
+                <li>
+                  <button type="button" data-pp-thumb aria-label="{{ forloop.index }} / {{ forloop.length }}">
+                    {{ image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+                  </button>
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+
+      <div class="pp-buy">
+        <nav class="pp-crumbs" aria-label="Breadcrumb">
+          <a href="{{ routes.root_url }}">{{ shop.name | escape }}</a>
+          {%- assign home = collection | default: product.collections.first -%}
+          {%- if home.url != blank %} <span aria-hidden="true">/</span> <a href="{{ home.url }}">{{ home.title | escape }}</a>{%- endif -%}
+        </nav>
+        <h1 class="pp-title{% if name.size > 60 %} is-long{% endif %}">
+          {{- name | escape -}}
+          {%- if sub != blank -%}<span class="pp-dash"> – </span><span class="pp-sub">{{ sub | escape }}</span>{%- endif -%}
+        </h1>
+        {%- if product.metafields.reviews.rating_count.value > 0 -%}
+          <p class="pp-rating">{{ product.metafields.reviews.rating.value.rating }} / {{ product.metafields.reviews.rating.value.scale_max }} ({{ product.metafields.reviews.rating_count.value }})</p>
+        {%- endif -%}
+        <p class="pp-price">
+          <span class="pp-now" data-pp-price>{{ current.price | money }}</span>
+          <s class="pp-was" data-pp-was {% unless current.compare_at_price > current.price %}hidden{% endunless %}>
+            {%- if current.compare_at_price > current.price -%}{{ current.compare_at_price | money }}{%- endif -%}
+          </s>
+          <span class="pp-unit" data-pp-unit {% if current.unit_price_measurement == blank and each == blank %}hidden{% endif %}>
+            {%- if current.unit_price_measurement -%}
+              {{ current.unit_price | unit_price_with_measurement: current.unit_price_measurement }}
+            {%- elsif each != blank -%}
+              {{ each }} each
+            {%- endif -%}
+          </span>
+        </p>
+        {%- if hook != blank -%}<div class="pp-hook">{{ hook }}</div>{%- endif -%}
+
+        <product-form class="product-form" data-hide-errors="false" data-section-id="{{ section.id }}">
+          {%- form 'product', product, id: 'pp-form', class: 'pp-form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+            <input type="hidden" name="id" value="{{ current.id }}" class="product-variant-id" data-pp-id>
+            {%- unless product.has_only_default_variant -%}
+              {%- for option in product.options_with_values -%}
+                {%- assign option_index = forloop.index0 -%}
+                {%- assign low = option.name | downcase -%}
+                <fieldset class="pp-option">
+                  <legend>
+                    <b>{{ option.name | escape }}: <span data-pp-chosen="{{ option_index }}">{{ option.selected_value | escape }}</span></b>
+                    {%- if guide_body != blank and low contains 'size' -%}
+                      {%- assign guide_shown = true -%}
+                      <button type="button" class="pp-guide-link" data-pp-guide>__sizeGuide__</button>
+                    {%- endif -%}
+                  </legend>
+                  <div class="pp-values">
+                    {%- for value in option.values -%}
+                      <label class="pp-pill{% unless value.available %} is-off{% endunless %}">
+                        <input
+                          type="radio"
+                          name="pp-option-{{ option_index }}"
+                          value="{{ value | escape }}"
+                          data-pp-option="{{ option_index }}"
+                          form="pp-none"
+                          {% if value.selected %}checked{% endif %}
+                        >
+                        {%- if value.swatch.image -%}
+                          <span class="pp-dot" style="background-image: url({{ value.swatch.image | image_url: width: 60 }})"></span>
+                        {%- elsif value.swatch.color -%}
+                          <span class="pp-dot" style="background-color: rgb({{ value.swatch.color.rgb }})"></span>
+                        {%- endif -%}
+                        {{ value | escape }}
+                      </label>
+                    {%- endfor -%}
+                  </div>
+                </fieldset>
+              {%- endfor -%}
+            {%- endunless -%}
+            {%- if guide_body != blank and guide_shown != true -%}
+              <p><button type="button" class="pp-guide-link" data-pp-guide>__sizeGuide__</button></p>
+            {%- endif -%}
+            <p class="pp-stock{% unless current.available %} is-out{% endunless %}" data-pp-stock>
+              {%- if current.available -%}__in__{%- else -%}__out__{%- endif -%}
+            </p>
+            <div class="pp-cta">
+              <div class="pp-qty">
+                <button type="button" data-pp-step="-1" aria-label="-1">−</button>
+                <input type="number" name="quantity" value="1" min="1" inputmode="numeric" aria-label="__quantity__">
+                <button type="button" data-pp-step="1" aria-label="+1">+</button>
+              </div>
+              <button type="submit" name="add" class="pp-btn product-form__submit" data-pp-add {% unless current.available %}disabled{% endunless %}>
+                <span>{%- if current.available -%}__add__{%- else -%}__out__{%- endif -%}</span>
+                {%- render 'loading-spinner' -%}
+              </button>
+            </div>
+            {%- if section.settings.buy_now -%}<div class="pp-now-button">{{ form | payment_button }}</div>{%- endif -%}
+            <div class="product-form__error-message-wrapper pp-note" role="alert" hidden><span class="product-form__error-message"></span></div>
+          {%- endform -%}
+        </product-form>
+        <!--FACTS-->
+        {%- if section.settings.payments and shop.enabled_payment_types.size > 0 -%}
+          <ul class="pp-pay">
+            {%- for type in shop.enabled_payment_types -%}<li>{{ type | payment_type_svg_tag }}</li>{%- endfor -%}
+          </ul>
+        {%- endif -%}
+        {%- for block in section.blocks -%}{%- render block -%}{%- endfor -%}
+      </div>
+    </div>
+  </div>
+
+  {%- if high_body != blank or lead != blank -%}
+    <section class="pp-high{% if high_body == blank %} is-alone{% endif %}">
+      <div class="pp-in">
+        <div>
+          {%- if high_body != blank -%}<h2>{{ high_title | escape }}</h2>{%- endif -%}
+          {%- if lead != blank -%}<div class="pp-lead">{{ lead }}</div>{%- endif -%}
+        </div>
+        {{ high_body }}
+      </div>
+    </section>
+  {%- endif -%}
+
+  {%- if intro != blank or pieces.size > first_part -%}
+    <section class="pp-more">
+      <div class="pp-in">
+        {%- assign opened = false -%}
+        {%- if intro != blank -%}
+          {%- assign opened = true -%}
+          <details class="pp-part" open><summary><h2>__details__</h2></summary><div class="pp-text">{{ intro }}</div></details>
+        {%- endif -%}
+        {%- for piece in pieces offset: first_part -%}
+          {%- liquid
+            assign head = piece | split: '</h2>' | first
+            assign title = head | prepend: '<h2' | strip_html | strip
+            assign cut = head | append: '</h2>'
+            assign body = piece | remove_first: cut | strip
+            assign plain = body | strip_html | strip
+            assign is_open = false
+            if opened == false or section.settings.details == 'open'
+              assign is_open = true
+            endif
+          -%}
+          {%- if title != blank -%}
+            {%- if plain != blank or body contains '<img' -%}
+              {%- assign opened = true -%}
+              <details class="pp-part" {% if is_open %}open{% endif %}><summary><h2>{{ title | escape }}</h2></summary><div class="pp-text">{{ body }}</div></details>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </section>
+  {%- endif -%}
+
+  {%- assign near = product.collections.first -%}
+  {%- if section.settings.related and near.products_count > 2 -%}
+    <div class="pp-in">
+      <section class="pp-block">
+        <h2>__related__</h2>
+        <ul class="pp-cards">
+          {%- assign shown = 0 -%}
+          {%- for item in near.products limit: 5 -%}
+            {%- if item.id != product.id and shown < 4 -%}
+              {%- assign shown = shown | plus: 1 -%}
+              <li>
+                <a href="{{ item.url }}">
+                  {%- if item.featured_image -%}
+                    {{ item.featured_image | image_url: width: 800 | image_tag: widths: '240, 360, 540, 800', sizes: '(min-width: 62rem) 21vw, 45vw', loading: 'lazy', alt: '' }}
+                  {%- endif -%}
+                  <b>{{ item.title | escape }}</b><span>{{ item.price | money }}</span>
+                </a>
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </section>
+    </div>
+  {%- endif -%}
+
+  {%- if guide_body != blank -%}
+    <dialog class="pp-dialog" data-pp-dialog aria-label="{{ guide_title | escape }}">
+      <header><h2>{{ guide_title | escape }}</h2><button type="button" class="pp-close" data-pp-close aria-label="__close__">&times;</button></header>
+      <div class="pp-scroll">{{ guide_body }}</div>
+    </dialog>
+  {%- endif -%}
+  {%- if product.available -%}
+    <div class="pp-bar" data-pp-bar hidden>
+      <div class="pp-in"><p><span>{{ name | escape }}</span><b data-pp-bar-price>{{ current.price | money }}</b></p><button type="button" class="pp-btn">__add__</button></div>
+    </div>
+  {%- endif -%}
+
+  {%- unless product.has_only_default_variant -%}
+    <script type="application/json" data-pp-variants>
+      [
+        {%- for variant in product.variants -%}
+          {
+            "id": {{ variant.id }},
+            "options": {{ variant.options | json }},
+            "price": {{ variant.price | money | json }},
+            "was": {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | json }}{% else %}null{% endif %},
+            "unit": {% if variant.unit_price_measurement %}{{ variant.unit_price | unit_price_with_measurement: variant.unit_price_measurement | json }}{% else %}null{% endif %},
+            "available": {{ variant.available }},
+            "image": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 1100 | json }}{% else %}null{% endif %}
+          }{%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      ]
+    </script>
+  {%- endunless -%}
+  <script type="application/ld+json">{{ product | structured_data }}</script>
+</div>
+
+{% schema %}
+{
+  "name": "Product page",
+  "tag": "section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "select", "id": "gallery", "label": "Photos", "default": "__layout_gallery__", "options": [
+      { "value": "stage", "label": "To the edge of the screen" }, { "value": "mosaic", "label": "Mosaic" }, { "value": "thumbs", "label": "Thumbnails" }, { "value": "stack", "label": "One below the other" } ] },
+    { "type": "select", "id": "buy", "label": "Buying column", "default": "__layout_buy__", "options": [
+      { "value": "plain", "label": "Plain" }, { "value": "card", "label": "Framed" } ] },
+    { "type": "select", "id": "details", "label": "Details", "default": "__layout_details__", "options": [
+      { "value": "index", "label": "Headings left, text right" }, { "value": "accordion", "label": "Closed, one tap to open" }, { "value": "open", "label": "All open" } ] },
+    { "type": "checkbox", "id": "highlights", "label": "Show the first list as highlights", "default": __layout_highlights__ },
+    { "type": "checkbox", "id": "buy_now", "label": "Show the buy now button", "default": true },
+    { "type": "checkbox", "id": "payments", "label": "Show payment icons", "default": true },
+    { "type": "checkbox", "id": "related", "label": "Show related products", "default": __layout_related__ }
+  ],
+  "blocks": [{ "type": "@app" }]
+}
+{% endschema %}

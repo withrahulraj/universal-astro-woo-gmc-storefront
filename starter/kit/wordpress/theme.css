@@ -1,0 +1,23 @@
+/* The theme's own header, shop, cart and forms in this store's type. Only loaded while the new design is on. */
+html body, body :is(button, input, select, textarea) { font-family: VAR_BODY; }
+body { font-family: VAR_BODY; color: VAR_INK; background-color: VAR_BG; }
+h1, h2, h3, h4, .heading-font, .logo-text { font-family: VAR_DISPLAY; font-weight: VAR_WEIGHT; letter-spacing: VAR_TRACKING; text-transform: VAR_CASE; color: VAR_INK; }
+#header .nav > li > a, #header .nav-dropdown a { font-family: VAR_BODY; font-weight: 500; letter-spacing: 0; text-transform: none; }
+#header .header-main { border-bottom: 1px solid VAR_LINE; }
+#header .logo a { font-family: VAR_DISPLAY; font-weight: VAR_WEIGHT; text-transform: none; }
+.woocommerce a.button, .woocommerce button.button, .button.primary, .button.checkout-button { border-radius: VAR_RADIUS; font-weight: 650; letter-spacing: 0; text-transform: none; }
+.product-small .box-image { border-radius: VAR_RADIUS; overflow: hidden; background: VAR_SURFACE; }
+.product-small .product-title a, .product-small .name a { font-family: VAR_BODY; font-weight: 500; color: VAR_INK; }
+.product-small .category { display: none; }
+.st-full #main, .st-full main { padding: 0; }
+.st-page { width: min(100% - 2rem, 48rem); }
+.theme-flatsome .st-page { width: auto; }
+.page .entry-header .entry-title { font-weight: VAR_WEIGHT; font-size: clamp(2.125rem, 4vw, 3.25rem); color: VAR_INK; }
+.single-product :is(.site-content, .site-main, .content-area) { padding-top: 0; margin-top: 0; }
+html body, html body :is(#pp, #header, header, .site-header, #masthead) :is(a, button, span, h1, p, li, i):not(.button, .st *) { color: VAR_INK; }
+html body :is(#pp, .site-main, .woocommerce, .page-inner) :is(p, li, label, th, td, dt, dd, legend, .amount, .price, .woocommerce-result-count, .woocommerce-breadcrumb):not(.st *, .pp *, .button *, .onsale) { color: VAR_INK; }
+html body :is(#pp, .site-main, .woocommerce) :is(input[type=text], input[type=email], input[type=tel], input[type=number], input[type=password], input[type=search], textarea, select):not(.pp *) { background-color: VAR_BG; color: VAR_INK; border: 1px solid VAR_MUTED; border-radius: VAR_RADIUS; }
+:is(.sub-menu, .nav-dropdown, .primary-menu-container, .primary-navigation, #main-menu, .off-canvas .mfp-content) { background-color: VAR_BG; }
+.woocommerce :is(a.button, button.button, input.button, .button.alt):not(.pp *, .st *) { background-color: VAR_ACCENT; color: VAR_ACCENTINK; border-radius: VAR_RADIUS; }
+html body :is(#pp, .woocommerce-loop-product__title, .woocommerce-breadcrumb a, .breadcrumbs a, .product-title a, .box-text a, .page-title):not(.st *, .pp *) { color: VAR_INK; }
+html body :is(#pp, .onsale, .badge-inner.on-sale):not(.pp *) { background-color: VAR_ACCENT; color: VAR_ACCENTINK; }

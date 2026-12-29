@@ -84,4 +84,4 @@ What to do:
 | Track your order | Opens the carrier's own page with the number |
 | FAQ, About | See above |
 
-The starter writes the policies from the owner's facts in `store.config.json`, in a fixed format. Do not paste policy text from another store.
+The policies are written from the owner's facts in `store.config.json`, for every target. The format (short answer first, subheadings, tables, lists, jump links) is explained in `policy-format.md`. Do not paste policy text from another store.

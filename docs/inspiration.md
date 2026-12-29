@@ -34,6 +34,10 @@ If a gallery asks for payment or sign-in, move on to the next one.
 | [Component Gallery](https://component.gallery) | How large design systems solve one component, such as a select or an accordion |
 | [HyperUI](https://www.hyperui.dev) | Tailwind components under the MIT licence. The code may be used. See its [product cards](https://www.hyperui.dev/components/marketing/product-cards/). Change the look to match the store |
 
+## Product pages
+
+See the source list in `product-page.md`: tested findings, pictures of real product pages, and what makes a page feel expensive.
+
 ## Type and colour
 
 | Source | Good for |

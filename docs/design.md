@@ -41,9 +41,12 @@ Put it in `PROGRESS.md` before you touch a colour.
 | `playroom` | Toys, baby, pets, craft kits | Collage, yellow, round corners |
 | `atelier` | Fashion, jewellery, watches | Collage, high-contrast serif, wine red |
 | `pantry` | Kitchen, coffee, food | Heavy serif, leaf green |
+| `wardrobe` | Clothing, shoes | Black on white, very large heading, wide categories |
+| `lantern` | Lighting, audio, dark interiors | Dark ground, warm yellow, light serif |
+| `showroom` | Furniture, storage | Room photo, leaf green, framed buying column |
 | `general` | Mixed catalogs | Clean, indigo |
 
-Choose by what is sold, not by the store's name. In a mixed catalog, follow the category with the most products.
+`npm run design -- suggest` names three that fit and differ from your earlier stores. Choose by what is sold, not by the store's name. In a mixed catalog, follow the category with the most products.
 
 ## 3. Make it this store's own
 
@@ -77,6 +80,8 @@ A preset that ships unchanged is unfinished. Change the accent colour, the hero 
 **Cards:** `framed` for cut-outs on white, `plain` for full photos, `overlay` only when the bottom of the photos is empty. **Corners:** `0px` to `3px` precise, `8px` to `12px` friendly, `16px` and up playful. **Footer:** `statement` shows the name large on a dark ground.
 
 `npm run design` and the tests check text contrast. Fix every line they print.
+
+**Product page:** the part of the store where people decide. `design.product` and `docs/product-page.md`.
 
 ## 4. Copy
 
@@ -120,7 +125,7 @@ Counts that go out of date ("Shop all 21 pieces"), purple-to-blue gradients, gla
 
 ## Going further
 
-When the config is not enough, edit `src/components/` and `src/pages/index.astro`. Keep these hooks, because the scripts and tests use them: `data-price`, `data-id`, `data-add`, `data-now`, `data-option`, `data-thumb`, `data-step`, `data-cart-count`, `data-lines`, `data-checkout`, `data-bar*`, `data-gallery`, `data-menu*`.
+When the config is not enough, edit `src/components/` and `src/pages/index.astro`. Keep these hooks, because the scripts and tests use them: `data-price`, `data-id`, `data-add`, `data-now`, `data-option`, `data-thumb`, `data-pp-*`, `data-cart-count`, `data-lines`, `data-checkout`, `data-bar*`, `data-gallery`, `data-menu*`.
 
 ## Learn from others
 

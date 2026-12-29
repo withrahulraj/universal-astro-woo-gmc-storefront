@@ -1,0 +1,16 @@
+<div class="st st-colors">
+  {%- if section.settings.heading != blank -%}<div class="st-in" style="padding-bottom: 0"><div class="st-head"><h2>{{ section.settings.heading | escape }}</h2></div></div>{%- endif -%}
+  <ul>
+    {%- for block in section.blocks -%}
+      <li {{ block.shopify_attributes }}><a href="{{ block.settings.link }}" style="--c: {{ block.settings.color }}"><span>{{ block.settings.name | escape }}</span></a></li>
+    {%- endfor -%}
+  </ul>
+</div>
+{% schema %}
+{
+  "name": "Color stripes",
+  "settings": [{ "type": "text", "id": "heading", "label": "Heading" }],
+  "blocks": [{ "type": "color", "name": "Color", "limit": 8, "settings": [{ "type": "text", "id": "name", "label": "Name" }, { "type": "color", "id": "color", "label": "Color", "default": "#999999" }, { "type": "url", "id": "link", "label": "Link" }] }],
+  "presets": [{ "name": "Color stripes" }]
+}
+{% endschema %}

@@ -1,9 +1,11 @@
 ---
 import { display, type WooProduct } from '../lib/woocommerce';
 import { store } from '../lib/store';
+import { splitName } from '../lib/parts';
 interface Props { product: WooProduct; eager?: boolean; sizes?: string; tall?: boolean; level?: 2 | 3 }
 const { product: p, eager = false, tall = false, level = 3, sizes = '(min-width: 1024px) 25vw, 50vw' } = Astro.props;
 const H = `h${level}` as 'h2' | 'h3';
+const [name, sub] = splitName(p.name);
 const img = p.images[0];
 const alt2 = p.images[1];
 const range = (p.prices as unknown as { price_range?: { min_amount: string; max_amount: string } | null }).price_range;
@@ -20,8 +22,9 @@ const overlay = store.design.card === 'overlay';
     {p.is_in_stock && p.on_sale && <span class="absolute left-3 top-3 rounded-card bg-accent px-2 py-1 text-sm font-semibold text-accent-ink">Sale</span>}
   </div>
   <div class:list={['flex flex-col gap-1', tall ? 'flex-none' : 'flex-1', framed ? 'p-4' : overlay ? 'absolute inset-x-3 bottom-3 flex-none rounded-card bg-bg p-3' : 'pt-3']}>
-    <H class="font-body text-base font-medium leading-snug tracking-normal normal-case"><a href={`/products/${p.slug}`} class="after:absolute after:inset-0 group-hover:underline underline-offset-4">{p.name}</a></H>
-    <p class="mt-auto tabular-nums">
+    <H class="font-body text-base font-medium leading-snug tracking-normal normal-case"><a href={`/products/${p.slug}`} class="after:absolute after:inset-0 line-clamp-2 group-hover:underline underline-offset-4">{name}</a></H>
+    {sub && <p class="truncate text-sm text-muted">{sub}</p>}
+    <p class="tabular-nums">
       {spread ? <>From {display(range!.min_amount, p.prices)}</> : <>{display(p.prices.price, p.prices)}
         {p.on_sale && p.prices.regular_price !== p.prices.price && <s class="ml-2 text-muted">{display(p.prices.regular_price, p.prices)}</s>}</>}
     </p>

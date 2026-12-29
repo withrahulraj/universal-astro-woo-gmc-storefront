@@ -1,0 +1,18 @@
+<div class="st st-faq">
+  <div class="st-in">
+    <h2>{{ section.settings.heading | escape }}</h2>
+    <div>
+      {%- for block in section.blocks -%}
+        <details {{ block.shopify_attributes }}><summary>{{ block.settings.question | escape }}</summary><p>{{ block.settings.answer | escape }}</p></details>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Questions",
+  "settings": [{ "type": "text", "id": "heading", "label": "Heading", "default": "Questions before you order" }],
+  "blocks": [{ "type": "question", "name": "Question", "settings": [{ "type": "text", "id": "question", "label": "Question" }, { "type": "textarea", "id": "answer", "label": "Answer" }] }],
+  "presets": [{ "name": "Questions" }]
+}
+{% endschema %}

@@ -62,7 +62,7 @@ Trust comes from exact facts: "30-day returns, you pay return shipping" beats "H
 
 ## 5. Information on a product page
 
-In this order: name, price, options, buttons, delivery and returns, then what it is, facts and measurements, what is in the box, care, what to know before buying, related products. The page takes the text from the store, so propose better text to the owner where something is missing.
+In this order: name, price, options, buttons, delivery and returns, then what it is, facts and measurements, what is in the box, care, what to know before buying, related products. The page takes the text from the store, so propose better text to the owner where something is missing. See `product-page.md`.
 
 ## 6. Category and information pages
 

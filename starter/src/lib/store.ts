@@ -3,7 +3,7 @@ import defaults from './config-defaults.json';
 
 type Range = { min: number; max: number } | null;
 export interface StoreConfig {
-  platform: 'woocommerce' | 'shopify';
+  platform: 'woocommerce' | 'shopify'; target: 'astro' | 'shopify' | 'wordpress';
   siteUrl: string; wooUrl: string; name: string; legalName: string | null;
   tagline: string | null; description: string | null; logo: string | null;
   locale: string; announcement: string | null;
@@ -31,7 +31,8 @@ export interface StoreConfig {
     guides: { slug: string; title: string; summary: string; sections: { heading: string; body: string }[]; link?: { label: string; href: string } }[];
   };
   design: {
-    preset: string | null; sections: string[]; hero: string; card: string; gallery: string; header: string;
+    preset: string | null; sections: string[]; hero: string; card: string; header: string;
+    product: { gallery: string; buy: string; details: string; highlights: boolean; related: boolean };
     photos: string; featured: string; categories: string; footer: string;
     colors: Record<'bg' | 'surface' | 'ink' | 'muted' | 'line' | 'accent' | 'accentInk', string>;
     fonts: { display: string; body: string };

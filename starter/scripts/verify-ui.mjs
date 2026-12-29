@@ -3,6 +3,7 @@
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
+import { faintText } from './contrast.mjs';
 import { buildId, root, saveReport } from './lib.mjs';
 const audit = readFileSync(new URL('./audit-page.js', import.meta.url), 'utf8');
 const pages = {}, heavy = [];
@@ -34,21 +35,7 @@ for (const [device, viewport] of [['phone', { width: 390, height: 844 }], ['desk
     if (seen.photos > 1500) heavy.push(`${device} photos ${seen.photos} KB, limit 1500`);
     if (seen.photos > 1500) console.log(`WARN  photos on the first screen are ${seen.photos} KB. Heaviest: ${sizes.filter((x) => x[0] === 'image').sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => `${Math.round(x[1] / 1024)} KB ${x[2]}`).join(', ')}`);
   };
-  // Text that is hard to read against the plain colour behind it.
-  const faint = () => page.evaluate(() => {
-    const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
-    const rgba = (c) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data]; };
-    const lum = (c) => c.slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
-    const out = [];
-    for (const e of document.querySelectorAll('body *')) {
-      if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || !e.checkVisibility() || e.closest('.sr-only, :disabled, [data-off]')) continue;
-      let b = e; while (b && rgba(getComputedStyle(b).backgroundColor)[3] < 255) b = b.parentElement;
-      const cs = getComputedStyle(e), [x, y] = [lum(rgba(cs.color)), lum(rgba(b ? getComputedStyle(b).backgroundColor : '#fff'))].sort((m, n) => n - m);
-      const big = parseFloat(cs.fontSize) >= 24, ratio = (x + 0.05) / (y + 0.05);
-      if (ratio < (big ? 3 : 4.5)) out.push(`"${e.textContent.trim().slice(0, 30)}" has contrast ${ratio.toFixed(1)}`);
-    }
-    return [...new Set(out)].slice(0, 5);
-  });
+  const faint = () => page.evaluate(faintText);
   const open = async (p) => { at = p; await page.goto(base + p, { waitUntil: 'load' }); };
   await open('/');
   await weigh();
@@ -98,10 +85,14 @@ for (const [device, viewport] of [['phone', { width: 390, height: 844 }], ['desk
   for (const p of new Set([product, variable].filter(Boolean))) {
     await open(p);
     const thumbs = page.locator('[data-thumb]');
-    if (await thumbs.count() > 1) { await thumbs.nth(1).click(); if ((await thumbs.nth(1).getAttribute('aria-pressed')) !== 'true') bad('photo button does not change the photo'); }
+    if (device === 'desktop' && await thumbs.count() > 1) { await thumbs.nth(1).click(); if ((await thumbs.nth(1).getAttribute('aria-current')) !== 'true') bad('photo button does not change the photo'); }
+    if (await page.locator('.pp-photo img').count()) {
+      await page.locator('.pp-zoom').click(); if (!(await page.locator('.pp-view').isVisible())) bad('the photo does not open on the whole screen'); await page.keyboard.press('Escape');
+      const flat = await page.locator('.pp-photo img').evaluateAll((l) => l.filter((i) => { const b = i.getBoundingClientRect(), f = i.parentElement.getBoundingClientRect(); return b.width < 80 || b.height < 80 || Math.abs(b.width - f.width) > 2 || Math.abs(b.height - f.height) > 2; }).length); if (flat) bad(`${flat} product photos do not fill their frame`);
+    }
     if (device === 'phone') {
       const top = await page.locator('[data-price]').evaluate((e) => e.getBoundingClientRect().top + scrollY);
-      if (top > 1300) bad(`price is ${Math.round(top)}px down the page: shoppers must scroll past too many photos`);
+      if (top > 1000) bad(`price is ${Math.round(top)}px down the page: shoppers must scroll past too many photos`);
     }
     if (p === variable) {
       const before = await page.locator('[data-id]').getAttribute('value');
@@ -112,7 +103,7 @@ for (const [device, viewport] of [['phone', { width: 390, height: 844 }], ['desk
       if (!served.includes(`data-price>${live}<`) && !served.includes(live)) bad('price after choosing an option differs from the server page');
     }
     if (!(await page.locator('[data-now]').count()) || !(await page.locator('[data-now]').isEnabled())) continue;
-    await page.locator('[data-step="1"]').click();
+    await page.locator('[data-pp-step="1"]').click();
     if ((await page.locator('#qty').inputValue()) !== '2') bad('plus button does not raise the quantity');
     const id = await page.locator('[data-id]').inputValue();
     const add = page.locator('[data-add]');

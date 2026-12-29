@@ -5,6 +5,8 @@ npm run test:all     # checks, builds, runs every test, prints the score
 npm run score        # only the score, from the last test results
 ```
 
+For a Shopify or WordPress store, run `check:launch`, `verify:live` and `score` instead of `test:all` (see `shopify-dawn.md` or `wordpress-flatsome.md`). The points are the same.
+
 The score is out of 100. **The target is 95.** You are finished only when the last line says `STOP`. If it says `KEEP GOING`, do not hand over and do not ask the owner what to improve: the list under `NEXT` tells you.
 
 | Part | Points | Measured by |

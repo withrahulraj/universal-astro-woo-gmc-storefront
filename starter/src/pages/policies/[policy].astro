@@ -1,85 +1,25 @@
 ---
 import Payments from '../../components/Payments.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { store, policies, days, money, countryName, SITE } from '../../lib/store';
+import { store, policies } from '../../lib/store';
+import { buildPages } from '../../lib/pages.mjs';
 const slug = Astro.params.policy as keyof typeof policies;
 if (!Object.hasOwn(policies, slug)) return Astro.rewrite('/404');
-const { shipping: s, returns: r, contact: c } = store;
-const about = {
-  shipping: `Where ${store.name} ships, how long handling and delivery take, what shipping costs, and what happens if a package is late or damaged.`,
-  returns: `How to return an item to ${store.name}: the return window, conditions, costs, exchanges, cancellations and when you get your refund.`,
-  payment: `Payment methods accepted by ${store.name}, when you are charged, and how prices, tax, card security and refunds work.`,
-  privacy: `What personal information ${store.name} collects, why, who receives it, and how to see, correct or delete it.`,
-  terms: `The terms that apply when you order from ${store.name}: products, prices, orders, payment, delivery and your legal rights.`,
-};
-const who = store.legalName ?? store.name;
-const mail = c.email;
-const host = new URL(SITE).host;
+const page = buildPages(store).policies[slug];
 ---
-<BaseLayout title={policies[slug]} description={about[slug]}>
-  <article class="wrap band"><h1 class="h-lg">{policies[slug]}</h1>
-    {store.policiesUpdated && <p class="mt-3 text-muted">Last updated {store.policiesUpdated}</p>}
-    <div class="prose mt-8">
-      {slug === 'shipping' && <>
-        <p>This policy covers every order placed on {host}.</p>
-        {s.countries.length > 0 && <><h2>Where we ship</h2><p>We ship to {s.countries.map(countryName).join(', ')}.{s.shipsFrom && ` Orders ship from ${s.shipsFrom}.`} We cannot deliver to other countries at the moment.</p></>}
-        {(s.handlingDays || s.transitDays) && <><h2>Delivery time</h2><table><tbody>
-          {s.handlingDays && <tr><th scope="row">Handling, before the order leaves</th><td>{days(s.handlingDays)}</td></tr>}
-          {s.transitDays && <tr><th scope="row">Transit, after it leaves</th><td>{days(s.transitDays)}</td></tr>}
-          {s.handlingDays && s.transitDays && <tr><th scope="row">Total</th><td>{days({ min: s.handlingDays.min + s.transitDays.min, max: s.handlingDays.max + s.transitDays.max })}</td></tr>}
-        </tbody></table><p>{s.cutoff ? `Orders placed before ${s.cutoff} start handling the same business day. Later orders` : 'Orders placed on weekends or public holidays'} start the next business day. Business days are Monday to Friday, except public holidays.</p></>}
-        {s.flatRate !== null && <><h2>Shipping cost</h2><table><tbody>
-          {s.flatRate === 0 ? <tr><th scope="row">Every order</th><td>Free</td></tr> : <><tr><th scope="row">{s.freeOver !== null ? `Orders under ${money(s.freeOver)}` : 'Every order'}</th><td>{money(s.flatRate)}</td></tr>{s.freeOver !== null && <tr><th scope="row">Orders of {money(s.freeOver)} or more</th><td>Free</td></tr>}</>}
-        </tbody></table><p>The full shipping cost is shown at checkout before you pay.{s.taxNote && ` ${s.taxNote}`}</p></>}
-        <h2>Order tracking</h2><p>We email the tracking number when the order leaves. You can enter it on the <a href="/track">tracking page</a>.</p>
-        <h2>Changing the delivery address</h2><p>Contact us as soon as you notice a mistake. We can change the address until the order has left. After that, only the carrier may be able to help.</p>
-        <h2>Late, lost or damaged orders</h2><p>If the order has not arrived within the total time above, contact us with your order number. We check with the carrier, then send a replacement or refund you if the package is lost. If something arrives damaged, send us a photo of the item and the packaging.</p>
-        {s.notes.map((n) => <p>{n}</p>)}
-      </>}
-      {slug === 'returns' && <>
-        {r.accepted === false && <><h2>Returns</h2><p>All sales are final. We do not take items back because of a change of mind. This does not limit your rights when an item arrives damaged, faulty or not as described, or any right the law gives you.</p></>}
-        {r.accepted && r.windowDays && <>
-          <h2>Return window</h2><p>You can return an item for any reason, including a change of mind, within {r.windowDays} days of the day it is delivered.</p>
-          <h2>Condition of the item</h2><p>The item must be unused, in its original packaging and with all its parts.</p>
-          {r.nonReturnable && <><h2>Items that cannot be returned</h2>{r.nonReturnable.length ? <ul>{r.nonReturnable.map((x) => <li>{x}</li>)}</ul> : <p>There are no exceptions. Every item can be returned.</p>}</>}
-          <h2>How to return an item</h2><ol><li>{mail ? <>Email <a href={`mailto:${mail}?subject=Return%20request`}>{mail}</a></> : <a href="/contact">Contact us</a>} with your order number and the item you want to return.</li><li>{r.address ? `We confirm the return. Send the item to ${r.address}.` : 'We confirm the return and send you the return address.'}</li><li>Pack the item securely, include your order number, and keep the receipt from the carrier until you have your refund.</li></ol>
-          {(r.returnShippingPaidBy || r.restockingFeePercent !== null) && <><h2>Return costs</h2><table><tbody>
-            {r.returnShippingPaidBy && <tr><th scope="row">Return shipping, change of mind</th><td>{r.returnShippingPaidBy === 'store' ? 'We pay' : 'You pay'}</td></tr>}
-            <tr><th scope="row">Return shipping, damaged, faulty or wrong item</th><td>We pay</td></tr>
-            {r.restockingFeePercent !== null && <tr><th scope="row">Restocking fee</th><td>{r.restockingFeePercent ? `${r.restockingFeePercent}% of the item price` : 'None'}</td></tr>}
-          </tbody></table></>}
-          {r.refundDays && <><h2>Refunds</h2><p>We refund your original payment method within {r.refundDays} business days of receiving the return. Your bank may need a few more days to show it.</p></>}
-          {r.exchanges !== null && <><h2>Exchanges</h2><p>{r.exchanges ? 'We exchange items for another size, color or product. Tell us what you would like when you ask for the return.' : 'We do not exchange items directly. Return the item for a refund and place a new order.'}</p></>}
-        </>}
-        <h2>Damaged, faulty or wrong items</h2><p>Contact us with your order number and a photo. We send a replacement or refund you in full, including shipping.</p>
-        {r.cancelHours !== null && <><h2>Cancelling an order</h2><p>{r.cancelHours ? `You can cancel for a full refund within ${r.cancelHours} hours of ordering, as long as the order has not left.` : 'You can cancel for a full refund until the order has left.'} After that, you can return it once it arrives.</p></>}
-        {r.notes.map((n) => <p>{n}</p>)}
-      </>}
-      {slug === 'payment' && <>
-        {store.payments.length > 0 && <><h2>Payment methods</h2><p>We accept {store.payments.join(', ')}.</p><Payments /></>}
-        <h2>When you are charged</h2><p>You pay the full amount once, when you place the order. We do not sell subscriptions and never charge you again for the same order.</p>
-        <h2>Prices, tax and currency</h2><p>Prices are in {s.currency}. Shipping and any tax that applies are added at checkout, where you see the full total before you pay.</p>
-        <h2>Security</h2><p>The checkout is encrypted. Our payment providers process your card. We do not see or keep your full card number.</p>
-        <h2>Declined payments</h2><p>If a payment is declined, no order is created. Check the card details and billing address, try another method, or ask your bank.</p>
-        <h2>Refunds</h2><p>Refunds go to the payment method you used. See the <a href="/policies/returns">returns policy</a>.</p>
-      </>}
-      {slug === 'privacy' && <>
-        <p>This policy explains what {who} does with your information when you use {host}.</p>
-        <h2>What we collect</h2><ul><li>Order details you give at checkout: name, email, phone number, billing address and delivery address.</li><li>Messages you send us.</li><li>Technical information that a web server receives, such as IP address, browser type and the pages requested.</li></ul>
-        <h2>How we use it</h2><ul><li>To take payment, deliver your order and handle returns.</li><li>To answer your questions.</li><li>To prevent fraud, keep the store working and meet legal duties such as tax records.</li></ul>
-        <h2>Who receives it</h2><p>We share only what is needed with the companies that process payments, deliver orders and host this store. We do not sell your personal information.</p>
-        <h2>Payments</h2><p>Payments are handled by our payment providers on the checkout page. We do not store full card numbers.</p>
-        <h2>Cookies and browser storage</h2><p>This site keeps your cart in your browser’s storage. The checkout uses cookies that are needed to complete an order.</p>
-        <h2>Your choices</h2><p>You can ask to see, correct or delete the personal information we hold about you. {mail && <>Write to <a href={`mailto:${mail}`}>{mail}</a>.</>}</p>
-      </>}
-      {slug === 'terms' && <>
-        <p>These terms apply to orders placed with {who} through {host}.</p>
-        <h2>Products and prices</h2><p>Prices are shown in {s.currency}. Taxes and shipping that apply are shown at checkout before you pay. If we find a mistake in a price or description after you order, we contact you before sending the order, and you can cancel for a full refund.</p>
-        <h2>Orders</h2><p>We may decline or cancel an order if an item is unavailable or a payment cannot be verified. If you have already paid, you get a full refund.</p>
-        {store.payments.length > 0 && <><h2>Payment</h2><p>We accept {store.payments.join(', ')}.</p></>}
-        <h2>Shipping and returns</h2><p>See the <a href="/policies/shipping">shipping policy</a> and <a href="/policies/returns">returns policy</a>.</p>
-        <h2>Your legal rights</h2><p>Nothing in these terms limits rights that consumer law gives you where you live.</p>
-      </>}
-      <h2>Contact</h2><p>{who}{c.address && <><br />{c.address}</>}{mail && <><br /><a href={`mailto:${mail}`}>{mail}</a></>}{c.phone && <><br /><a href={`tel:${c.phone.replace(/[^+\d]/g, '')}`}>{c.phone}</a></>}</p>
-    </div></article>
+<BaseLayout title={policies[slug]} description={page.description}>
+  <article class="wrap band">
+    <header class="max-w-3xl"><h1 class="h-lg">{page.title}</h1>
+      <p class="mt-4 text-lg text-muted" set:html={page.intro} />
+      {store.policiesUpdated && <p class="mt-2 text-sm text-muted">Last updated {store.policiesUpdated}</p>}</header>
+    <div class="mt-10 grid gap-10 lg:grid-cols-[15rem_1fr] lg:gap-16">
+      <nav aria-label="On this page" class="lg:sticky lg:top-24 lg:self-start"><p class="mb-2 font-semibold">On this page</p>
+        <ul class="columns-2 gap-6 border-t border-line pt-2 lg:columns-1">{page.sections.map((x) => <li class="break-inside-avoid"><a class="inline-block py-1.5 hover:underline" href={`#${x.id}`}>{x.title}</a></li>)}</ul></nav>
+      <div class="min-w-0 max-w-3xl">
+        {page.short.length > 0 && <section class="rounded-card bg-surface p-5 sm:p-7"><h2 class="h-md mb-3">In short</h2>
+          <dl>{page.short.map(([a, b]) => <div class="grid gap-x-6 border-t border-line py-3 sm:grid-cols-[1fr_1.3fr]"><dt class="text-muted">{a}</dt><dd class="font-medium">{b}</dd></div>)}</dl></section>}
+        <div class="prose">{page.sections.map((x) => <section class="scroll-mt-24 pt-9" id={x.id}><h2 class="!mt-0 mb-3">{x.title}</h2><Fragment set:html={x.html} />{slug === 'payment' && x.id === 'payment-methods' && <div class="mt-4"><Payments /></div>}</section>)}</div>
+      </div>
+    </div>
+  </article>
 </BaseLayout>

@@ -57,5 +57,6 @@
   .prose ul { list-style: disc; padding-left: 1.2rem; } .prose ol { list-style: decimal; padding-left: 1.2rem; }
   .prose a { text-decoration: underline; text-underline-offset: .2em; }
   .prose table { width: 100%; border-collapse: collapse; } .prose :is(td, th) { border-bottom: 1px solid var(--c-line); padding: .6rem .5rem; text-align: left; }
+  .prose li + li { margin-top: .4rem; } .prose p + :is(ul, ol) { margin-top: .5rem; } .prose tbody td { min-width: 6rem; } .prose th { font-weight: 500; }
   .prose img { max-width: 100%; height: auto; border-radius: var(--radius); }
 }

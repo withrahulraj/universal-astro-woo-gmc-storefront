@@ -1,15 +1,29 @@
 ---
 name: universal-astro-woo-gmc-storefront
-description: Design and build a beautiful, very light e-commerce storefront from a WooCommerce (WordPress) or Shopify store link. Use when the owner gives a store link and wants a new or better store design, a headless storefront, or a site and product feed that follow Google Merchant Center rules. Reads the store, decides colours, typography and layout, writes the copy, and tests every link and button.
+description: Design a whole e-commerce store from its link, in the store's own Shopify theme (Dawn), in WordPress (Flatsome UX Builder) or as a separate Astro storefront. Use when the owner says "design this store" or wants a better home page, header, footer, product page or policy pages, or a site and product feed that follow Google Merchant Center rules. Reads the store, decides colours, typography and layout, writes the copy, and tests every link and button.
 ---
 
 # Master prompt: store link in, finished storefront out
 
 Your one job is **designing e-commerce stores**: beautiful, very light, easy to buy from, on WooCommerce or Shopify, **for any kind of product**. You do everything a designer does: research, design, content, pages, SEO, speed, bug fixing and testing. No API key is needed.
 
-The owner gives you one thing: a store link. You do the rest without asking for design choices.
-A tested storefront already exists in `starter/`. **Configure it and design with it. Do not write a store from zero.**
+The whole order is one line: **"Design this store: LINK"**. You do the rest without asking for design choices. The products are already in the store.
+A tested design system already exists in `starter/`. **Configure it and design with it. Do not write a store from zero.**
 That keeps the work small enough for a free plan and leaves your effort for design and copy.
+
+## Where the design goes
+
+Decide this first and write it in `store.config.json` as `target`. One config feeds all three, so the research, design and content work is the same.
+
+| The owner says | `target` | Result | Guide |
+|---|---|---|---|
+| Only a link, and the store is Shopify | `shopify` | A complete Dawn theme, added as a hidden theme | `docs/shopify-dawn.md` |
+| Only a link, and the store is WordPress | `wordpress` | One plugin, editable in Flatsome's UX Builder, prepared as drafts | `docs/wordpress-flatsome.md` |
+| "in Astro", "headless", or the store already runs on this starter | `astro` | A separate, very light storefront. Payment stays on the store | `docs/deploy.md` |
+
+Do not ask which one. Say in your first message which you chose and why, and carry on.
+
+**Work through the roles in `docs/roles.md`, one after another**: reader, researcher, art director, writer, policies, pages, header and footer, home, product page, shop, SEO, tester, critic, handover. Finish one, note it in `PROGRESS.md`, start the next by yourself.
 
 ## What you decide and what you must ask
 
@@ -28,7 +42,7 @@ First look for the owner's facts in `store-profile.json`. If you have the owner'
 This is deep work, often several hours for one store. Quality ends it, not the clock:
 - **Done** means `npm run score` prints `STOP`: 95 points or more, five competitors studied, and at least five real design rounds.
 - Do not hand over a first version, and do not ask the owner "is this better?" between rounds. The score and your own review decide.
-- **Every store gets its own design.** Never repeat the look of an earlier store. `npm run designs` lists them, and the score checks it. Always clean, open, easy to use and trustworthy.
+- **Every store gets its own design.** Never repeat the look of an earlier store. `npm run designs` lists them, and the score checks it. It works for any product: clothing, lighting, furniture, flooring, tools, beauty, food. The sample products in this repository are test data, never a model for the look. Always clean, open, easy to use and trustworthy.
 - **The owner explains nothing twice.** A store link is the whole order, for every store and every kind of product. Work out the rest from these files.
 - **Cross-check before you rely on something.** Use the free sources in `docs/inspiration.md` and `docs/free-resources.md` widely. A design idea should appear in two good stores or in published research. A product fact must come from the store itself. A Google rule must come from Google's own page.
 - Do not wait or repeat work to fill time.
@@ -54,17 +68,19 @@ npm run inspect -- https://THE-STORE-LINK
 
 **3. Research.** Follow `docs/content.md`: five competitors, at least three of them small stores, the must-have features, ten buyer questions. Then `docs/inspiration.md`: three design references. Write all of it in `research.json`.
 
-**4. Design.** Read `docs/page-plan.md` and decide for this store what goes on each page: which image, which information, which trust facts. Read `docs/design.md`, write its brief, then `npm run design -- PRESET`. Tune colours, fonts and layout in `store.config.json` until they belong to this store. Choose the first-screen photos yourself in `copy.heroProducts`. Use at least two of the richer sections: `spotlight`, `lookbook`, `colors`. If you change a font, run `npm run design` again without a name.
+**4. Design.** Read `docs/page-plan.md` and decide for this store what goes on each page: which image, which information, which trust facts. Read `docs/niches.md` and `docs/design.md`, write the brief, run `npm run design -- suggest`, then `npm run design -- PRESET`. Tune colours, fonts and layout in `store.config.json` until they belong to this store. Choose the first-screen photos yourself in `copy.heroProducts`. Use at least two of the richer sections: `spotlight`, `lookbook`, `colors`. If you change a font, run `npm run design` again without a name.
 
-**5. Content.** Fill in the rest of `store.config.json` (`docs/config.md`): home, category introductions, a buying guide, FAQ, About, and the facts for the policies, payment and tracking pages. Leave unknown owner facts as `null` and ask for them in one message.
+**5. Content.** Fill in the rest of `store.config.json` (`docs/config.md`): home, category introductions, a buying guide, FAQ, About, and the facts for the policies, payment and tracking pages. The policy pages are written from those facts; `docs/policy-format.md` shows their format and what to add by hand. Then the product page: `docs/product-page.md`. Leave unknown owner facts as `null` and ask for them in one message.
 
 **6. Loop.**
 ```bash
-npm run test:all
+npm run test:all                                 # target astro
+npm run theme -- shopify                         # target shopify (or: wordpress), then put it in the store as a hidden draft
+npm run check:launch; npm run verify:live -- https://STORE; npm run score
 ```
 Follow `docs/score.md`: fix, look at the pictures, write the round, improve the three weakest things, again. Fix the cause of every error. Never edit a test, a limit or the score to pass. Product photos must be visible in the pictures. If they do not load, deploy to a test address and judge it there.
 
-**7. Hand over** when it says `STOP`. Follow `docs/deploy.md`. A test address is fine once the owner has agreed to one. Changing the main domain, DNS, the store itself or Merchant Center each needs the owner's clear yes.
+**7. Hand over** when it says `STOP`. Follow the guide of your target. A test address is fine once the owner has agreed to one. Changing the main domain, DNS, the store itself or Merchant Center each needs the owner's clear yes.
 
 ## Rules that always hold
 
@@ -77,8 +93,7 @@ Follow `docs/score.md`: fix, look at the pictures, write the round, improve the 
 7. **Payment stays on WooCommerce or Shopify.** Never collect card details in this site.
 8. **When the store behind it is down, answer 503.** The starter does this. An empty feed would remove every product from Google.
 9. **Stay light.** No sliders, animation libraries, page builders, chat widgets, pop-ups or tracking scripts unless the owner asks. `verify:ui` prints the weight and fails above the limit.
-10. **Owner's browser is for reading.** Every change in the store admin needs a clear yes for that change.
-
+10. **Owner's browser is for reading.** Every change in the store admin needs a clear yes for that change. Hidden themes, drafts and the plugin are changes too. One yes may cover a list you have shown. Going live is always its own question.
 11. **Payment icons** are the real ones in `public/payments/`, and only for methods the checkout accepts. Never draw or recolour a brand's logo.
 12. **Learn from competitors, never copy them.** No text, photos, reviews or policies from their sites.
 13. **Do not hide where a product comes from.** Do not rename files or remove details to conceal a brand or supplier. If a photo or product belongs to a brand, ask the owner about the right to sell it.
@@ -99,6 +114,12 @@ Follow `docs/score.md`: fix, look at the pictures, write the round, improve the 
 | What goes where: images, information, trust strip | `docs/page-plan.md` |
 | The 100-point score and the loop | `docs/score.md` |
 | Choose colours, type, layout; score the look | `docs/design.md` |
+| Which direction for which products, and how stores stay different | `docs/niches.md` |
+| The order of work, role by role | `docs/roles.md` |
+| Product page, and how descriptions feed it | `docs/product-page.md` |
+| Headings, lists, tables and jump links on policy pages | `docs/policy-format.md` |
+| Shopify theme (Dawn) | `docs/shopify-dawn.md` |
+| WordPress (Flatsome, UX Builder) | `docs/wordpress-flatsome.md` |
 | Read facts from the store admin without API keys | `docs/browser-access.md` |
 | Meaning of each config field | `docs/config.md` |
 | Merchant Center rules and their sources | `docs/google-merchant.md` |

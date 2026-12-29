@@ -1,5 +1,5 @@
 name: universal-astro-woo-gmc-storefront
-title: "E-commerce store designer for WooCommerce and Shopify"
-description: "Design and build a beautiful, light storefront from a WooCommerce or Shopify store link. Reads the store, chooses colours, fonts and layout, follows Google Merchant Center rules, and tests every link and button."
+title: "E-commerce store designer for Shopify, WordPress and Astro"
+description: "Design this store: LINK. Designs the whole store in Shopify (Dawn), WordPress (Flatsome) or Astro. Reads the store, chooses colours, fonts and layout, follows Google Merchant Center rules, and tests every link and button."
 category: "Coding and web"
 include_in_prompt: false

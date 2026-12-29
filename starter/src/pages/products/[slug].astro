@@ -5,10 +5,14 @@ import Reviews from '../../components/Reviews.astro';
 import Icon from '../../components/Icon.astro';
 import ProductGrid from '../../components/ProductGrid.astro';
 import Unavailable from '../../components/Unavailable.astro';
-import { store, WOO, BUY_ACTION, shippingLine, returnsLine, days, seoText } from '../../lib/store';
+import { store, SHOPIFY, WOO, BUY_ACTION, shippingLine, returnsLine, days, money, seoText } from '../../lib/store';
 import { load } from '../../lib/respond';
 import { productSchema, breadcrumbs } from '../../lib/schema';
-import { getProductPage, toVariants, needsWooPage, isBuyable, safeHtml, plain } from '../../lib/woocommerce';
+import { getProductPage, toVariants, needsWooPage, isBuyable, plain } from '../../lib/woocommerce';
+import { toParts, splitName, packSize, photoKey } from '../../lib/parts';
+import tones from '../../data/tones.json';
+import '../../../kit/design/page.css';
+import '../../styles/product-page.css';
 
 const slug = Astro.params.slug!;
 const data = await load(Astro.response, async () => {
@@ -27,141 +31,92 @@ const optionValues = (name: string) => [...new Set(variants.map((x) => x.options
 const gallery = p ? [...new Map([...(v?.image ? [{ src: v.image, alt: p.name, srcset: '' }] : []), ...p.images].map((i) => [i.src, p.images.find((x) => x.src === i.src) ?? i])).values()] : [];
 const cat = p?.categories[0];
 const crumbs: [string, string][] = p ? [['Home', '/'], ...(cat ? [[cat.name, `/collections/${cat.slug}`] as [string, string]] : [['Shop', '/shop'] as [string, string]]), [p.name, `/products/${p.slug}`]] : [];
-const s = store.shipping;
+const s = store.shipping, r = store.returns, c = store.contact;
 const facts = [
-  { icon: 'truck', text: [shippingLine(), days(s.transitDays) && `Delivery takes ${days(s.transitDays)} after ${days(s.handlingDays) ?? 'dispatch'}${s.handlingDays ? ' of handling' : ''}`].filter(Boolean).join('. '), href: '/policies/shipping', label: 'Shipping policy' },
-  { icon: 'returns', text: returnsLine() ?? '', href: '/policies/returns', label: 'Returns policy' },
-].filter((f) => f.text);
-const stack = store.design.gallery === 'stack';
+  shippingLine() && { icon: 'truck', text: shippingLine()!, detail: s.transitDays ? `Delivery takes ${days(s.transitDays)}${s.handlingDays ? ` after ${days(s.handlingDays)} of handling` : ''}` : '', href: '/policies/shipping' },
+  returnsLine() && { icon: 'returns', text: returnsLine()!, detail: r.accepted && r.returnShippingPaidBy ? `${r.returnShippingPaidBy === 'store' ? 'We' : 'You'} pay return shipping if you change your mind` : '', href: '/policies/returns' },
+  (c.email || c.phone) && { icon: 'headset', text: 'Questions before you order?', detail: [c.phone ?? c.email, c.hours].filter(Boolean).join(', '), href: '/contact' },
+].filter((f) => !!f);
+const layout = store.design.product;
+const { hook, lead, high, parts, guide } = p ? toParts(p.description, p.short_description, p.name) : { hook: '', lead: '', high: null, parts: [], guide: null };
+const [name, sub] = splitName(p?.name ?? '');
+const pack = p && variants.length === 1 ? packSize(p.name) : 0;
+const each = pack && v ? money(Number(v.priceRaw) / pack, v.currency) : '';
+const tone = (src: string) => (tones as Record<string, string>)[photoKey(src)];
+const kind = (t?: string) => (!t ? '' : t === 'white' ? 'is-white' : t[0] === '~' ? 'is-busy' : 'is-flat');
+const lead0 = tone(gallery[0]?.src ?? '');
+const light = (h: string) => [1, 3, 5].reduce((n, i, k) => n + (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2 * [0.2126, 0.7152, 0.0722][k], 0);
+const tint = lead0?.[0] === '#' && light(lead0) > 0.5 ? lead0 : null;
+const specs = p && p.attributes.length > 0 && !parts.some((x) => /specification/i.test(x.title)) ? p.attributes : [];
+const forPage = variants.map((x) => ({ id: x.id, options: optionNames.map((n) => x.options[n]), price: x.price, was: x.regular, save: null, unit: null, available: isBuyable(x), image: x.image }));
 ---
 <BaseLayout title={p?.name ?? 'Product'} path={`/products/${slug}`} description={p && v ? seoText(plain(p.short_description || p.description), [`${p.name}, ${v.price}`]) : null} image={gallery[0]?.src} noindex={!p} jsonLd={p && v ? [productSchema(p, v), breadcrumbs(crumbs)] : []}>
   {!p || !v ? <Unavailable /> : (
-    <div class="wrap pb-20 pt-6" data-product>
-      <nav aria-label="Breadcrumb" class="mb-6 text-sm text-muted"><ol class="flex flex-wrap gap-x-2">
-        {crumbs.map(([n, h], i) => <li>{i < crumbs.length - 1 ? <><a class="inline-block py-1 hover:underline" href={h}>{n}</a> <span aria-hidden="true">/</span></> : <span aria-current="page" class="inline-block py-1">{n}</span>}</li>)}
-      </ol></nav>
-      <div class="grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
-        <div data-gallery class:list={['min-w-0', stack && gallery.length > 1 && '-mx-[clamp(1rem,4vw,3rem)] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[clamp(1rem,4vw,3rem)] pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0']}>
-          <div class:list={['aspect-square overflow-hidden rounded-card bg-surface', stack && 'sm:col-span-2', stack && gallery.length > 1 && 'w-[86%] shrink-0 snap-center sm:w-auto']}>
-            {gallery[0] ? <img data-main src={gallery[0].src} srcset={gallery[0].srcset || undefined} sizes="(min-width:1024px) 55vw, 100vw" alt={gallery[0].alt || p.name} class="pic" fetchpriority="high" width="1200" height="1200" /> : <span class="grid h-full place-items-center text-muted">Photo not available</span>}
+    <div class="pp" data-product data-name={p.name} data-gallery={layout.gallery} data-buy={layout.buy} data-details={layout.details} data-word-add="Add to cart" data-word-out="Out of stock" data-word-in="In stock" data-word-missing="Not available in this combination" data-tint={tint ? '' : undefined} style={tint ? `--pp-tint:${tint}` : undefined}>
+      <div class="pp-in"><div class="pp-top">
+        <div class="pp-gallery" data-gallery>
+          <div class="pp-photos" tabindex="0" role="group" aria-label={`Photos of ${p.name}`}>
+            {gallery.length ? gallery.map((g, i) => { const t = tone(g.src); return <figure class:list={['pp-photo', kind(t)]} data-tone={t ?? (SHOPIFY ? undefined : '')} style={t && t !== 'white' ? `--pp-tone:${t.replace('~', '')}` : undefined} data-key={photoKey(g.src)}><img src={g.src} srcset={g.srcset || undefined} sizes={i ? '(min-width:62rem) 30vw, 100vw' : '(min-width:62rem) 60vw, 100vw'} alt={g.alt || `${p.name}${i ? `, photo ${i + 1}` : ''}`} loading={i ? 'lazy' : 'eager'} fetchpriority={i ? undefined : 'high'} width="1200" height="1200" /></figure>; }) : <div class="pp-photo"><span class="pp-none">Photo not available</span></div>}
           </div>
-          {stack ? gallery.slice(1).map((g) => <img src={g.src} srcset={g.srcset || undefined} sizes="(min-width:1024px) 27vw, 50vw" alt={g.alt || p.name} class="aspect-square w-[86%] shrink-0 snap-center rounded-card object-cover sm:w-full" loading="lazy" width="600" height="600" />)
-            : gallery.length > 1 && <ul class="mt-4 grid grid-cols-5 gap-3">
-              {gallery.map((g, i) => <li><button type="button" data-thumb={g.src} data-srcset={g.srcset} aria-pressed={i === 0 ? 'true' : 'false'} class="block aspect-square w-full overflow-hidden rounded-card border border-line aria-pressed:border-2 aria-pressed:border-ink" aria-label={`Show photo ${i + 1} of ${gallery.length}`}><img src={g.src} srcset={g.srcset || undefined} sizes="120px" alt="" class="pic" loading="lazy" width="120" height="120" /></button></li>)}
-            </ul>}
+          {gallery.length > 1 && <span class="pp-count" data-pp-count aria-hidden="true">1 / {gallery.length}</span>}
+          {gallery.length > 1 && layout.gallery === 'thumbs' && <ul class="pp-thumbs">{gallery.map((g, i) => <li><button type="button" data-pp-thumb data-thumb aria-label={`Photo ${i + 1} of ${gallery.length}`}><img src={g.src} srcset={g.srcset || undefined} sizes="80px" alt="" loading="lazy" width="80" height="80" /></button></li>)}</ul>}
         </div>
-        <div class="lg:sticky lg:top-24 lg:self-start">
-          <h1 class="h-lg">{p.name}</h1>
-          {p.review_count > 0 && <p class="mt-3 text-muted">Rated {p.average_rating} out of 5 by {p.review_count} {p.review_count === 1 ? 'customer' : 'customers'}</p>}
-          <p class="mt-4 text-2xl font-semibold tabular-nums"><span data-price>{v.price}</span> <s data-regular class="ml-1 text-lg font-normal text-muted" hidden={!v.regular}>{v.regular}</s></p>
-          <p class="mt-1" data-stock>{v.inStock ? 'In stock' : 'Out of stock'}</p>
-          {p.short_description && plain(p.short_description) !== p.name && <div class="prose mt-5 text-muted" set:html={safeHtml(p.short_description)} />}
-
-          {external ? (
-            <a class="btn mt-7 w-full" href={p.permalink.replace(/^https?:\/\/[^/]+/, WOO)}>Choose options and buy</a>
-          ) : (
-            <form method="get" action={BUY_ACTION} class="mt-7 space-y-6" data-buy>
-              {optionNames.map((name) => optionValues(name).length === 1 ? <p><span class="font-medium">{name}:</span> {v.options[name]}</p> : (
-                <fieldset><legend class="mb-2 font-medium">{name}: <span data-chosen={name} class="font-normal text-muted">{v.options[name]}</span></legend>
-                  <div class="flex flex-wrap gap-2">
-                    {optionValues(name).map((val) => (
-                      <label class="relative inline-flex min-h-11 items-center rounded-card border border-line px-4 has-checked:border-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 hover:border-ink data-[off]:line-through data-[off]:opacity-55">
-                        <input type="radio" class="absolute inset-0 cursor-pointer opacity-0" data-option={name} name={`option-${name}`} value={val} checked={v.options[name] === val} />{val}
-                      </label>))}
-                  </div>
+        <div class="pp-buy">
+          <nav aria-label="Breadcrumb" class="pp-crumbs">{crumbs.slice(0, -1).map(([n, h], i) => <>{i > 0 && <span aria-hidden="true"> / </span>}<a href={h}>{n}</a></>)}</nav>
+          <h1 class:list={['pp-title', name.length > 60 && 'is-long']}>{name}{sub && <><span class="pp-dash"> – </span><span class="pp-sub">{sub}</span></>}</h1>
+          {p.review_count > 0 && <p class="pp-rating"><a href="#reviews">Rated {p.average_rating} out of 5 by {p.review_count} {p.review_count === 1 ? 'customer' : 'customers'}</a></p>}
+          <p class="pp-price"><span class="pp-now" data-price data-pp-price>{v.price}</span> <s class="pp-was" data-pp-was hidden={!v.regular}>{v.regular}</s> <span class="pp-unit" hidden={!each}>{each && `${each} each`}</span></p>
+          {hook && <div class="pp-hook" set:html={hook} />}
+          {external ? <a class="pp-btn pp-form" href={p.permalink.replace(/^https?:\/\/[^/]+/, WOO)}>Choose options and buy</a> : (
+            <form method="get" action={BUY_ACTION} class="pp-form" data-buy>
+              {optionNames.map((n, i) => optionValues(n).length === 1 ? <p><strong>{n}:</strong> {v.options[n]}</p> : (
+                <fieldset class="pp-option"><legend><b>{n}: <span data-pp-chosen={i}>{v.options[n]}</span></b>{guide && /size/i.test(n) && <button type="button" class="pp-guide-link" data-pp-guide>Size guide</button>}</legend>
+                  <div class="pp-values">{optionValues(n).map((val) => <label class="pp-pill"><input type="radio" data-option={n} data-pp-option={i} name={`option-${n}`} value={val} form="pp-none" checked={v.options[n] === val} />{val}</label>)}</div>
                 </fieldset>))}
-              <input type="hidden" name="add-to-cart" value={v.id} data-id />
-              <div>
-                <label for="qty" class="mb-2 block font-medium">Quantity</label>
-                <div class="inline-flex items-center rounded-card border border-line">
-                  <button type="button" class="icon-btn" data-step="-1" aria-label="Decrease quantity"><Icon name="minus" size={16} /></button>
-                  <input id="qty" name="quantity" type="number" inputmode="numeric" min="1" max="99" value="1" class="w-14 bg-transparent text-center tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" />
-                  <button type="button" class="icon-btn" data-step="1" aria-label="Increase quantity"><Icon name="plus" size={16} /></button>
-                </div>
+              {guide && !optionNames.some((n) => /size/i.test(n) && optionValues(n).length > 1) && <p><button type="button" class="pp-guide-link" data-pp-guide>Size guide</button></p>}
+              <input type="hidden" name="add-to-cart" value={v.id} data-id data-pp-id />
+              <p class:list={['pp-stock', !v.inStock && 'is-out']} data-pp-stock>{v.inStock ? 'In stock' : 'Out of stock'}</p>
+              <div class="pp-cta">
+                <div class="pp-qty"><button type="button" data-pp-step="-1" aria-label="Decrease quantity">−</button><input id="qty" name="quantity" type="number" inputmode="numeric" min="1" max="99" value="1" aria-label="Quantity" /><button type="button" data-pp-step="1" aria-label="Increase quantity">+</button></div>
+                {store.cart ? <button type="button" class="pp-btn" data-add data-pp-add disabled={!isBuyable(v)}>{isBuyable(v) ? 'Add to cart' : 'Out of stock'}</button>
+                  : <button type="submit" class="pp-btn" data-now data-pp-add disabled={!isBuyable(v)}>{isBuyable(v) ? 'Buy now' : 'Out of stock'}</button>}
               </div>
-              <div class="grid gap-3">
-                {store.cart && <button type="button" class="btn w-full" data-add disabled={!isBuyable(v)}>{isBuyable(v) ? 'Add to cart' : 'Out of stock'}</button>}
-                <button type="submit" class:list={['btn w-full', store.cart && 'btn-line']} data-now disabled={!isBuyable(v)}>Buy now</button>
-              </div>
-              <p role="status" data-added class="min-h-6"></p>
-              {variants.length > 1 && <noscript><p>Pick an option:</p><ul>{variants.map((x) => <li><a class="link" href={`/products/${p.slug}?variant=${x.id}`}>{x.label}, {x.price}</a></li>)}</ul></noscript>}
+              {store.cart && <button type="submit" class="pp-btn is-line" data-now data-pp-buynow disabled={!isBuyable(v)}>Buy now</button>}
+              <p role="status" data-added class="pp-note"></p>
+              {variants.length > 1 && <noscript><p>Pick an option:</p><ul>{variants.map((x) => <li><a href={`/products/${p.slug}?variant=${x.id}`}>{x.label}, {x.price}</a></li>)}</ul></noscript>}
             </form>
           )}
-          {facts.length > 0 && <ul class="mt-6 space-y-3 border-t border-line pt-6">
-            {facts.map((f) => <li class="flex gap-3"><Icon name={f.icon} /><span>{f.text}. {f.href && <a class="link" href={f.href}>{f.label}</a>}</span></li>)}
-          </ul>}
-          <div class="mt-6"><Payments /></div>
+          {facts.length > 0 && <ul class="pp-facts">{facts.map((f) => <li><Icon name={f.icon} /><div><b><a href={f.href}>{f.text}</a></b>{f.detail && <span>{f.detail}</span>}</div></li>)}</ul>}
+          <div class="mt-5"><Payments /></div>
         </div>
-      </div>
-      {p.description && <section class="mt-16 border-t border-line pt-10 lg:grid lg:grid-cols-[1fr_2.2fr] lg:gap-10"><h2 class="h-md mb-5">Product details</h2><div class="prose" set:html={safeHtml(p.description)} /></section>}
-      {p.attributes.length > 0 && !/<h\d[^>]*>\s*(<\w+[^>]*>\s*)*specification/i.test(p.description) && <section class="mt-12 border-t border-line pt-10 lg:grid lg:grid-cols-[1fr_2.2fr] lg:gap-10"><h2 class="h-md mb-5">Specifications</h2><dl class="max-w-[68ch]">
-        {p.attributes.map((a) => <div class="grid grid-cols-2 gap-4 border-b border-line py-3"><dt class="text-muted">{a.name}</dt><dd>{a.terms.map((t) => t.name).join(', ')}</dd></div>)}
-      </dl></section>}
-      {data!.reviews.length > 0 && <section class="mt-16"><h2 class="h-lg mb-8">Customer reviews</h2><Reviews reviews={data!.reviews} /></section>}
-      {data!.related.length > 0 && <section class="mt-20"><h2 class="h-lg mb-8">{cat ? `More from ${cat.name}` : 'You may also like'}</h2><ProductGrid products={data!.related} /></section>}
-      {!external && store.cart && <div data-bar hidden class="fixed inset-x-0 bottom-0 z-20 flex items-center gap-4 border-t border-line bg-bg p-3 lg:hidden">
-        <p class="min-w-0 flex-1"><span class="block truncate">{p.name}</span><span data-bar-price class="font-semibold tabular-nums">{v.price}</span></p>
-        <button type="button" class="btn shrink-0" data-bar-add disabled={!isBuyable(v)}>Add to cart</button>
-      </div>}
-      <script is:inline type="application/json" id="variants" set:html={JSON.stringify(variants).replace(/</g, '\\u003c')} />
+      </div></div>
+      {((layout.highlights && high) || lead) && <section class:list={['pp-high', !(layout.highlights && high) && 'is-alone']}><div class="pp-in"><div>{layout.highlights && high && <h2>{high.title}</h2>}{lead && <div class="pp-lead" set:html={lead} />}</div>{layout.highlights && high && <Fragment set:html={high.html} />}</div></section>}
+      {(parts.length > 0 || specs.length > 0) && <section class="pp-more"><div class="pp-in">
+        {[...(!layout.highlights && high ? [high] : []), ...parts].map((x, i) => <details class="pp-part" open={i === 0 || layout.details === 'open'}><summary><h2>{x.title}</h2></summary><div class="pp-text" set:html={x.html} /></details>)}
+        {specs.length > 0 && <details class="pp-part" open={!parts.length || layout.details === 'open'}><summary><h2>Specifications</h2></summary><div class="pp-text"><table><tbody>{specs.map((a) => <tr><th scope="row">{a.name}</th><td>{a.terms.map((t) => t.name).join(', ')}</td></tr>)}</tbody></table></div></details>}
+      </div></section>}
+      {data!.reviews.length > 0 && <div class="pp-in"><section class="pp-block" id="reviews"><h2>Customer reviews</h2><Reviews reviews={data!.reviews} /></section></div>}
+      {layout.related && data!.related.length > 0 && <div class="pp-in"><section class="pp-block"><h2>{cat ? `More from ${cat.name}` : 'You may also like'}</h2><ProductGrid products={data!.related} /></section></div>}
+      {guide && <dialog class="pp-dialog" data-pp-dialog aria-label={guide.title}><header><h2>{guide.title}</h2><button type="button" class="pp-close" data-pp-close aria-label="Close">×</button></header><div class="pp-scroll" set:html={guide.html} /></dialog>}
+      {!external && isBuyable(v) && <div class="pp-bar" data-pp-bar data-bar hidden><div class="pp-in"><p><span>{name}</span><b data-pp-bar-price>{v.price}</b></p><button type="button" class="pp-btn" data-bar-add>{store.cart ? 'Add to cart' : 'Buy now'}</button></div></div>}
+      {variants.length > 1 && <script is:inline type="application/json" data-pp-variants set:html={JSON.stringify(forPage).replace(/</g, '\\u003c')} />}
     </div>
   )}
 </BaseLayout>
 <script>
+  import '../../../kit/design/tone.js';
+  import '../../../kit/design/page.js';
   import { addToCart } from '../../lib/cart';
-  import type { Variant } from '../../lib/woocommerce';
   const root = document.querySelector<HTMLElement>('[data-product]');
-  if (root) {
-    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s);
-    const variants: Variant[] = JSON.parse(document.getElementById('variants')!.textContent!);
-    const main = $<HTMLImageElement>('[data-main]');
-    const thumbs = [...root.querySelectorAll<HTMLButtonElement>('[data-thumb]')];
-    const show = (src: string) => {
-      if (!main) return;
-      const t = thumbs.find((x) => x.dataset.thumb === src);
-      root.querySelector('[data-gallery]')?.scrollTo({ left: 0 });
-      main.srcset = t?.dataset.srcset ?? ''; main.src = src;
-      thumbs.forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
-    };
-    thumbs.forEach((t) => t.addEventListener('click', () => show(t.dataset.thumb!)));
-
-    const form = $<HTMLFormElement>('[data-buy]');
-    if (form) {
-      const id = $<HTMLInputElement>('[data-id]')!, qty = $<HTMLInputElement>('#qty')!;
-      const add = $<HTMLButtonElement>('[data-add]'), now = $<HTMLButtonElement>('[data-now]')!, note = $('[data-added]')!;
-      const bar = $('[data-bar]'), barAdd = $<HTMLButtonElement>('[data-bar-add]'), barPrice = $('[data-bar-price]');
-      const radios = [...form.querySelectorAll<HTMLInputElement>('[data-option]')];
-      const picked = () => Object.fromEntries(radios.filter((r) => r.checked).map((r) => [r.dataset.option!, r.value]));
-      const match = (o: Record<string, string>) => variants.find((v) => Object.entries(o).every(([k, x]) => v.options[k] === x));
-      const ok = (v?: Variant) => !!v && v.inStock && Number(v.priceRaw) > 0;
-      const mark = () => radios.forEach((r) => r.closest('label')!.toggleAttribute('data-off', !ok(match({ ...picked(), [r.dataset.option!]: r.value }))));
-      const paint = () => {
-        const o = picked(), v = match(o);
-        for (const [k, x] of Object.entries(o)) form.querySelector(`[data-chosen="${CSS.escape(k)}"]`)!.textContent = x;
-        mark(); note.textContent = ''; now.disabled = !ok(v);
-        if (barAdd) barAdd.disabled = !ok(v);
-        if (barPrice && v) barPrice.textContent = v.price;
-        if (add) { add.disabled = !ok(v); add.textContent = !v ? 'Not available in this combination' : ok(v) ? 'Add to cart' : 'Out of stock'; }
-        $('[data-stock]')!.textContent = !v ? 'This combination is not sold' : v.inStock ? 'In stock' : 'Out of stock';
-        if (!v) return;
-        id.value = String(v.id); $('[data-price]')!.textContent = v.price;
-        const was = $('[data-regular]')!; was.textContent = v.regular ?? ''; was.hidden = !v.regular;
-        if (v.image) show(v.image);
-        history.replaceState(null, '', `?variant=${v.id}`);
-      };
-      if (radios.length) mark();
-      radios.forEach((r) => r.addEventListener('change', paint));
-      const amount = () => Math.min(99, Math.max(1, Math.floor(Number(qty.value)) || 1));
-      form.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => { qty.value = String(Math.min(99, Math.max(1, amount() + Number(b.dataset.step)))); }));
-      add?.addEventListener('click', () => { addToCart(id.value, amount()); note.innerHTML = 'Added. <a class="link" href="/cart">View cart and check out</a>'; });
-      if (bar && add) {
-        // Shown on phones once the main button is above the screen, hidden again at the footer.
-        const footer = document.querySelector('body > footer')!;
-        const place = () => { bar.hidden = !(add.getBoundingClientRect().bottom < 0 && footer.getBoundingClientRect().top > innerHeight); };
-        addEventListener('scroll', place, { passive: true }); place();
-        barAdd!.addEventListener('click', () => { add.click(); barAdd!.textContent = 'Added'; setTimeout(() => { barAdd!.textContent = 'Add to cart'; }, 1500); });
-      }
-      form.addEventListener('submit', () => { qty.value = String(amount()); radios.forEach((r) => (r.disabled = true)); setTimeout(() => radios.forEach((r) => (r.disabled = false)), 0); });
-    }
+  const form = root?.querySelector<HTMLFormElement>('[data-buy]');
+  if (root && form) {
+    const id = form.querySelector<HTMLInputElement>('[data-id]')!, qty = form.querySelector<HTMLInputElement>('#qty')!, note = form.querySelector<HTMLElement>('[data-added]')!;
+    const amount = () => Math.min(99, Math.max(1, Math.floor(Number(qty.value)) || 1));
+    form.querySelector('[data-add]')?.addEventListener('click', () => {
+      addToCart(id.value, amount()); note.innerHTML = 'Added. <a class="link" href="/cart">View cart and check out</a>';
+      const b = root.querySelector<HTMLButtonElement>('[data-bar] button'); if (b) { b.textContent = 'Added'; setTimeout(() => { b.textContent = 'Add to cart'; }, 1500); }
+    });
+    root.addEventListener('pp:variant', () => { note.textContent = ''; });
+    form.addEventListener('submit', () => { qty.value = String(amount()); });
   }
 </script>

@@ -1,0 +1,30 @@
+{%- assign photo = section.settings.image | default: section.settings.product.featured_image -%}
+<div class="st">
+  <div class="st-story{% if section.settings.side == 'right' %} is-right{% endif %}{% if section.settings.strong %} is-strong{% endif %}{% if section.settings.inset %} is-inset{% endif %}">
+    {%- if photo -%}<div class="st-photo">{{ photo | image_url: width: 1600 | image_tag: widths: '500, 800, 1200, 1600', sizes: '(min-width: 48rem) 50vw, 100vw', loading: 'lazy' }}</div>{%- endif -%}
+    <div>
+      <h2>{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.text != blank -%}<p>{{ section.settings.text | escape }}</p>{%- endif -%}
+      {%- if section.blocks.size > 0 -%}<ul>{%- for block in section.blocks -%}<li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>{%- endfor -%}</ul>{%- endif -%}
+      {%- if section.settings.label != blank and section.settings.link != blank -%}<p><a href="{{ section.settings.link }}">{{ section.settings.label | escape }}</a></p>{%- endif -%}
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Photo and text",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Good to know" },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "text", "id": "label", "label": "Link text" },
+    { "type": "url", "id": "link", "label": "Link" },
+    { "type": "product", "id": "product", "label": "Product whose photo is shown" },
+    { "type": "image_picker", "id": "image", "label": "Or another photo" },
+    { "type": "checkbox", "id": "strong", "label": "On the accent color", "default": false },
+    { "type": "checkbox", "id": "inset", "label": "With a margin around it", "default": false },
+    { "type": "select", "id": "side", "label": "Photo", "default": "left", "options": [{ "value": "left", "label": "Left" }, { "value": "right", "label": "Right" }] }
+  ],
+  "blocks": [{ "type": "point", "name": "Point", "settings": [{ "type": "text", "id": "text", "label": "Text" }] }],
+  "presets": [{ "name": "Photo and text" }]
+}
+{% endschema %}

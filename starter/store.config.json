@@ -1,5 +1,6 @@
 {
   "platform": "woocommerce",
+  "target": "astro",
   "siteUrl": "https://example.com",
   "wooUrl": "https://example.com",
   "name": "Store name",
@@ -89,7 +90,6 @@
     ],
     "hero": "split",
     "card": "plain",
-    "gallery": "thumbs",
     "header": "left",
     "colors": {
       "bg": "#ffffff",
@@ -111,6 +111,13 @@
     "photos": "cover",
     "featured": "grid",
     "categories": "tiles",
-    "footer": "plain"
+    "footer": "plain",
+    "product": {
+      "gallery": "stage",
+      "buy": "plain",
+      "details": "index",
+      "highlights": true,
+      "related": true
+    }
   }
 }

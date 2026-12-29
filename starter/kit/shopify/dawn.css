@@ -1,0 +1,10 @@
+/* Dawn's own header, collection, cart and forms in this store's type */
+h1, h2, h3, .h0, .h1, .h2, .h3 { letter-spacing: VAR_TRACKING; text-transform: VAR_CASE; }
+.header__heading-link .h2 { font-family: var(--font-heading-family); font-weight: var(--font-heading-weight); letter-spacing: VAR_TRACKING; }
+.header__menu-item { font-size: 1.5rem; }
+.button, .shopify-payment-button__button { font-weight: 650; letter-spacing: 0; font-size: 1.6rem; }
+.card__heading, .card__heading a { font-family: var(--font-body-family); font-weight: 500; font-size: 1.5rem; letter-spacing: 0; text-transform: none; }
+.card .media { background: rgb(var(--color-background)); }
+.collection-hero__title, .main-page-title, .title--primary { font-size: clamp(3rem, 4.4vw, 5rem); }
+.shopify-policy__container { max-width: 80rem; }
+.st-page { font-size: 1.7rem; }

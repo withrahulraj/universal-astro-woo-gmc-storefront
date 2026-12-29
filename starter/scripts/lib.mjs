@@ -11,7 +11,7 @@ export const writeJson = (f, d) => writeFileSync(root + f, JSON.stringify(d, nul
 /** Changes whenever the design or the settings change, so an old test result cannot count for a new design. */
 export const buildId = () => {
   const h = createHash('sha256');
-  for (const f of ['store.config.json', 'astro.config.mjs', ...readdirSync(`${root}src`, { recursive: true }).map((x) => `src/${x}`).filter((x) => /\.\w+$/.test(x)).sort()]) h.update(readFileSync(root + f));
+  for (const f of ['store.config.json', 'astro.config.mjs', ...['src', 'kit'].flatMap((d) => readdirSync(`${root}${d}`, { recursive: true }).map((x) => `${d}/${x}`)).filter((x) => /\.\w+$/.test(x)).sort()]) h.update(readFileSync(root + f));
   return h.digest('hex').slice(0, 8);
 };
 export const saveReport = (name, data) => { mkdirSync(`${root}.report`, { recursive: true }); writeJson(`.report/${name}.json`, { build: buildId(), at: new Date().toISOString(), ...data }); };

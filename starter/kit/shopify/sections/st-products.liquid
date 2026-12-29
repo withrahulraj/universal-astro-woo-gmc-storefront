@@ -1,0 +1,46 @@
+{%- assign group = section.settings.collection | default: collections.all -%}
+<div class="st st-goods is-{{ section.settings.style }} is-{{ section.settings.card }}">
+  <div class="st-in">
+    <div class="st-head"><h2>{{ section.settings.heading | escape }}</h2><a href="{{ group.url | default: routes.all_products_collection_url }}">{{ section.settings.all | escape }}</a></div>
+    <ul>
+      {%- for item in group.products limit: section.settings.count -%}
+        {%- liquid
+          assign name = item.title
+          assign sub = ''
+          assign halves = item.title | split: ' – '
+          if halves.size == 2
+            assign name = halves[0]
+            assign sub = halves[1]
+          endif
+        -%}
+        <li>
+          <a href="{{ item.url }}">
+            <span class="st-photo">
+              {%- if item.featured_image -%}{{ item.featured_image | image_url: width: 900 | image_tag: widths: '300, 450, 650, 900', sizes: '(min-width: 48rem) 24vw, 48vw', loading: 'lazy', alt: '' }}{%- endif -%}
+              {%- unless item.available -%}<span class="st-tag">__out__</span>{%- endunless -%}
+            </span>
+            <span class="st-text"><b>{{ name | escape }}</b>
+            {%- if sub != blank -%}<small>{{ sub | escape }}</small>{%- endif -%}
+            <span class="st-price">
+              {%- if item.price_varies -%}{{ item.price_min | money }} – {{ item.price_max | money }}{%- else -%}{{ item.price | money }}{%- if item.compare_at_price > item.price -%}<s>{{ item.compare_at_price | money }}</s>{%- endif -%}{%- endif -%}
+            </span></span>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Products",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Products" },
+    { "type": "text", "id": "all", "label": "Link text", "default": "See all" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "select", "id": "style", "label": "Layout", "default": "grid", "options": [{ "value": "grid", "label": "Even grid" }, { "value": "feature", "label": "One large, others small" }, { "value": "rail", "label": "Swipe sideways" }] },
+    { "type": "select", "id": "card", "label": "Cards", "default": "plain", "options": [{ "value": "plain", "label": "Plain" }, { "value": "framed", "label": "Framed" }, { "value": "overlay", "label": "Name on the photo" }] },
+    { "type": "range", "id": "count", "label": "How many", "min": 4, "max": 13, "step": 1, "default": 8 }
+  ],
+  "presets": [{ "name": "Products" }]
+}
+{% endschema %}

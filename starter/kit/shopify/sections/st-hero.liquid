@@ -1,0 +1,44 @@
+{%- liquid
+  assign photo = section.settings.image | default: section.settings.product.featured_image
+  assign style = section.settings.style
+  assign alt = photo.alt | default: section.settings.product.title | default: section.settings.heading
+-%}
+{%- capture words -%}
+  <h1>{{ section.settings.heading | escape }}</h1>
+  {%- if section.settings.text != blank -%}<p>{{ section.settings.text | escape }}</p>{%- endif -%}
+  {%- if section.settings.label != blank and section.settings.link != blank -%}<a class="st-btn" href="{{ section.settings.link }}">{{ section.settings.label | escape }}</a>{%- endif -%}
+{%- endcapture -%}
+<div class="st">
+  <div class="st-hero is-{{ style }}">
+    <div>{{ words }}</div>
+    {%- if style == 'row' or style == 'mosaic' -%}
+      <div class="{% if style == 'row' %}st-hero-row{% else %}st-hero-four{% endif %}">
+        {%- for block in section.blocks -%}
+          {%- if block.settings.product.featured_image -%}
+            <a class="st-photo" href="{{ block.settings.product.url }}" aria-label="{{ block.settings.product.title | escape }}" {{ block.shopify_attributes }}>
+              {{ block.settings.product.featured_image | image_url: width: 1100 | image_tag: widths: '360, 550, 800, 1100', sizes: '34vw', loading: 'eager', alt: block.settings.product.title }}
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- elsif photo -%}
+      <div class="st-photo">{{ photo | image_url: width: 2400 | image_tag: widths: '600, 900, 1300, 1800, 2400', sizes: '(min-width: 62rem) 60vw, 100vw', loading: 'eager', fetchpriority: 'high', alt: alt }}</div>
+    {%- endif -%}
+  </div>
+</div>
+{% schema %}
+{
+  "name": "First screen",
+  "settings": [
+    { "type": "select", "id": "style", "label": "Layout", "default": "stage", "options": [{ "value": "stage", "label": "Text and one photo" }, { "value": "cover", "label": "Photo behind a text panel" }, { "value": "row", "label": "Text above three photos" }, { "value": "editorial", "label": "Very large heading above a wide photo" }, { "value": "mosaic", "label": "Text beside four photos" }] },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What the store sells" },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "text", "id": "label", "label": "Button text" },
+    { "type": "url", "id": "link", "label": "Button link" },
+    { "type": "product", "id": "product", "label": "Product whose photo is shown" },
+    { "type": "image_picker", "id": "image", "label": "Or another photo" }
+  ],
+  "blocks": [{ "type": "product", "name": "Product photo", "limit": 4, "settings": [{ "type": "product", "id": "product", "label": "Product" }] }],
+  "presets": [{ "name": "First screen" }]
+}
+{% endschema %}

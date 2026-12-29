@@ -29,7 +29,7 @@ if (!c.contact.phone) warn.push('No phone on the site. Google needs at least one
 if (!c.products.ownerConfirmedNoIdentifiers) warn.push('identifier_exists=no is off. Ask the owner whether the products have any brand, GTIN or MPN. Turn it on only if they have none.');
 for (const u of ['siteUrl', 'wooUrl']) if (!/^https:\/\/[^/]+$/.test(c[u]) || /example\.com/.test(c[u])) fix.push(`${u} must be a real https origin with no trailing path, got ${c[u]}`);
 if (existsSync(`${root}.env`) && /localhost|127\.0\.0\.1/.test(readFileSync(`${root}.env`, 'utf8'))) fix.push('.env still points at the mock store: delete .env, then build again');
-if (c.siteUrl === c.wooUrl) fix.push('siteUrl and wooUrl are the same host. The new front end and WordPress cannot both answer on one address. See docs/deploy.md.');
+if ((c.target ?? 'astro') === 'astro' && c.siteUrl === c.wooUrl) fix.push('siteUrl and wooUrl are the same host. The new front end and WordPress cannot both answer on one address. See docs/deploy.md.');
 if (!c.name || c.name === 'Store name') fix.push('name is not set');
 for (const k of ['tagline', 'description', 'policiesUpdated']) if (!c[k]) fix.push(`${k} is empty`);
 const known = readFileSync(`${root}src/lib/payments.ts`, 'utf8').toLowerCase();
@@ -43,11 +43,13 @@ if (c.copy.testimonials) fix.push('copy.testimonials is not allowed. Real review
 for (const f of Object.values(c.design.fonts)) {
   if (!existsSync(`${root}node_modules/${fontPackage(f)}`) || !readFileSync(`${root}src/styles/fonts.ts`, 'utf8').includes(fontPackage(f))) fix.push(`font "${f}" is not installed: run npm run design`);
 }
-for (const [k, ok] of Object.entries({ hero: ['split', 'editorial', 'mosaic', 'cover', 'collage'], card: ['plain', 'framed', 'overlay'], gallery: ['thumbs', 'stack'], header: ['left', 'center'], photos: ['cover', 'blend'], featured: ['grid', 'rail', 'feature'], categories: ['tiles', 'index', 'banner'], footer: ['plain', 'statement'] })) if (!ok.includes(c.design[k])) fix.push(`design.${k} "${c.design[k]}" is unknown. Use ${ok.join(', ')}`);
+for (const [k, ok] of Object.entries({ hero: ['split', 'editorial', 'mosaic', 'cover', 'collage'], card: ['plain', 'framed', 'overlay'], header: ['left', 'center'], photos: ['cover', 'blend'], featured: ['grid', 'rail', 'feature'], categories: ['tiles', 'index', 'banner'], footer: ['plain', 'statement'] })) if (!ok.includes(c.design[k])) fix.push(`design.${k} "${c.design[k]}" is unknown. Use ${ok.join(', ')}`);
+for (const [k, ok] of Object.entries({ gallery: ['stage', 'mosaic', 'thumbs', 'stack'], buy: ['plain', 'card'], details: ['index', 'accordion', 'open'] })) if (!ok.includes(c.design.product?.[k])) fix.push(`design.product.${k} "${c.design.product?.[k]}" is unknown. Use ${ok.join(', ')}`);
 for (const [s, ok, how] of [['spotlight', c.copy.spotlight, 'copy.spotlight'], ['colors', c.copy.colors.length > 2, 'three or more copy.colors'], ['lookbook', c.copy.lookbook.length > 2, 'three copy.lookbook entries'], ['info', c.copy.info.length > 0, 'copy.info']]) if (c.design.sections.includes(s) && !ok) fix.push(`section "${s}" is on but empty: fill ${how}, or take it out of design.sections`);
 if (['collage', 'mosaic'].includes(c.design.hero) && !(c.copy.heroProducts?.length >= 3)) fix.push('choose the products for the first screen: put 3 slugs (4 for mosaic) with the strongest photos in copy.heroProducts');
 const icons = new Set([...readFileSync(`${root}src/lib/icons.ts`, 'utf8').split('export const icons')[1].matchAll(/\b([a-z]+)\b(?=,)/g)].map((m) => m[1]));
 for (const v of c.copy.values) if (!icons.has(v.icon)) fix.push(`copy.values icon "${v.icon}" is not in src/lib/icons.ts`);
+if (!['astro', 'shopify', 'wordpress'].includes(c.target ?? 'astro')) fix.push('target must be "astro", "shopify" or "wordpress"');
 if (!['woocommerce', 'shopify'].includes(c.platform)) fix.push('platform must be "woocommerce" or "shopify"');
 const words = JSON.stringify({ ...c, design: null });
 for (const [re, why] of [
