@@ -1,4 +1,5 @@
 import raw from '../../store.config.json';
+import defaults from './config-defaults.json';
 
 type Range = { min: number; max: number } | null;
 export interface StoreConfig {
@@ -10,12 +11,14 @@ export interface StoreConfig {
   social: { label: string; url: string }[];
   shipping: {
     countries: string[]; shipsFrom: string | null; handlingDays: Range; transitDays: Range;
-    flatRate: number | null; freeOver: number | null; currency: string; notes: string[];
+    flatRate: number | null; freeOver: number | null; currency: string; notes: string[]; cutoff: string | null; taxNote: string | null;
   };
   returns: {
     accepted: boolean | null; windowDays: number | null; returnShippingPaidBy: 'customer' | 'store' | null;
     restockingFeePercent: number | null; refundDays: number | null; notes: string[];
+    exchanges: boolean | null; nonReturnable: string[] | null; cancelHours: number | null; address: string | null;
   };
+  tracking: { carriers: string[]; statusUrl: string | null };
   payments: string[]; policiesUpdated: string | null; cart: boolean;
   products: { ownerConfirmedNoIdentifiers: boolean; feedIdPrefix: string; vendorIsBrand: boolean };
   copy: {
@@ -23,7 +26,9 @@ export interface StoreConfig {
     storyHeading: string | null; storyBody: string | null;
     categoryNames: Record<string, string>; spotlight: { slug: string; heading: string; body: string } | null;
     lookbook: { slug: string; caption: string }[]; colorsHeading: string | null; colors: { name: string; hex: string; href: string }[];
-    values: { icon: string; title: string; body: string }[]; about: string[]; faq: { q: string; a: string }[];
+    info: { heading: string; body: string; points?: string[]; slug?: string; image?: string; alt?: string; link?: { label: string; href: string } }[];
+    values: { icon: string; title: string; body: string }[]; about: string[]; faq: { q: string; a: string }[]; categoryIntros: Record<string, string>;
+    guides: { slug: string; title: string; summary: string; sections: { heading: string; body: string }[]; link?: { label: string; href: string } }[];
   };
   design: {
     preset: string | null; sections: string[]; hero: string; card: string; gallery: string; header: string;
@@ -34,7 +39,11 @@ export interface StoreConfig {
   };
 }
 
-export const store = raw as unknown as StoreConfig;
+// Fields that a config written for an older version does not have yet come from config-defaults.json.
+type Json = Record<string, unknown>;
+const isObject = (v: unknown): v is Json => !!v && typeof v === 'object' && !Array.isArray(v);
+const merge = (base: Json, over: Json): Json => ({ ...base, ...Object.fromEntries(Object.entries(over).map(([k, v]) => [k, isObject(base[k]) && isObject(v) ? merge(base[k] as Json, v) : v])) });
+export const store = merge(defaults, raw) as unknown as StoreConfig;
 export const SITE = store.siteUrl.replace(/\/$/, '');
 export const SHOPIFY = store.platform === 'shopify';
 /** Origin of the WooCommerce or Shopify store that holds the products and the checkout. */
@@ -67,9 +76,28 @@ export const returnsLine = () => {
 export const BUY_ACTION = SHOPIFY ? '/buy' : `${WOO}/checkout/`;
 export const CART_LINK = SHOPIFY ? `${WOO}/cart/` : `${WOO}/checkout-link/?products=`;
 
+/** Adds true store facts to a description that is too short for Google. */
+export const seoText = (text: string | null | undefined, extra: (string | null | undefined)[] = []) => {
+  let out = (text ?? '').trim();
+  for (const x of [...extra, shippingLine(), returnsLine(), store.description]) if (out.length < 90 && x) out = `${out}${out && !/[.!?]$/.test(out) ? '.' : ''} ${x}`.trim();
+  return /[.!?…]$/.test(out) ? out : `${out}.`;
+};
+
+/** The trust strip: only facts from the store's own settings, never slogans. */
+export const trustFacts = () => {
+  const s = store.shipping, r = store.returns, c = store.contact;
+  return [
+    shippingLine() && { icon: 'truck', title: shippingLine()!, body: s.transitDays ? `Delivery in ${days(s.transitDays)} after handling` : '', href: '/policies/shipping' },
+    returnsLine() && { icon: 'returns', title: returnsLine()!, body: r.returnShippingPaidBy === 'store' ? 'We pay for return shipping' : r.refundDays ? `Refund within ${r.refundDays} business days of the return` : 'See how returns work', href: '/policies/returns' },
+    store.payments.length > 0 && { icon: 'lock', title: 'Encrypted checkout', body: `${store.payments.slice(0, 3).join(', ')}${store.payments.length > 3 ? ' and more' : ''}`, href: '/policies/payment' },
+    (c.phone || c.email) && { icon: 'headset', title: 'Questions? Ask us', body: c.hours ?? c.phone ?? c.email!, href: '/contact' },
+  ].filter((x) => !!x);
+};
+
 export const policies = {
   shipping: 'Shipping policy',
   returns: 'Returns and refunds',
+  payment: 'Payment policy',
   privacy: 'Privacy policy',
   terms: 'Terms of service',
 } as const;

@@ -1,12 +1,12 @@
 # Quality gates
 
-Every gate must pass before launch.
+`npm run test:all` runs all of these and prints the score (`score.md`). Every gate must pass before launch.
 
 | Command | Catches |
 |---|---|
 | `npm run check` | Type and template errors |
 | `npm run build` | Build errors |
-| `npm run verify` | **Broken links, 404s and redirects** on every page it crawls; missing pages that do not answer 404; `href="#"`; buttons with no action or name; broken images and missing alt text; placeholder text; missing footer links; titles, headings, canonical links; JSON-LD; feed format; price and stock differences between feed, page and JSON-LD |
+| `npm run verify` | **Broken links, 404s and redirects** on every page it crawls; missing pages that do not answer 404; `href="#"`; buttons with no action or name; broken images and missing alt text; placeholder text; missing footer links; thin or missing policy, contact, tracking, FAQ and About pages; titles, descriptions, headings, canonical links; JSON-LD; feed format; price and stock differences between feed, page and JSON-LD |
 | `npm run verify:ui` | **Buttons that cannot be clicked** because something covers them; sideways scroll; tap targets that are too small; script errors; menu, photo, option and quantity controls; Add to cart, cart and Buy now, on phone and desktop; text that is too faint; a price pushed too far down on phones; **page weight** |
 | `npm run check:launch` | Missing owner facts, placeholder text, claims without proof, weak contrast, fonts that are not installed, mock data still connected |
 
@@ -36,7 +36,8 @@ Do these by hand on a phone-sized window, and say in the final message that you 
 4. On a product with options: press every option and photo, change the quantity, add to cart.
 5. In the cart: change the quantity, remove the item, add it again, press Check out.
 6. Press Buy now.
-7. Press every link in the footer, including email and phone.
+7. On the tracking page: enter a number and check that the carrier's page opens.
+8. Press every link in the footer, including email and phone.
 
 ## Only on the real store
 

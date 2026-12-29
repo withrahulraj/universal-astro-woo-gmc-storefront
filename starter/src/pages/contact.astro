@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
-import { store } from '../lib/store';
+import { store, seoText } from '../lib/store';
 const c = store.contact;
 const rows = [
   c.email && { icon: 'mail', label: 'Email', text: c.email, href: `mailto:${c.email}` },
@@ -10,7 +10,7 @@ const rows = [
   c.hours && { icon: 'clock', label: 'Hours', text: c.hours, href: null },
 ].filter((x) => !!x);
 ---
-<BaseLayout title="Contact us">
+<BaseLayout title="Contact us" description={seoText(`Contact ${store.name}${c.email ? ` by email at ${c.email}` : ''}${c.phone ? ` or call ${c.phone}` : ''}`, [c.hours])}>
   <section class="wrap band grid gap-12 lg:grid-cols-2"><div><h1 class="h-lg">Contact {store.name}</h1>
     <dl class="mt-8 border-t border-line">{rows.map((r) => <div class="grid grid-cols-[2rem_6rem_1fr] items-center border-b border-line py-4"><Icon name={r.icon} /><dt class="text-muted">{r.label}</dt><dd>{r.href ? <a class="link inline-block py-1 wrap-anywhere" href={r.href}>{r.text}</a> : r.text}</dd></div>)}</dl>
     <p class="mt-6 text-muted">For a question about an order, include your order number.</p></div>

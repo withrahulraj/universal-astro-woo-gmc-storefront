@@ -8,11 +8,15 @@ export default defineConfig({
   output: 'server',
   adapter: cloudflare({ imageService: 'passthrough' }),
   session: false,
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' }, // the next page starts loading when a link is pointed at
   trailingSlash: 'ignore',
   // Usual WooCommerce and Shopify addresses that customers and Google may still have.
   redirects: Object.fromEntries(Object.entries({
     '/about': ['/about-us', '/pages/about', '/pages/about-us'],
     '/contact': ['/contact-us', '/pages/contact', '/pages/contact-us'],
+    '/track': ['/track-your-order', '/track-order', '/order-tracking', '/pages/track-order', '/pages/track-your-order', '/apps/track123'],
+    '/faq': ['/faqs', '/pages/faq', '/pages/faqs'],
+    '/policies/payment': ['/billing-payment', '/payment-policy', '/pages/payment-policy'],
     '/shop': ['/collections', '/collections/all', '/products'],
     '/policies/shipping': ['/shipping-policy', '/policies/shipping-policy', '/pages/shipping-policy'],
     '/policies/returns': ['/refund_returns', '/refund-policy', '/return-policy', '/refund-return-policy', '/policies/refund-policy', '/pages/refund-policy'],

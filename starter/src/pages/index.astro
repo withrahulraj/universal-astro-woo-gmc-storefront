@@ -4,17 +4,18 @@ import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
 import ProductGrid from '../components/ProductGrid.astro';
 import Unavailable from '../components/Unavailable.astro';
-import { SHOPIFY, store, categoryName } from '../lib/store';
+import { SHOPIFY, store, categoryName, trustFacts } from '../lib/store';
 import { load } from '../lib/respond';
 import { organization } from '../lib/schema';
 import ProductCard from '../components/ProductCard.astro';
-import { listProducts, getCategories, getProductBySlug, display } from '../lib/woocommerce';
+import { listProducts, getCategories, getProductBySlug, display, getReviews } from '../lib/woocommerce';
+import Reviews from '../components/Reviews.astro';
 const want = store.design.sections;
 const heroSlugs = store.copy.heroProducts ?? [], featuredSlugs = store.copy.featuredProducts ?? [];
-const slugs = [...heroSlugs, ...featuredSlugs, store.copy.spotlight?.slug, ...store.copy.lookbook.map((l) => l.slug)].filter((x): x is string => !!x);
+const slugs = [...heroSlugs, ...featuredSlugs, store.copy.spotlight?.slug, ...store.copy.lookbook.map((l) => l.slug), ...store.copy.info.map((l) => l.slug)].filter((x): x is string => !!x);
 const data = await load(Astro.response, async () => {
-  const [popular, newest, all, picked] = await Promise.all([
-    listProducts({ perPage: 12, sort: 'popular' }), listProducts({ perPage: 24 }), getCategories(),
+  const [popular, newest, all, reviews, picked] = await Promise.all([
+    listProducts({ perPage: 12, sort: 'popular' }), listProducts({ perPage: 24 }), getCategories(), want.includes('reviews') ? getReviews({ limit: 6 }) : [],
     Promise.all([...new Set(slugs)].map((x) => getProductBySlug(x))),
   ]);
   const cats = all.sort((x, y) => y.count - x.count).slice(0, 6);
@@ -35,9 +36,10 @@ const data = await load(Astro.response, async () => {
   const heroIds = new Set(hero.slice(0, 3).map((p) => p.id));
   const rest = popular.items.filter((p) => !heroIds.has(p.id));
   const lead = unique([...chosen(featuredSlugs), ...(rest.length >= 5 ? rest : popular.items)]).slice(0, 8);
-  const shown = new Set(want.includes('featured') ? lead.map((p) => p.id) : []);
+  const named = [store.copy.spotlight?.slug, ...store.copy.lookbook.map((l) => l.slug)];
+  const shown = new Set([...heroIds, ...(want.includes('featured') ? lead.slice(0, store.design.featured === 'rail' ? 8 : store.design.featured === 'feature' ? 5 : 4) : []).map((p) => p.id), ...named.flatMap((x) => (x && bySlug.get(x)?.id) || [])]);
   const fresh = newest.items.filter((p) => !shown.has(p.id));
-  return { hero, popular: lead, newest: (fresh.length >= 4 ? fresh : newest.items).slice(0, 8), tiles, bySlug };
+  return { hero, reviews, popular: lead, newest: (fresh.length >= 4 || want.includes('featured') ? fresh : newest.items).slice(0, 8), tiles, bySlug };
 });
 const { copy, design } = store;
 const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: store.name, url: store.siteUrl };
@@ -46,6 +48,20 @@ const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: st
   {!data ? <Unavailable /> : design.sections.map((section) => (
     <>
       {section === 'hero' && <Hero products={data.hero} />}
+      {section === 'trust' && trustFacts().length >= 3 && (
+        <section class="border-b border-line" aria-label="Shipping, returns and payment"><ul class="wrap grid grid-cols-2 gap-x-5 gap-y-6 py-7 lg:grid-cols-4 lg:gap-8">
+          {trustFacts().map((t) => <li><a href={t.href} class="group flex gap-3"><Icon name={t.icon} size={22} /><span><span class="block font-medium leading-snug underline-offset-4 group-hover:underline">{t.title}</span>{t.body && <span class="mt-1 block text-sm text-muted">{t.body}</span>}</span></a></li>)}
+        </ul></section>
+      )}
+      {section === 'info' && copy.info.length > 0 && (
+        <section class="wrap band grid gap-14 lg:gap-24">{copy.info.map((b, i) => { const p = b.slug ? data.bySlug.get(b.slug) : null; const pic = b.image ?? (p?.images[1] ?? p?.images[0])?.src; return (
+          <div class="grid items-center gap-7 lg:grid-cols-2 lg:gap-16">
+            {pic && <div class:list={['frame aspect-[4/3]', i % 2 === 1 && 'lg:order-2']}><img src={pic} srcset={(!b.image && (p?.images[1] ?? p?.images[0])?.srcset) || undefined} sizes="(min-width:1024px) 45vw, 100vw" alt={b.alt ?? p?.name ?? ''} loading="lazy" class="pic photo" width="960" height="720" /></div>}
+            <div><h2 class="h-lg">{b.heading}</h2><p class="mt-4 max-w-prose text-lg">{b.body}</p>
+              {b.points && b.points.length > 0 && <ul class="mt-5 list-disc space-y-2 pl-5">{b.points.map((x) => <li>{x}</li>)}</ul>}
+              {b.link && <a class="link mt-5 inline-block py-2" href={b.link.href}>{b.link.label}</a>}</div>
+          </div>); })}</section>
+      )}
       {section === 'categories' && data.tiles.length > 1 && design.categories === 'index' && (
         <section class="wrap band"><h2 class="sr-only">Shop by category</h2>
           <ul class="border-t border-line">{data.tiles.map((c) => <li><a href={`/collections/${c.slug}`} class="group grid grid-cols-[1fr_auto] items-center gap-4 border-b border-line py-4 lg:py-5">
@@ -104,12 +120,13 @@ const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: st
       {section === 'story' && copy.storyHeading && copy.storyBody && (
         <section class="bg-surface"><div class="wrap band grid gap-6 lg:grid-cols-[1fr_1.3fr] lg:gap-16"><h2 class="h-lg">{copy.storyHeading}</h2><div><p class="max-w-prose text-lg">{copy.storyBody}</p><a class="link mt-5 inline-block py-2" href="/about">About {store.name}</a></div></div></section>
       )}
+      {section === 'reviews' && data.reviews.length >= 3 && <section class="wrap band"><h2 class="h-lg mb-8">What customers say</h2><Reviews reviews={data.reviews} showProduct /></section>}
       {section === 'values' && copy.values.length > 0 && (
         <section class="wrap band"><ul class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-12">
           {copy.values.map((v) => <li><Icon name={v.icon} size={26} /><h2 class="h-md mt-4">{v.title}</h2><p class="mt-2 text-muted">{v.body}</p></li>)}
         </ul></section>
       )}
-      {section === 'products' && (data.newest.length > 0 || data.popular.length === 0) && (
+      {section === 'products' && (data.newest.length >= 4 || data.popular.length === 0) && (
         <section class="wrap band"><h2 class="h-lg mb-8">New in the store</h2>{data.newest.length ? <ProductGrid products={data.newest} /> : <p>Products will appear here as soon as they are published in WooCommerce.</p>}</section>
       )}
       {section === 'faq' && copy.faq.length > 0 && (

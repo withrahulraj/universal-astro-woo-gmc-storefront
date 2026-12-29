@@ -26,6 +26,9 @@ What each rule means here, and Google's page for it. Checked on December 29, 202
 | Show at least one contact method before checkout ([contact information](https://support.google.com/merchants/answer/12472091)) | Footer and contact page on every site |
 | Have an About page, shipping, returns and business information, no placeholder text, and no broken links or links that jump to the home page ([working store](https://support.google.com/merchants/answer/12056511)) | All pages exist. `verify` crawls for these faults |
 | Tell the truth about who you are, where you are and where orders ship from. State all costs and fees ([misrepresentation](https://support.google.com/merchants/answer/6150127)) | `check:launch` stops until these are filled in |
+| Return policy says what to do, when returns are accepted, the time frame and when the refund arrives, also for a change of mind, and opens without signing in ([guidelines](https://support.google.com/merchants/answer/12756116), [return policy](https://support.google.com/merchants/answer/14011730)) | `/policies/returns`, in a fixed format |
+| Price stays the same up to checkout, guests can buy, at least one usual payment method, policies easy to find during checkout ([checkout](https://support.google.com/merchants/answer/9158778)) | Test the real checkout by hand. Keep the policy links in the checkout's own footer too |
+| No made-up reviews or claims | Only real store reviews are shown |
 | Secure checkout, clear policies, same business name everywhere ([building trust](https://support.google.com/merchants/answer/13693865)) | HTTPS addresses only. Payment stays on WooCommerce |
 | Structured data for product, price, shipping and returns ([merchant listing](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing)) | Built from the same data as the page |
 
@@ -45,6 +48,7 @@ Selling items that a supplier ships is a normal business model. Hiding it causes
 - Remove photos that came along from a supplier's site, such as its logo, menu icons or other products. `inspect` lists suspicious ones.
 - If the buyer must finish the product (a sewing or craft kit), the title and description must say so.
 - Words like handmade, artisan or hand-dyed need to be true for that product.
+- Do not rename photos or strip details to hide a brand or supplier. Ask for the right to sell and use the photos instead.
 - Do not reuse a brand's photos or names without the right to sell that brand.
 - List only what can really be delivered.
 

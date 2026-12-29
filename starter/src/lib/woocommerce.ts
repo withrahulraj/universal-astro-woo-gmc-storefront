@@ -92,16 +92,17 @@ export async function getProductBySlug(slug: string): Promise<WooProduct | null>
 export async function getProductPage(slug: string) {
   if (SHOPIFY) {
     const r = await shopify.getProductBySlug(slug);
-    return r && { product: r.product, details: r.variations, related: await shopify.getRelated(r.variations[0]?.parent ?? r.product.id) };
+    return r && { product: r.product, details: r.variations, reviews: [] as WooReview[], related: await shopify.getRelated(r.variations[0]?.parent ?? r.product.id) };
   }
   const product = await getProductBySlug(slug);
   if (!product) return null;
   const cat = product.categories[0]?.slug;
-  const [details, near] = await Promise.all([
+  const [details, near, reviews] = await Promise.all([
     product.variations.length ? getVariations([product.id]) : [],
     cat ? listProducts({ category: cat, perPage: 5 }) : null,
+    product.review_count > 0 ? getReviews({ product: product.id, limit: 9 }) : [],
   ]);
-  return { product, details, related: (near?.items ?? []).filter((r) => r.id !== product.id).slice(0, 4) };
+  return { product, details, reviews, related: (near?.items ?? []).filter((r) => r.id !== product.id).slice(0, 4) };
 }
 export async function getVariations(parents: number[]): Promise<WooProduct[]> {
   if (!parents.length) return [];
@@ -123,6 +124,14 @@ export async function getByIds(ids: number[]): Promise<WooProduct[]> {
     api<WooProduct[]>(`/products?type=variation&include=${list}&per_page=100`),
   ]);
   return [...new Map([...(a?.data ?? []), ...(b?.data ?? [])].map((p) => [p.id, clean(p)])).values()];
+}
+
+export interface WooReview { id: number; date_created: string; product_id: number; product_name: string; product_permalink: string; reviewer: string; review: string; rating: number; verified: boolean; slug: string | null }
+/** Real reviews left in WooCommerce. Shopify has no public review list, so it returns none. Never fill this with written examples. */
+export async function getReviews(o: { product?: number; limit?: number } = {}): Promise<WooReview[]> {
+  if (SHOPIFY) return [];
+  const r = await api<Omit<WooReview, 'slug'>[]>(`/products/reviews?per_page=${o.limit ?? 6}&orderby=date&order=desc${o.product ? `&product_id=${o.product}` : ''}`).catch(() => null);
+  return (r?.data ?? []).filter((x) => plain(x.review)).map((x) => ({ ...x, slug: x.product_permalink?.match(/\/product\/([^/]+)/)?.[1] ?? null }));
 }
 
 export const amount = (minor: string, unit = 2) => (Number(minor) / 10 ** unit).toFixed(unit);

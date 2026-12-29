@@ -96,7 +96,7 @@ Then score each line from 1 to 5, honestly, as a paying client would:
 | Rhythm | The same grid again and again | Each section has its own shape |
 | Buying | Price or button hard to find on a phone | Choice, price and button within two swipes |
 
-Anything below 4: fix it and take new pictures. Write the scores in `PROGRESS.md`.
+Write each round in `design-review.json` as described in `score.md`.
 
 ## Avoid
 

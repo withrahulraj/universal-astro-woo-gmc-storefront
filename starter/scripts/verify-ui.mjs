@@ -1,9 +1,11 @@
 // npm run verify:ui -- http://localhost:4321   opens the site in a real browser, on phone and desktop:
 // presses every button, tests the purchase path, looks for covered buttons, sideways scroll and script errors, saves screenshots to .screens/
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import { root } from './lib.mjs';
+import { buildId, root, saveReport } from './lib.mjs';
+const audit = readFileSync(new URL('./audit-page.js', import.meta.url), 'utf8');
+const pages = {}, heavy = [];
 const base = new URL(process.argv[2] ?? 'http://localhost:4321').origin;
 let chromium;
 try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch {
@@ -28,7 +30,8 @@ for (const [device, viewport] of [['phone', { width: 390, height: 844 }], ['desk
     const kb = (t) => Math.round(sizes.filter((x) => t.includes(x[0])).reduce((n, x) => n + x[1], 0) / 1024);
     const seen = { html: kb(['document']), css: kb(['stylesheet']), js: kb(['script']), fonts: kb(['font']), photos: kb(['image']) };
     console.log(`WEIGHT ${device} ${at}: ${Object.entries(seen).map(([k, v]) => `${k} ${v} KB`).join(', ')}`);
-    for (const [k, max] of Object.entries({ html: 60, css: 20, js: 25, fonts: 220 })) if (seen[k] > max) bad(`${k} is ${seen[k]} KB, the limit is ${max} KB`);
+    for (const [k, max] of Object.entries({ html: 60, css: 20, js: 25, fonts: 220 })) if (seen[k] > max) { heavy.push(`${device} ${k} ${seen[k]} KB, limit ${max}`); bad(`${k} is ${seen[k]} KB, the limit is ${max} KB`); }
+    if (seen.photos > 1500) heavy.push(`${device} photos ${seen.photos} KB, limit 1500`);
     if (seen.photos > 1500) console.log(`WARN  photos on the first screen are ${seen.photos} KB. Heaviest: ${sizes.filter((x) => x[0] === 'image').sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => `${Math.round(x[1] / 1024)} KB ${x[2]}`).join(', ')}`);
   };
   // Text that is hard to read against the plain colour behind it.
@@ -49,13 +52,15 @@ for (const [device, viewport] of [['phone', { width: 390, height: 844 }], ['desk
   const open = async (p) => { at = p; await page.goto(base + p, { waitUntil: 'load' }); };
   await open('/');
   await weigh();
+  pages[device] = await page.evaluate(audit);
+  console.log(`LOOK   ${device} /: photos cover ${Math.round(pages[device].firstScreenPhotos * 100)}% of the first screen, heading ${pages[device].headingRatio} times the text, ${pages[device].sections} sections in ${pages[device].shapes} shapes, main photo after ${pages[device].lcpMs} ms, CLS ${pages[device].cls}`);
   await open('/shop');
   const product = await page.locator('main article a').first().getAttribute('href').catch(() => null);
   const all = await page.locator('main article a').evaluateAll((a) => a.map((x) => x.getAttribute('href')));
   let variable = null;
   for (const p of all.slice(0, 24)) { await open(p); if (await page.locator('[data-option]').count()) { variable = p; break; } }
   const collection = await page.goto(base + '/').then(() => page.locator('a[href^="/collections/"]').first().getAttribute('href').catch(() => null));
-  for (const p of ['/', '/shop', collection, product, variable, '/cart', '/contact', '/about', '/search?q=a', '/policies/shipping', '/policies/returns'].filter(Boolean)) {
+  for (const p of ['/', '/shop', collection, product, variable, '/cart', '/contact', '/track', '/faq', '/about', '/search?q=a', '/policies/shipping', '/policies/returns'].filter(Boolean)) {
     await open(p);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     for (const f of await faint()) bad(f);
@@ -126,6 +131,7 @@ for (const [device, viewport] of [['phone', { width: 390, height: 844 }], ['desk
   await ctx.close();
 }
 await browser.close();
+saveReport('ui', { base, errors: [...new Set(errors)], pages, heavy });
 [...new Set(errors)].forEach((e) => console.log(`ERROR ${e}`));
-console.log(`${errors.length ? 'FAILED' : 'PASSED'}: browser test on phone and desktop. Now open the pictures in .screens/ and judge them against docs/design.md.`);
+console.log(`${errors.length ? 'FAILED' : 'PASSED'}: browser test on phone and desktop. Now open the pictures in .screens/ and judge them against docs/design.md. BUILD ${buildId()}`);
 process.exit(errors.length ? 1 : 0);

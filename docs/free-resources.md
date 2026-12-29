@@ -14,6 +14,10 @@ Everything here can be used in a commercial store at no cost under its licence. 
 
 To add a Lucide icon, add one import and one name in `src/lib/icons.ts`. Use one icon family per store.
 
+## Payment icons
+
+The icons in `starter/public/payments/` come from [payment_icons](https://github.com/activemerchant/payment_icons), the open set started by Shopify (MIT). The marks stay trademarks of Visa, Mastercard and the others. Show only what the checkout accepts, do not recolour or stretch them, and keep them all the same size. For another version, use the brand's own page, such as the [Visa Brand Center](https://corporate.visa.com/en/about-visa/brand.html).
+
 ## Fonts
 
 [Fontsource](https://fontsource.org) serves open fonts as npm packages, so the site loads nothing from outside. All fonts in the presets use the SIL Open Font License. Set the name in `store.config.json` and run `npm run design`.

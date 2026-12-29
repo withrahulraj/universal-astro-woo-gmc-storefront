@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { store, shippingLine, returnsLine, days, countryName } from '../lib/store';
+const { shipping: s, returns: r, contact: c } = store;
+// Order questions are answered from the same facts as the policies, so they can never disagree.
+const auto = [
+  s.countries.length && { q: 'Where do you ship?', a: `We ship to ${s.countries.map(countryName).join(', ')}.${s.shipsFrom ? ` Orders ship from ${s.shipsFrom}.` : ''}` },
+  s.transitDays && { q: 'How long does delivery take?', a: `${days(s.transitDays)}${s.handlingDays ? `, after ${days(s.handlingDays)} to prepare the order` : ''}.` },
+  shippingLine() && { q: 'What does shipping cost?', a: `${shippingLine()}.` },
+  returnsLine() && { q: 'Can I return an item?', a: r.accepted ? `Yes, within ${r.windowDays} days of delivery.${r.returnShippingPaidBy ? ` ${r.returnShippingPaidBy === 'store' ? 'We' : 'You'} pay for return shipping.` : ''}` : 'All sales are final, except for damaged, faulty or wrong items.' },
+  store.payments.length && { q: 'How can I pay?', a: `${store.payments.join(', ')}.` },
+].filter((x) => !!x);
+const items = [...store.copy.faq, ...auto];
+---
+<BaseLayout title="Questions and answers" description={`Answers about products, delivery times, shipping costs, returns and payment at ${store.name}.`}
+  jsonLd={[{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }]}>
+  <section class="wrap band grid gap-8 lg:grid-cols-[1fr_1.8fr]"><div><h1 class="h-lg">Questions and answers</h1>
+    <p class="mt-4 text-muted">Not here? {c.email ? <a class="link" href={`mailto:${c.email}`}>{c.email}</a> : <a class="link" href="/contact">Contact us</a>}</p></div>
+    <div class="border-t border-line">{items.map((f) => <details class="qa border-b border-line"><summary class="py-4 text-lg font-medium">{f.q}</summary><p class="max-w-prose pb-5 text-muted">{f.a}</p></details>)}</div></section>
+</BaseLayout>

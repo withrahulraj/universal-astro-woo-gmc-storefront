@@ -25,7 +25,9 @@
     "flatRate": null,
     "freeOver": null,
     "currency": "USD",
-    "notes": []
+    "notes": [],
+    "cutoff": null,
+    "taxNote": null
   },
   "returns": {
     "accepted": null,
@@ -33,7 +35,15 @@
     "returnShippingPaidBy": null,
     "restockingFeePercent": null,
     "refundDays": null,
-    "notes": []
+    "notes": [],
+    "exchanges": null,
+    "nonReturnable": null,
+    "cancelHours": null,
+    "address": null
+  },
+  "tracking": {
+    "carriers": [],
+    "statusUrl": null
   },
   "payments": [],
   "policiesUpdated": null,
@@ -60,12 +70,16 @@
     "spotlight": null,
     "lookbook": [],
     "colorsHeading": null,
-    "colors": []
+    "colors": [],
+    "categoryIntros": {},
+    "guides": [],
+    "info": []
   },
   "design": {
     "preset": null,
     "sections": [
       "hero",
+      "trust",
       "categories",
       "featured",
       "story",

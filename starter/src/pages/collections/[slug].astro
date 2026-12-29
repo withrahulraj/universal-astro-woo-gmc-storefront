@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Listing from '../../components/Listing.astro';
 import Unavailable from '../../components/Unavailable.astro';
+import { store, seoText } from '../../lib/store';
 import { load, pageNumber } from '../../lib/respond';
 import { breadcrumbs } from '../../lib/schema';
 import { listProducts, getCategories, plain } from '../../lib/woocommerce';
@@ -13,12 +14,13 @@ const data = await load(Astro.response, async () => {
 });
 if (data && (!data.cat || (page > 1 && page > data.pages))) return Astro.rewrite('/404');
 const cat = data?.cat;
+const intro = cat ? plain(cat.description ?? '') || store.copy.categoryIntros[slug] || null : null;
 const path = `/collections/${slug}`;
 ---
-<BaseLayout title={cat?.name ?? 'Collection'} description={cat?.description ? plain(cat.description) : undefined} path={page > 1 ? `${path}?page=${page}` : path} jsonLd={cat ? [breadcrumbs([['Home', '/'], [cat.name, path]])] : []}>
+<BaseLayout title={cat?.name ?? 'Collection'} description={cat ? seoText(intro, [`${cat.name} at ${store.name}: ${(data?.items ?? []).slice(0, 2).map((p) => p.name).join(', ')}`]) : undefined} path={page > 1 ? `${path}?page=${page}` : path} jsonLd={cat ? [breadcrumbs([['Home', '/'], [cat.name, path]])] : []}>
   {!data || !cat ? <Unavailable /> : <section class="wrap py-10 lg:py-14">
     <h1 class="h-lg">{cat.name}</h1>
-    {cat.description && <p class="mt-4 max-w-prose text-muted">{plain(cat.description)}</p>}
+    {intro && <p class="mt-4 max-w-prose text-lg text-muted">{intro}</p>}
     <Listing products={data.items} page={page} pages={data.pages} />
   </section>}
 </BaseLayout>

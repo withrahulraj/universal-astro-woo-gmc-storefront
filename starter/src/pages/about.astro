@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { store } from '../lib/store';
+import { store, seoText } from '../lib/store';
 const paras = store.copy.about.length ? store.copy.about : [store.description].filter(Boolean);
 ---
-<BaseLayout title={`About ${store.name}`}>
+<BaseLayout title={`About ${store.name}`} description={seoText(paras[0], [`Who runs ${store.name}, what we sell and where we are`])}>
   <section class="wrap band"><h1 class="h-lg">About {store.name}</h1><div class="prose mt-8 text-lg">{paras.map((p) => <p>{p}</p>)}
     {store.shipping.shipsFrom && <p>Orders ship from {store.shipping.shipsFrom}.</p>}
     {store.contact.address && <p>{store.legalName ?? store.name} is based at {store.contact.address}.</p>}</div>

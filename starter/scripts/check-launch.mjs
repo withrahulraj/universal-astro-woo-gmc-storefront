@@ -1,7 +1,7 @@
 // npm run check:launch   is the configuration complete, truthful-looking and readable?
 import { existsSync, readFileSync } from 'node:fs';
-import { fontPackage, paletteProblems, readJson, root } from './lib.mjs';
-const c = readJson('store.config.json');
+import { fontPackage, paletteProblems, readConfig, root, saveReport } from './lib.mjs';
+const c = readConfig();
 const owner = [], fix = [], warn = [];
 const need = (ok, what) => ok || owner.push(what);
 need(c.contact.email, 'support email (contact.email)');
@@ -18,6 +18,12 @@ if (c.returns.accepted) {
   need(c.returns.restockingFeePercent !== null, 'restocking fee percent (returns.restockingFeePercent; 0 means none)');
   need(c.returns.refundDays, 'days until a refund is paid (returns.refundDays)');
 }
+if (c.returns.accepted) {
+  need(Array.isArray(c.returns.nonReturnable), 'items that cannot be returned (returns.nonReturnable, a list; [] means every item can be returned)');
+  need(c.returns.exchanges != null, 'whether items can be exchanged (returns.exchanges)');
+}
+need(c.returns.cancelHours != null, 'how long an order can be cancelled, in hours (returns.cancelHours; 0 means until it ships)');
+need(c.tracking?.carriers?.length || c.tracking?.statusUrl, 'which carriers deliver the orders (tracking.carriers), or the order status page (tracking.statusUrl)');
 need(c.payments.length, 'payment methods the checkout really offers (payments)');
 if (!c.contact.phone) warn.push('No phone on the site. Google needs at least one contact method here, but Merchant Center itself asks for a verified phone.');
 if (!c.products.ownerConfirmedNoIdentifiers) warn.push('identifier_exists=no is off. Ask the owner whether the products have any brand, GTIN or MPN. Turn it on only if they have none.');
@@ -26,15 +32,19 @@ if (existsSync(`${root}.env`) && /localhost|127\.0\.0\.1/.test(readFileSync(`${r
 if (c.siteUrl === c.wooUrl) fix.push('siteUrl and wooUrl are the same host. The new front end and WordPress cannot both answer on one address. See docs/deploy.md.');
 if (!c.name || c.name === 'Store name') fix.push('name is not set');
 for (const k of ['tagline', 'description', 'policiesUpdated']) if (!c[k]) fix.push(`${k} is empty`);
+const known = readFileSync(`${root}src/lib/payments.ts`, 'utf8').toLowerCase();
+for (const p of c.payments) if (!new RegExp(`['\\s{]${p.toLowerCase()}'?: '`).test(known)) warn.push(`No icon for payment method "${p}". It is shown as text. Check the spelling, or add its official icon in src/lib/payments.ts`);
+if ((c.copy.faq ?? []).length < 4) fix.push('copy.faq needs at least 4 real questions about these products');
 for (const k of ['heroHeading', 'heroBody', 'storyHeading', 'storyBody']) if (!c.copy[k]) fix.push(`copy.${k} is empty`);
 if (!c.copy.about.length) fix.push('copy.about is empty: Google looks for an About page');
 if (!c.design.preset) fix.push('no design chosen: run npm run design -- <preset>, then tune it');
 paletteProblems(c.design.colors).forEach((p) => fix.push(p));
+if (c.copy.testimonials) fix.push('copy.testimonials is not allowed. Real reviews are read from the store. Never write one');
 for (const f of Object.values(c.design.fonts)) {
   if (!existsSync(`${root}node_modules/${fontPackage(f)}`) || !readFileSync(`${root}src/styles/fonts.ts`, 'utf8').includes(fontPackage(f))) fix.push(`font "${f}" is not installed: run npm run design`);
 }
 for (const [k, ok] of Object.entries({ hero: ['split', 'editorial', 'mosaic', 'cover', 'collage'], card: ['plain', 'framed', 'overlay'], gallery: ['thumbs', 'stack'], header: ['left', 'center'], photos: ['cover', 'blend'], featured: ['grid', 'rail', 'feature'], categories: ['tiles', 'index', 'banner'], footer: ['plain', 'statement'] })) if (!ok.includes(c.design[k])) fix.push(`design.${k} "${c.design[k]}" is unknown. Use ${ok.join(', ')}`);
-for (const [s, ok, how] of [['spotlight', c.copy.spotlight, 'copy.spotlight'], ['colors', c.copy.colors.length > 2, 'three or more copy.colors'], ['lookbook', c.copy.lookbook.length > 2, 'three copy.lookbook entries']]) if (c.design.sections.includes(s) && !ok) fix.push(`section "${s}" is on but empty: fill ${how}, or take it out of design.sections`);
+for (const [s, ok, how] of [['spotlight', c.copy.spotlight, 'copy.spotlight'], ['colors', c.copy.colors.length > 2, 'three or more copy.colors'], ['lookbook', c.copy.lookbook.length > 2, 'three copy.lookbook entries'], ['info', c.copy.info.length > 0, 'copy.info']]) if (c.design.sections.includes(s) && !ok) fix.push(`section "${s}" is on but empty: fill ${how}, or take it out of design.sections`);
 if (['collage', 'mosaic'].includes(c.design.hero) && !(c.copy.heroProducts?.length >= 3)) fix.push('choose the products for the first screen: put 3 slugs (4 for mosaic) with the strongest photos in copy.heroProducts');
 const icons = new Set([...readFileSync(`${root}src/lib/icons.ts`, 'utf8').split('export const icons')[1].matchAll(/\b([a-z]+)\b(?=,)/g)].map((m) => m[1]));
 for (const v of c.copy.values) if (!icons.has(v.icon)) fix.push(`copy.values icon "${v.icon}" is not in src/lib/icons.ts`);
@@ -44,6 +54,7 @@ for (const [re, why] of [
   [/lorem ipsum|TODO|TBD|yourdomain|your store|123 (commerce|main)|\b555[- ]?\d{4}/i, 'placeholder text'],
   [/best[- ]sell|#1|number one|award|guarantee|certified|doctor|clinically|trusted by|\d+[k+]* (happy )?customers|risk[- ]free|limited time|only \d+ left|miracle/i, 'a claim that needs proof from the owner'],
 ]) { const m = words.match(re); if (m) fix.push(`"${m[0]}" looks like ${why}`); }
+saveReport('launch', { owner, fix });
 owner.forEach((x) => console.log(`ASK OWNER  ${x}`));
 fix.forEach((x) => console.log(`FIX        ${x}`));
 warn.forEach((x) => console.log(`NOTE       ${x}`));

@@ -1,16 +1,18 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Payments from '../../components/Payments.astro';
+import Reviews from '../../components/Reviews.astro';
 import Icon from '../../components/Icon.astro';
 import ProductGrid from '../../components/ProductGrid.astro';
 import Unavailable from '../../components/Unavailable.astro';
-import { store, WOO, BUY_ACTION, shippingLine, returnsLine, days } from '../../lib/store';
+import { store, WOO, BUY_ACTION, shippingLine, returnsLine, days, seoText } from '../../lib/store';
 import { load } from '../../lib/respond';
 import { productSchema, breadcrumbs } from '../../lib/schema';
 import { getProductPage, toVariants, needsWooPage, isBuyable, safeHtml, plain } from '../../lib/woocommerce';
 
 const slug = Astro.params.slug!;
 const data = await load(Astro.response, async () => {
-  return (await getProductPage(slug)) ?? { product: null, details: [], related: [] };
+  return (await getProductPage(slug)) ?? { product: null, details: [], reviews: [], related: [] };
 });
 if (data && !data.product) return Astro.rewrite('/404');
 
@@ -29,11 +31,10 @@ const s = store.shipping;
 const facts = [
   { icon: 'truck', text: [shippingLine(), days(s.transitDays) && `Delivery takes ${days(s.transitDays)} after ${days(s.handlingDays) ?? 'dispatch'}${s.handlingDays ? ' of handling' : ''}`].filter(Boolean).join('. '), href: '/policies/shipping', label: 'Shipping policy' },
   { icon: 'returns', text: returnsLine() ?? '', href: '/policies/returns', label: 'Returns policy' },
-  { icon: 'lock', text: store.payments.length ? `Pay with ${store.payments.join(', ')}` : '', href: '', label: '' },
 ].filter((f) => f.text);
 const stack = store.design.gallery === 'stack';
 ---
-<BaseLayout title={p?.name ?? 'Product'} path={`/products/${slug}`} description={p ? plain(p.short_description || p.description) : null} image={gallery[0]?.src} noindex={!p} jsonLd={p && v ? [productSchema(p, v), breadcrumbs(crumbs)] : []}>
+<BaseLayout title={p?.name ?? 'Product'} path={`/products/${slug}`} description={p && v ? seoText(plain(p.short_description || p.description), [`${p.name}, ${v.price}`]) : null} image={gallery[0]?.src} noindex={!p} jsonLd={p && v ? [productSchema(p, v), breadcrumbs(crumbs)] : []}>
   {!p || !v ? <Unavailable /> : (
     <div class="wrap pb-20 pt-6" data-product>
       <nav aria-label="Breadcrumb" class="mb-6 text-sm text-muted"><ol class="flex flex-wrap gap-x-2">
@@ -89,12 +90,14 @@ const stack = store.design.gallery === 'stack';
           {facts.length > 0 && <ul class="mt-6 space-y-3 border-t border-line pt-6">
             {facts.map((f) => <li class="flex gap-3"><Icon name={f.icon} /><span>{f.text}. {f.href && <a class="link" href={f.href}>{f.label}</a>}</span></li>)}
           </ul>}
+          <div class="mt-6"><Payments /></div>
         </div>
       </div>
       {p.description && <section class="mt-16 border-t border-line pt-10 lg:grid lg:grid-cols-[1fr_2.2fr] lg:gap-10"><h2 class="h-md mb-5">Product details</h2><div class="prose" set:html={safeHtml(p.description)} /></section>}
       {p.attributes.length > 0 && !/<h\d[^>]*>\s*(<\w+[^>]*>\s*)*specification/i.test(p.description) && <section class="mt-12 border-t border-line pt-10 lg:grid lg:grid-cols-[1fr_2.2fr] lg:gap-10"><h2 class="h-md mb-5">Specifications</h2><dl class="max-w-[68ch]">
         {p.attributes.map((a) => <div class="grid grid-cols-2 gap-4 border-b border-line py-3"><dt class="text-muted">{a.name}</dt><dd>{a.terms.map((t) => t.name).join(', ')}</dd></div>)}
       </dl></section>}
+      {data!.reviews.length > 0 && <section class="mt-16"><h2 class="h-lg mb-8">Customer reviews</h2><Reviews reviews={data!.reviews} /></section>}
       {data!.related.length > 0 && <section class="mt-20"><h2 class="h-lg mb-8">{cat ? `More from ${cat.name}` : 'You may also like'}</h2><ProductGrid products={data!.related} /></section>}
       {!external && store.cart && <div data-bar hidden class="fixed inset-x-0 bottom-0 z-20 flex items-center gap-4 border-t border-line bg-bg p-3 lg:hidden">
         <p class="min-w-0 flex-1"><span class="block truncate">{p.name}</span><span data-bar-price class="font-semibold tabular-nums">{v.price}</span></p>

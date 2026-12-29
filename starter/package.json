@@ -16,7 +16,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "verify": "node scripts/verify-site.mjs",
-    "verify:ui": "node scripts/verify-ui.mjs"
+    "verify:ui": "node scripts/verify-ui.mjs",
+    "score": "node scripts/score.mjs",
+    "test:all": "npm run check && npm run build && node scripts/test-all.mjs",
+    "audit:import": "node scripts/import-audit.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.1",

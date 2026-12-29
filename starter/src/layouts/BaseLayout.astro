@@ -15,7 +15,10 @@ const vars = [
   `--f-display:"${d.fonts.display}",system-ui,sans-serif`, `--f-body:"${d.fonts.body}",system-ui,sans-serif`,
   `--d-weight:${d.displayWeight}`, `--d-tracking:${d.displayTracking}`, `--d-case:${d.displayCase}`, `--radius:${d.radius}`,
 ].join(';');
-const fullTitle = title === store.name ? title : `${title} | ${store.name}`;
+const withName = `${title} | ${store.name}`;
+// Google cuts long titles, so the store name goes first when space runs out.
+const fullTitle = title === store.name ? (store.tagline ? `${store.name}: ${store.tagline}`.slice(0, 65) : title) : withName.length <= 65 ? withName : title;
+const cut = (t: string, n = 160) => (t.length <= n ? t : t.slice(0, n - 1).replace(/\s+\S*$/, '').replace(/[,;:.]$/, '') + '…');
 ---
 <!doctype html>
 <html lang={store.locale.split('-')[0]} style={vars} data-photos={d.photos}>
@@ -23,11 +26,11 @@ const fullTitle = title === store.name ? title : `${title} | ${store.name}`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    {description && <meta name="description" content={description.slice(0, 160)} />}
+    {description && <meta name="description" content={cut(description)} />}
     {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content={d.colors.bg} />
     <meta property="og:title" content={title} />
-    {description && <meta property="og:description" content={description.slice(0, 200)} />}
+    {description && <meta property="og:description" content={cut(description, 200)} />}
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={store.name} />
     {image && <meta property="og:image" content={new URL(image, SITE + '/').href} />}

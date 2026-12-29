@@ -1,0 +1,49 @@
+{
+  "platform": "woocommerce",
+  "social": [],
+  "payments": [],
+  "cart": true,
+  "policiesUpdated": null,
+  "shipping": {
+    "cutoff": null,
+    "taxNote": null,
+    "notes": []
+  },
+  "returns": {
+    "exchanges": null,
+    "nonReturnable": null,
+    "cancelHours": null,
+    "address": null,
+    "notes": []
+  },
+  "tracking": {
+    "carriers": [],
+    "statusUrl": null
+  },
+  "products": {
+    "ownerConfirmedNoIdentifiers": false,
+    "feedIdPrefix": "",
+    "vendorIsBrand": false
+  },
+  "copy": {
+    "heroProducts": [],
+    "featuredProducts": [],
+    "categoryNames": {},
+    "categoryIntros": {},
+    "spotlight": null,
+    "lookbook": [],
+    "colorsHeading": null,
+    "colors": [],
+    "info": [],
+    "values": [],
+    "about": [],
+    "faq": [],
+    "guides": []
+  },
+  "design": {
+    "photos": "cover",
+    "featured": "grid",
+    "categories": "tiles",
+    "footer": "plain"
+  }
+}

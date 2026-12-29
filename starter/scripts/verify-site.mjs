@@ -1,11 +1,11 @@
 // npm run verify -- http://localhost:4321   crawls every page and checks links, buttons, SEO, schema and the Google feed
 const base = new URL(process.argv[2] ?? 'http://localhost:4321').origin;
 const LIMIT = Number(process.env.VERIFY_LIMIT ?? 400);
-const { readJson } = await import('./lib.mjs');
-const conf = readJson('store.config.json');
+const { readConfig, saveReport } = await import('./lib.mjs');
+const conf = readConfig();
 // Before the domains are split, siteUrl and wooUrl can be equal; then absolute links belong to WooCommerce.
 const site = conf.siteUrl === conf.wooUrl ? base : conf.siteUrl.replace(/\/$/, '');
-const errors = new Map(), warnings = new Map();
+const errors = new Map(), warnings = new Map(), seo = new Map(), withoutIntro = [];
 const add = (map, msg, where) => map.set(msg, [...(map.get(msg) ?? []), where]);
 const err = (m, w) => add(errors, m, w), warn = (m, w) => add(warnings, m, w);
 const un = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -13,9 +13,10 @@ const attr = (tag, n) => { const m = tag.match(new RegExp(`\\s${n}(?:=(?:"([^"]*
 const get = (u, o = {}) => fetch(u, { redirect: 'manual', signal: AbortSignal.timeout(30000), ...o }).catch((e) => ({ status: 0, headers: new Headers(), text: async () => e.message }));
 const local = (href, from) => { const u = new URL(href, from); if (u.origin === site) return new URL(u.pathname + u.search, base); return u; };
 
-const seen = new Map(), queue = [], external = new Map(), images = new Map(), titles = new Map(), pages = new Map();
+const seen = new Map(), queue = [], external = new Map(), images = new Map(), titles = new Map(), descs = new Map(), pages = new Map();
+const testAddress = !/^(localhost|127\.)/.test(new URL(base).host) && base !== site;
 const push = (path, from) => { if (!seen.has(path) && seen.size < LIMIT) { seen.set(path, from); queue.push(path); } };
-['/', '/shop', '/search', '/search?q=a', '/cart', '/about', '/contact', '/policies/shipping', '/policies/returns', '/policies/privacy', '/policies/terms'].forEach((p) => push(p, 'required page'));
+['/', '/shop', '/search', '/search?q=a', '/cart', '/about', '/contact', '/track', '/faq', '/policies/shipping', '/policies/returns', '/policies/payment', '/policies/privacy', '/policies/terms'].forEach((p) => push(p, 'required page'));
 const sm = await get(`${base}/sitemap.xml`);
 if (sm.status !== 200) err(`sitemap.xml answered ${sm.status}`, '/sitemap.xml');
 else for (const m of (await sm.text()).matchAll(/<loc>(.*?)<\/loc>/g)) push(new URL(un(m[1])).pathname, 'sitemap');
@@ -35,11 +36,25 @@ async function visit(path) {
   const title = un(html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '');
   if (!title) err('No <title>', path);
   const noindex = /name="robots" content="noindex"/.test(html);
-  if (!noindex && !path.includes('?')) { titles.has(title) ? warn(`Same title "${title}"`, `${path} and ${titles.get(title)}`) : titles.set(title, path); if (!/rel="canonical"/.test(html)) err('No canonical link', path); }
-  if (!/name="description"/.test(html)) warn('No meta description', path);
+  const main = un((body.match(/<main[\s\S]*<\/main>/)?.[0] ?? '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  // Pages that visitors and Google read must hold real text.
+  const least = { '/about': 60, '/contact': 25, '/track': 60, '/faq': 80, '/policies/shipping': 150, '/policies/returns': 150, '/policies/payment': 100, '/policies/privacy': 150, '/policies/terms': 100 }[path];
+  if (least && main.split(' ').length < least) err('Page is too thin to be useful', `${path} has ${main.split(' ').length} words, needs ${least}`);
+  if (/^\/collections\/[^?]+$/.test(path) && !/<h1[\s\S]*?<\/h1>\s*<p/.test(body)) withoutIntro.push(path);
+  if (!noindex && !path.includes('?')) {
+    const desc = un(html.match(/name="description" content="([^"]*)"/)?.[1] ?? ''), product = path.startsWith('/products/');
+    if (titles.has(title)) add(seo, 'Two pages have the same title', `${path} and ${titles.get(title)}`); else titles.set(title, path);
+    if (!/rel="canonical"/.test(html) && !testAddress) add(seo, 'No canonical link', path);
+    if (!product && (title.length < 8 || title.length > 65)) add(seo, 'Title should have 8 to 65 characters', `${path} has ${title.length}`);
+    if (desc.length < 60 || desc.length > 165) add(seo, 'Description for Google should have 60 to 165 characters', `${path} has ${desc.length}`);
+    if (descs.has(desc)) add(seo, 'Two pages have the same description', `${path} and ${descs.get(desc)}`); else descs.set(desc, path);
+    const levels = [...body.matchAll(/<h([1-6])\b/g)].map((m) => +m[1]);
+    if (levels.some((l, i) => i && l > levels[i - 1] + 1)) add(seo, 'Headings skip a level', path);
+    if (product && !/"@type":"Product"/.test(html)) add(seo, 'Product page has no Product data', path);
+  }
   const h1 = (body.match(/<h1\b/g) ?? []).length;
   if (h1 !== 1) err(`Has ${h1} h1 headings, needs 1`, path);
-  if (/lorem ipsum|coming soon|yourdomain|\bundefined\b|\[object Object\]|\bNaN\b/i.test(body.replace(/<[^>]+>/g, ' '))) err('Placeholder or broken text on the page', path);
+  if (/lorem ipsum|coming soon|under construction|yourdomain|sample page|hello world|\[(?:insert|your|store)[^\]]*\]|\bundefined\b|\[object Object\]|\bNaN\b/i.test(body.replace(/<[^>]+>/g, ' '))) err('Placeholder or broken text on the page', path);
   for (const p of ['/contact', '/about', '/policies/shipping', '/policies/returns', '/policies/privacy', '/policies/terms']) if (!body.includes(`href="${p}"`)) err(`Footer link ${p} is missing`, path);
   for (const [tag, inner] of [...body.matchAll(/(<a\b[^>]*>)([\s\S]*?)<\/a>/g)].map((m) => [m[1], m[2]])) {
     const href = attr(tag, 'href');
@@ -68,7 +83,7 @@ if (seen.size >= LIMIT) warn(`Stopped at ${LIMIT} pages. Raise VERIFY_LIMIT to c
 
 // Every colour stripe and hand-picked product must lead to real products.
 for (const c of conf.copy.colors ?? []) { const html = await (await get(local(c.href, base))).text(); if (!/<article\b/.test(html)) err('Color link shows no products', `${c.name} ${c.href}`); }
-for (const s of [...(conf.copy.heroProducts ?? []), ...(conf.copy.featuredProducts ?? []), conf.copy.spotlight?.slug, ...(conf.copy.lookbook ?? []).map((l) => l.slug)].filter(Boolean)) { const r = await get(`${base}/products/${s}`); if (r.status !== 200) err('A product named in store.config.json does not exist', s); }
+for (const s of [...(conf.copy.heroProducts ?? []), ...(conf.copy.featuredProducts ?? []), conf.copy.spotlight?.slug, ...(conf.copy.lookbook ?? []).map((l) => l.slug), ...(conf.copy.info ?? []).map((l) => l.slug)].filter(Boolean)) { const r = await get(`${base}/products/${s}`); if (r.status !== 200) err('A product named in store.config.json does not exist', s); }
 
 const probe = async (list, label, soft) => { const q = [...list]; await Promise.all(Array.from({ length: 6 }, async () => { for (let x; (x = q.pop());) { const r = await get(x[0], { redirect: 'follow' }); await r.body?.cancel?.(); if (r.status === 0 || r.status >= 400) ((soft && r.status !== 404) ? warn : err)(`${label} answered ${r.status || 'nothing'}`, `${x[0]} on ${x[1]}`); } })); };
 await probe(images, 'Image');
@@ -108,6 +123,8 @@ else {
   }
 }
 const print = (map, tag) => map.forEach((w, m) => console.log(`${tag} ${m} (${w.length})\n${w.slice(0, 4).map((x) => `       ${x}`).join('\n')}`));
-print(errors, 'ERROR'); print(warnings, 'WARN ');
-console.log(`${errors.size ? 'FAILED' : 'PASSED'}: ${pages.size} pages, ${images.size} images, ${external.size} outside links, ${items.length} feed items, ${errors.size} kinds of error, ${warnings.size} kinds of warning`);
+print(errors, 'ERROR'); print(seo, 'SEO  '); print(warnings, 'WARN ');
+const list = (m) => [...m].map(([k, w]) => `${k}: ${w.slice(0, 2).join(' | ')}${w.length > 2 ? ` and ${w.length - 2} more` : ''}`);
+saveReport('verify', { base, errors: list(errors), seo: list(seo), withoutIntro });
+console.log(`${errors.size ? 'FAILED' : 'PASSED'}: ${pages.size} pages, ${images.size} images, ${external.size} outside links, ${items.length} feed items, ${errors.size} kinds of error, ${seo.size} SEO points, ${warnings.size} kinds of warning`);
 process.exit(errors.size ? 1 : 0);

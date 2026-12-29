@@ -19,18 +19,29 @@ One file holds the whole store. `null` means unknown: the site leaves that line 
 | `shipping.handlingDays`, `transitDays` | `{ "min": 1, "max": 2 }` in business days |
 | `shipping.flatRate`, `freeOver` | Numbers. `flatRate: 0` means always free. `freeOver: null` means no threshold |
 | `shipping.currency` | Same as WooCommerce |
+| `shipping.cutoff` | Order time for same-day handling, such as `"2:00 pm Central"`, or `null` |
+| `shipping.taxNote` | One true sentence about tax or customs, or `null` |
 | `shipping.notes`, `returns.notes` | Extra policy sentences, as a list |
 | `returns.accepted` | `true` or `false` |
 | `returns.windowDays`, `refundDays` | Days after delivery to return, and business days until the refund |
 | `returns.returnShippingPaidBy` | `"customer"` or `"store"` |
 | `returns.restockingFeePercent` | `0` means none |
-| `payments` | What the checkout really offers: `["Visa", "PayPal"]` |
+| `returns.nonReturnable` | List of items that cannot come back. `[]` means everything can |
+| `returns.exchanges` | `true` or `false` |
+| `returns.cancelHours` | Hours in which an order can be cancelled. `0` means until it ships |
+| `returns.address` | Return address, or `null` to send it with each return |
+| `tracking.carriers` | `usps`, `ups`, `fedex`, `dhl`, `royalmail`, `canadapost`, `auspost`, `17track` |
+| `tracking.statusUrl` | The store's own order status page, or `null` |
+| `payments` | What the checkout really offers: `["Visa", "Mastercard", "Amex", "PayPal"]`. Known names show their official icon (`src/lib/payments.ts`) |
 | `policiesUpdated` | Date shown on policies, such as `"December 29, 2026"` |
 | `cart` | `true` shows a cart. `inspect` turns it off when WooCommerce has no `/checkout-link/` |
 | `products.ownerConfirmedNoIdentifiers` | `true` only after the owner confirms no brand, GTIN or MPN exists |
 | `products.vendorIsBrand` | Shopify only. `true` when "Vendor" holds the real product brand, not your store or supplier |
 | `products.feedIdPrefix` | Text before each feed id. Match an existing feed's ids, so products keep their history |
 | `copy.*` | Text for the home and About pages. See `docs/design.md` |
+| `copy.categoryIntros` | `{ "category-address": "Two or three sentences" }`. Used when the store has no category text |
+| `copy.guides` | `[{ "slug", "title", "summary", "sections": [{ "heading", "body" }], "link": { "label", "href" } }]` |
+| `copy.info` | Picture-and-text blocks: `[{ "heading", "body", "points": [], "slug": "product whose photo to use" or "image": "/file.webp", "alt", "link": { "label", "href" } }]` |
 | `copy.values` | `[{ "icon": "truck", "title": "...", "body": "..." }]`. Icon names are in `src/lib/icons.ts` |
 | `copy.faq` | `[{ "q": "...", "a": "..." }]` |
 | `copy.heroProducts` | Product addresses for the first screen, strongest photo first. Three for `collage`, four for `mosaic` |
@@ -39,7 +50,7 @@ One file holds the whole store. `null` means unknown: the site leaves that line 
 | `copy.spotlight` | `{ "slug": "product-address", "heading": "...", "body": "..." }` or `null` |
 | `copy.lookbook` | Three of `{ "slug": "product-address", "caption": "..." }` |
 | `copy.colors` | Three or more of `{ "name": "Rust", "hex": "#b4532a", "href": "/search?q=rust" }`. Open each link and check that it shows products |
-| `design.sections` | Order of home sections: `hero`, `colors`, `featured`, `lookbook`, `spotlight`, `categories`, `products`, `story`, `values`, `faq` |
+| `design.sections` | Order of home sections: `hero`, `trust` (built from your real shipping, returns, payment and contact facts), `info`, `colors`, `featured`, `lookbook`, `spotlight`, `categories`, `products`, `story`, `values`, `reviews`, `faq` |
 | `design.hero` | `split`, `editorial`, `mosaic`, `cover` or `collage` |
 | `design.photos` | `cover` or `blend` (photos on white take the page's soft colour) |
 | `design.featured` | `grid`, `rail` or `feature` |

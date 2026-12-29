@@ -31,7 +31,7 @@ const centered = store.design.header === 'center';
     <button type="button" class="icon-btn" data-menu-close aria-label="Close menu"><Icon name="x" /></button>
   </div>
   <nav aria-label="Mobile"><ul class="p-4 text-lg">
-    {[...nav, { href: '/about', label: 'About us' }, { href: '/contact', label: 'Contact' }].map((n) => <li><a href={n.href} class="block border-b border-line py-3">{n.label}</a></li>)}
+    {[...nav, { href: '/about', label: 'About us' }, { href: '/track', label: 'Track your order' }, { href: '/faq', label: 'Questions and answers' }, { href: '/contact', label: 'Contact' }].map((n) => <li><a href={n.href} class="block border-b border-line py-3">{n.label}</a></li>)}
   </ul></nav>
 </dialog>
 <script>

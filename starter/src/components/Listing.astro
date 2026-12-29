@@ -21,7 +21,7 @@ const hidden = [...Astro.url.searchParams].filter(([k]) => k !== 'sort' && k !==
       </select></label>
     <button type="submit" class="btn btn-line">Sort</button>
   </form>
-  <ProductGrid products={products} eager={4} />
+  <ProductGrid products={products} eager={4} level={2} />
   {pages > 1 && <nav aria-label="Pages" class="mt-14 flex items-center justify-center gap-4">
     {page > 1 && <a class="btn btn-line" rel="prev" href={url({ page: page === 2 ? null : String(page - 1) })}>Previous</a>}
     <span class="tabular-nums">Page {page} of {pages}</span>

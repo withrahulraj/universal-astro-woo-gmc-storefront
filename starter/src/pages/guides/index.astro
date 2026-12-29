@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { store, seoText } from '../../lib/store';
+const guides = store.copy.guides;
+if (!guides.length) return Astro.rewrite('/404');
+---
+<BaseLayout title="Buying guides" description={seoText(`Help with choosing, using and caring for products from ${store.name}`, store.copy.guides.map((g) => g.title))}>
+  <section class="wrap band"><h1 class="h-lg">Buying guides</h1><ul class="mt-8 border-t border-line">{guides.map((g) => <li class="border-b border-line py-6"><h2 class="h-md"><a class="hover:underline underline-offset-4" href={`/guides/${g.slug}`}>{g.title}</a></h2><p class="mt-2 max-w-prose text-muted">{g.summary}</p></li>)}</ul></section>
+</BaseLayout>

@@ -1,9 +1,9 @@
 ---
 import ProductCard from './ProductCard.astro';
 import type { WooProduct } from '../lib/woocommerce';
-interface Props { products: WooProduct[]; eager?: number }
-const { products, eager = 0 } = Astro.props;
+interface Props { products: WooProduct[]; eager?: number; level?: 2 | 3 }
+const { products, eager = 0, level = 3 } = Astro.props;
 ---
 <ul class="grid grid-cols-2 gap-x-4 gap-y-9 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-12">
-  {products.map((p, i) => <li><ProductCard product={p} eager={i < eager} /></li>)}
+  {products.map((p, i) => <li><ProductCard product={p} eager={i < eager} level={level} /></li>)}
 </ul>

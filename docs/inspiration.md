@@ -6,7 +6,7 @@ Use this in step 3 of `SKILL.md`, **before** choosing colours or layout. Looking
 
 1. Open two galleries below in your browser and filter for e-commerce. Look for stores that sell **similar products at a similar price**, then for one good store from a **different** field.
 2. Choose **three** references. Open each real site on a phone-sized window, not only the gallery picture.
-3. For each, write one line in `PROGRESS.md`: what it does, why it works, and how it would look with this store's products. Take a different thing from each:
+3. For each, write it down in `research.json` under `references`: what it does, why it works, and how it would look with this store's products. Take a different thing from each:
    - **Reference 1, layout:** how the first screen is built. What is large, what is small, where the eye goes.
    - **Reference 2, type and colour:** size difference between heading and text, how little or how much colour.
    - **Reference 3, one detail:** how products are shown, a category menu, a size guide, a footer.

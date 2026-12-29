@@ -1,4 +1,5 @@
 ---
+import Payments from '../components/Payments.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { store, WOO, CART_LINK, shippingLine } from '../lib/store';
 if (!store.cart) return Astro.rewrite('/404');
@@ -14,7 +15,8 @@ if (!store.cart) return Astro.rewrite('/404');
         <p class="flex justify-between text-lg font-semibold"><span>Subtotal</span><span data-total class="tabular-nums"></span></p>
         <p class="mt-2 text-muted">{shippingLine() ? `${shippingLine()}. ` : ''}Tax and final shipping cost are shown at checkout before you pay.</p>
         <a data-checkout class="btn mt-6 w-full" href={`${WOO}/checkout/`}>Check out</a>
-        <a class="link mt-4 inline-block py-2" href="/shop">Keep shopping</a>
+        <div class="mt-5"><Payments /></div>
+        <p class="mt-4 flex flex-wrap gap-x-4"><a class="link py-2" href="/policies/returns">Returns</a><a class="link py-2" href="/policies/shipping">Shipping</a><a class="link py-2" href="/shop">Keep shopping</a></p>
       </div>
     </div>
   </section>

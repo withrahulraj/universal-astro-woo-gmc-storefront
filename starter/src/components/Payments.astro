@@ -1,0 +1,7 @@
+---
+import { store } from '../lib/store';
+import { paymentIcon } from '../lib/payments';
+---
+{store.payments.length > 0 && <ul class="flex flex-wrap items-center gap-2" aria-label="Accepted payment methods">
+  {store.payments.map((p) => { const src = paymentIcon(p); return <li>{src ? <img src={src} alt={p} width="38" height="24" class="h-6 w-auto" loading="lazy" /> : <span class="text-sm">{p}</span>}</li>; })}
+</ul>}

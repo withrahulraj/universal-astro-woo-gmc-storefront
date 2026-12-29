@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { store } from '../../lib/store';
+import { breadcrumbs } from '../../lib/schema';
+const g = store.copy.guides.find((x) => x.slug === Astro.params.slug);
+if (!g) return Astro.rewrite('/404');
+---
+<BaseLayout title={g.title} description={g.summary} jsonLd={[breadcrumbs([['Home', '/'], ['Buying guides', '/guides'], [g.title, `/guides/${g.slug}`]])]}>
+  <article class="wrap band"><p class="mb-4"><a class="link" href="/guides">Buying guides</a></p><h1 class="h-lg max-w-4xl">{g.title}</h1><div class="prose mt-6"><p class="text-lg">{g.summary}</p>
+    {g.sections.map((s) => <><h2>{s.heading}</h2>{s.body.split('\n').filter(Boolean).map((p) => <p>{p}</p>)}</>)}</div>
+    {g.link && <a class="btn mt-10" href={g.link.href}>{g.link.label}</a>}</article>
+</BaseLayout>

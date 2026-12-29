@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { store, days } from '../../lib/store';
+import { carriers } from '../../lib/carriers';
+const { tracking: t, contact: c, shipping: s } = store;
+const list = t.carriers.flatMap((k) => (carriers[k] ? [{ key: k, ...carriers[k] }] : []));
+const missed = Astro.url.searchParams.has('missing');
+---
+<BaseLayout title="Track your order" description={`Follow your ${store.name} order with the tracking number from your shipping email, and see when to expect each step.`}>
+  <section class="wrap band grid gap-12 lg:grid-cols-[1.2fr_1fr]">
+    <div>
+      <h1 class="h-lg">Track your order</h1>
+      {list.length > 0 && <>
+        <p class="mt-4 max-w-prose text-muted">Enter the tracking number from your shipping email. The carrier’s own tracking page opens.</p>
+        <form method="get" action="/track/go" class="mt-8 max-w-xl space-y-5">
+          {missed && <p role="alert" class="font-medium">Enter the tracking number exactly as it appears in the email: letters and numbers only.</p>}
+          <label class="block font-medium">Tracking number<input class="field mt-1 font-normal" name="number" required minlength="6" maxlength="40" autocomplete="off" autocapitalize="characters" /></label>
+          {list.length > 1 ? <label class="block font-medium">Carrier<select class="field mt-1 font-normal" name="carrier">{list.map((x) => <option value={x.key}>{x.name}</option>)}</select></label> : <input type="hidden" name="carrier" value={list[0].key} />}
+          <button type="submit" class="btn">Track with the carrier</button>
+        </form>
+      </>}
+      {t.statusUrl && <p class="mt-8">No tracking number yet? <a class="link" href={t.statusUrl}>Check your order status with your order number</a>.</p>}
+    </div>
+    <div class="self-start rounded-card bg-surface p-6 lg:p-8">
+      <h2 class="h-md">When to expect what</h2>
+      <ol class="mt-4 space-y-4">
+        <li><b>Order placed.</b> You get a confirmation email with your order number.</li>
+        <li><b>Order sent.</b> {s.handlingDays ? `We hand it to the carrier within ${days(s.handlingDays)} and email the tracking number.` : 'We email the tracking number when it leaves.'} A new number can take a day to show its first scan.</li>
+        {s.transitDays && <li><b>On its way.</b> Delivery takes {days(s.transitDays)} after that.</li>}
+      </ol>
+      <p class="mt-6">Nothing has moved for several days, or the package says delivered and is not there? {c.email ? <>Write to <a class="link" href={`mailto:${c.email}?subject=Order%20tracking`}>{c.email}</a> with your order number.</> : <a class="link" href="/contact">Contact us</a>}</p>
+    </div>
+  </section>
+</BaseLayout>

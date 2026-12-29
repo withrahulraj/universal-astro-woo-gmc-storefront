@@ -1,8 +1,20 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 export const root = fileURLToPath(new URL('..', import.meta.url));
 export const readJson = (f) => JSON.parse(readFileSync(root + f, 'utf8'));
+const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const merge = (base, over) => ({ ...base, ...Object.fromEntries(Object.entries(over).map(([k, v]) => [k, isObject(base[k]) && isObject(v) ? merge(base[k], v) : v])) });
+/** The store settings, with defaults for fields that an older config does not have. */
+export const readConfig = () => merge(readJson('src/lib/config-defaults.json'), readJson('store.config.json'));
 export const writeJson = (f, d) => writeFileSync(root + f, JSON.stringify(d, null, 2) + '\n');
+/** Changes whenever the design or the settings change, so an old test result cannot count for a new design. */
+export const buildId = () => {
+  const h = createHash('sha256');
+  for (const f of ['store.config.json', 'astro.config.mjs', ...readdirSync(`${root}src`, { recursive: true }).map((x) => `src/${x}`).filter((x) => /\.\w+$/.test(x)).sort()]) h.update(readFileSync(root + f));
+  return h.digest('hex').slice(0, 8);
+};
+export const saveReport = (name, data) => { mkdirSync(`${root}.report`, { recursive: true }); writeJson(`.report/${name}.json`, { build: buildId(), at: new Date().toISOString(), ...data }); };
 const lum = (hex) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;

@@ -58,6 +58,7 @@ createServer((req, res) => {
     if (/^\/cart\/\d+:\d+/.test(u.pathname)) return send('<title>Mock checkout</title><h1>Mock Shopify checkout</h1>', 'text/html');
     if (u.pathname.startsWith('/wp-json')) return send({}, 'application/json', 404);
   }
+  if (u.pathname === `${api}/reviews`) return send(q.get('product_id') ? [] : []); // no made-up reviews, not even here
   if (u.pathname === `${api}/categories`) return send(cats.map((c) => ({ ...c, count: products.filter((p) => p.categories[0].id === c.id).length })));
   if (u.pathname === api) {
     let list = q.get('type') === 'variation' ? variations : products;

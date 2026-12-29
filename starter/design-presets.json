@@ -8,10 +8,13 @@
       "header": "left",
       "sections": [
         "hero",
+        "trust",
         "categories",
         "products",
         "values",
         "story",
+        "info",
+        "reviews",
         "faq"
       ],
       "colors": {
@@ -46,12 +49,15 @@
       "header": "center",
       "sections": [
         "hero",
+        "trust",
         "featured",
         "lookbook",
         "story",
         "categories",
         "products",
         "values",
+        "info",
+        "reviews",
         "faq"
       ],
       "colors": {
@@ -86,11 +92,14 @@
       "header": "center",
       "sections": [
         "hero",
+        "trust",
         "featured",
         "values",
         "spotlight",
         "story",
         "products",
+        "info",
+        "reviews",
         "faq"
       ],
       "colors": {
@@ -125,11 +134,14 @@
       "header": "left",
       "sections": [
         "hero",
+        "trust",
         "categories",
         "featured",
         "values",
         "products",
         "story",
+        "info",
+        "reviews",
         "faq"
       ],
       "colors": {
@@ -164,11 +176,14 @@
       "header": "left",
       "sections": [
         "hero",
+        "trust",
         "featured",
         "spotlight",
         "categories",
         "products",
         "values",
+        "info",
+        "reviews",
         "faq"
       ],
       "colors": {
@@ -203,10 +218,13 @@
       "header": "left",
       "sections": [
         "hero",
+        "trust",
         "categories",
         "featured",
         "values",
         "products",
+        "info",
+        "reviews",
         "faq"
       ],
       "colors": {
@@ -241,11 +259,14 @@
       "header": "center",
       "sections": [
         "hero",
+        "trust",
         "featured",
         "lookbook",
         "categories",
         "story",
         "products",
+        "info",
+        "reviews",
         "faq"
       ],
       "colors": {
@@ -280,12 +301,15 @@
       "header": "left",
       "sections": [
         "hero",
+        "trust",
         "featured",
         "categories",
         "spotlight",
         "story",
         "products",
         "values",
+        "info",
+        "reviews",
         "faq"
       ],
       "colors": {
@@ -320,11 +344,14 @@
       "header": "left",
       "sections": [
         "hero",
+        "trust",
         "categories",
         "featured",
         "products",
         "values",
         "story",
+        "info",
+        "reviews",
         "faq"
       ],
       "colors": {
@@ -363,6 +390,7 @@
       "footer": "statement",
       "sections": [
         "hero",
+        "trust",
         "colors",
         "featured",
         "lookbook",
@@ -370,6 +398,8 @@
         "spotlight",
         "products",
         "story",
+        "info",
+        "reviews",
         "faq"
       ],
       "colors": {
