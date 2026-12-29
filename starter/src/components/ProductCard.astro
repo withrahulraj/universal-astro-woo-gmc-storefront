@@ -13,7 +13,7 @@ const overlay = store.design.card === 'overlay';
 ---
 <article class:list={['group relative flex h-full flex-col', framed && 'rounded-card border border-line bg-bg']}>
   <div class:list={['relative aspect-square overflow-hidden bg-surface', framed ? 'rounded-t-card' : 'rounded-card', tall && 'lg:aspect-auto lg:flex-1']}>
-    {img ? <img src={img.src} srcset={img.srcset || undefined} sizes={sizes} alt={img.alt || p.name} class:list={['pic photo', alt2 && !overlay && 'transition-opacity duration-300 group-hover:opacity-0']} loading={eager ? 'eager' : 'lazy'} decoding="async" width="600" height="600" />
+    {img ? <img src={img.src} srcset={img.srcset || undefined} sizes={sizes} alt={img.alt || p.name} class:list={['pic photo', tall && 'lg:absolute lg:inset-0', alt2 && !overlay && 'transition-opacity duration-300 group-hover:opacity-0']} loading={eager ? 'eager' : 'lazy'} decoding="async" width="600" height="600" />
       : <span class="grid h-full place-items-center p-6 text-center text-muted">Photo not available</span>}
     {alt2 && !overlay && <img src={alt2.src} srcset={alt2.srcset || undefined} sizes={sizes} alt="" class="pic photo absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" loading="lazy" decoding="async" width="600" height="600" />}
     {!p.is_in_stock && <span class="absolute left-3 top-3 rounded-card bg-bg px-2 py-1 text-sm">Out of stock</span>}

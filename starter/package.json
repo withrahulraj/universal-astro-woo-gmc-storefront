@@ -13,7 +13,7 @@
     "dev": "astro dev",
     "check": "astro check",
     "check:launch": "node scripts/check-launch.mjs",
-    "build": "astro build",
+    "build": "node scripts/apply-design.mjs && astro build",
     "preview": "astro preview",
     "verify": "node scripts/verify-site.mjs",
     "verify:ui": "node scripts/verify-ui.mjs",

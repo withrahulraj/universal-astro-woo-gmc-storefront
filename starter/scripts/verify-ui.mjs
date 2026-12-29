@@ -53,6 +53,8 @@ for (const [device, viewport] of [['phone', { width: 390, height: 844 }], ['desk
   await open('/');
   await weigh();
   pages[device] = await page.evaluate(audit);
+  for (const f of pages[device].missingFonts) bad(`font "${f}" is not loaded, visitors see a system font. Run npm run design, then build again`);
+  for (const h of pages[device].holes.slice(0, 3)) bad(`hole between product name and price: ${h}`);
   console.log(`LOOK   ${device} /: photos cover ${Math.round(pages[device].firstScreenPhotos * 100)}% of the first screen, heading ${pages[device].headingRatio} times the text, ${pages[device].sections} sections in ${pages[device].shapes} shapes, main photo after ${pages[device].lcpMs} ms, CLS ${pages[device].cls}`);
   await open('/shop');
   const product = await page.locator('main article a').first().getAttribute('href').catch(() => null);
