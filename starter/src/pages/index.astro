@@ -10,11 +10,12 @@ import { organization } from '../lib/schema';
 import ProductCard from '../components/ProductCard.astro';
 import { listProducts, getCategories, getProductBySlug, display } from '../lib/woocommerce';
 const want = store.design.sections;
-const slugs = [store.copy.spotlight?.slug, ...store.copy.lookbook.map((l) => l.slug)].filter((x): x is string => !!x);
+const heroSlugs = store.copy.heroProducts ?? [], featuredSlugs = store.copy.featuredProducts ?? [];
+const slugs = [...heroSlugs, ...featuredSlugs, store.copy.spotlight?.slug, ...store.copy.lookbook.map((l) => l.slug)].filter((x): x is string => !!x);
 const data = await load(Astro.response, async () => {
   const [popular, newest, all, picked] = await Promise.all([
     listProducts({ perPage: 12, sort: 'popular' }), listProducts({ perPage: 24 }), getCategories(),
-    Promise.all(slugs.map((x) => getProductBySlug(x))),
+    Promise.all([...new Set(slugs)].map((x) => getProductBySlug(x))),
   ]);
   const cats = all.sort((x, y) => y.count - x.count).slice(0, 6);
   const samples = want.includes('categories') ? await Promise.all(cats.map((c) => (c.image ? null : listProducts({ category: c.slug, perPage: 6 }).then((r) => r.items)))) : [];
@@ -26,10 +27,17 @@ const data = await load(Astro.response, async () => {
     if (pic) used.add(pic);
     return { ...c, pic };
   });
-  const lead = popular.items.slice(0, 8);
+  const bySlug = new Map(picked.filter((p) => !!p).map((p) => [p.slug, p]));
+  const chosen = (list: string[]) => list.flatMap((x) => bySlug.get(x) ?? []);
+  // Hand-picked products first, then popular ones. The featured row never repeats the hero.
+  const unique = (list: typeof popular.items) => [...new Map(list.map((p) => [p.id, p])).values()];
+  const hero = unique([...chosen(heroSlugs), ...popular.items]).slice(0, 4);
+  const heroIds = new Set(hero.slice(0, 3).map((p) => p.id));
+  const rest = popular.items.filter((p) => !heroIds.has(p.id));
+  const lead = unique([...chosen(featuredSlugs), ...(rest.length >= 5 ? rest : popular.items)]).slice(0, 8);
   const shown = new Set(want.includes('featured') ? lead.map((p) => p.id) : []);
   const fresh = newest.items.filter((p) => !shown.has(p.id));
-  return { popular: lead, newest: (fresh.length >= 4 ? fresh : newest.items).slice(0, 8), tiles, bySlug: new Map(picked.filter((p) => !!p).map((p) => [p.slug, p])) };
+  return { hero, popular: lead, newest: (fresh.length >= 4 ? fresh : newest.items).slice(0, 8), tiles, bySlug };
 });
 const { copy, design } = store;
 const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: store.name, url: store.siteUrl };
@@ -37,7 +45,7 @@ const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: st
 <BaseLayout title={store.name} path="/" jsonLd={[organization(), website]}>
   {!data ? <Unavailable /> : design.sections.map((section) => (
     <>
-      {section === 'hero' && <Hero products={data.popular} />}
+      {section === 'hero' && <Hero products={data.hero} />}
       {section === 'categories' && data.tiles.length > 1 && design.categories === 'index' && (
         <section class="wrap band"><h2 class="sr-only">Shop by category</h2>
           <ul class="border-t border-line">{data.tiles.map((c) => <li><a href={`/collections/${c.slug}`} class="group grid grid-cols-[1fr_auto] items-center gap-4 border-b border-line py-4 lg:py-5">

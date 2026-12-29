@@ -66,6 +66,10 @@ async function visit(path) {
 while (queue.length) await Promise.all(queue.splice(0, 6).map(visit));
 if (seen.size >= LIMIT) warn(`Stopped at ${LIMIT} pages. Raise VERIFY_LIMIT to check more`, base);
 
+// Every colour stripe and hand-picked product must lead to real products.
+for (const c of conf.copy.colors ?? []) { const html = await (await get(local(c.href, base))).text(); if (!/<article\b/.test(html)) err('Color link shows no products', `${c.name} ${c.href}`); }
+for (const s of [...(conf.copy.heroProducts ?? []), ...(conf.copy.featuredProducts ?? []), conf.copy.spotlight?.slug, ...(conf.copy.lookbook ?? []).map((l) => l.slug)].filter(Boolean)) { const r = await get(`${base}/products/${s}`); if (r.status !== 200) err('A product named in store.config.json does not exist', s); }
+
 const probe = async (list, label, soft) => { const q = [...list]; await Promise.all(Array.from({ length: 6 }, async () => { for (let x; (x = q.pop());) { const r = await get(x[0], { redirect: 'follow' }); await r.body?.cancel?.(); if (r.status === 0 || r.status >= 400) ((soft && r.status !== 404) ? warn : err)(`${label} answered ${r.status || 'nothing'}`, `${x[0]} on ${x[1]}`); } })); };
 await probe(images, 'Image');
 await probe(external, 'Outside link', true);

@@ -19,7 +19,7 @@ export interface StoreConfig {
   payments: string[]; policiesUpdated: string | null; cart: boolean;
   products: { ownerConfirmedNoIdentifiers: boolean; feedIdPrefix: string; vendorIsBrand: boolean };
   copy: {
-    heroHeading: string | null; heroBody: string | null; heroCta: string; heroImage: string | null; heroImageAlt: string;
+    heroHeading: string | null; heroBody: string | null; heroCta: string; heroImage: string | null; heroImageAlt: string; heroProducts?: string[]; featuredProducts?: string[];
     storyHeading: string | null; storyBody: string | null;
     categoryNames: Record<string, string>; spotlight: { slug: string; heading: string; body: string } | null;
     lookbook: { slug: string; caption: string }[]; colorsHeading: string | null; colors: { name: string; hex: string; href: string }[];

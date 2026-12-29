@@ -34,7 +34,7 @@ Choose by what is sold, not by the store's name. In a mixed catalog, follow the 
 A preset that ships unchanged is unfinished. Change the accent colour, the hero and at least two sections.
 
 **Photos come first.** They fill most of the page, so they decide how it looks.
-- Look at every lead photo. Choose the best three for the first screen and avoid several plain cut-outs side by side.
+- Look at every lead photo. Choose the best three yourself and name them in `copy.heroProducts`. Left empty, the store shows whatever is popular, which is rarely the best picture. **The photos must prove the headline:** if it promises color, the first screen shows the most colorful products, not three cream ones. Prefer a person or a room for the large photo, and avoid several plain cut-outs side by side.
 - `photos: "blend"` lets photos shot on white take the page's soft colour. Mixed supplier photos then look like one set. Use `"cover"` when most photos show a room or a person.
 - No good wide photo? Use `collage`. Never enlarge a small photo.
 

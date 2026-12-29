@@ -49,6 +49,8 @@
     "heroCta": "Shop all products",
     "heroImage": null,
     "heroImageAlt": "",
+    "heroProducts": [],
+    "featuredProducts": [],
     "storyHeading": null,
     "storyBody": null,
     "values": [],

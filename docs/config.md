@@ -33,6 +33,8 @@ One file holds the whole store. `null` means unknown: the site leaves that line 
 | `copy.*` | Text for the home and About pages. See `docs/design.md` |
 | `copy.values` | `[{ "icon": "truck", "title": "...", "body": "..." }]`. Icon names are in `src/lib/icons.ts` |
 | `copy.faq` | `[{ "q": "...", "a": "..." }]` |
+| `copy.heroProducts` | Product addresses for the first screen, strongest photo first. Three for `collage`, four for `mosaic` |
+| `copy.featuredProducts` | Up to eight product addresses for the featured row. Empty means the most popular |
 | `copy.categoryNames` | Short menu labels: `{ "colorful-knitwear-cardigans": "Knitwear" }` |
 | `copy.spotlight` | `{ "slug": "product-address", "heading": "...", "body": "..." }` or `null` |
 | `copy.lookbook` | Three of `{ "slug": "product-address", "caption": "..." }` |
