@@ -3,21 +3,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import ProductGrid from '../../components/ProductGrid.astro';
 import Unavailable from '../../components/Unavailable.astro';
-import { store, WOO, shippingLine, returnsLine, days } from '../../lib/store';
+import { store, WOO, BUY_ACTION, shippingLine, returnsLine, days } from '../../lib/store';
 import { load } from '../../lib/respond';
 import { productSchema, breadcrumbs } from '../../lib/schema';
-import { getProductBySlug, getVariations, listProducts, toVariants, needsWooPage, isBuyable, safeHtml, plain } from '../../lib/woocommerce';
+import { getProductPage, toVariants, needsWooPage, isBuyable, safeHtml, plain } from '../../lib/woocommerce';
 
 const slug = Astro.params.slug!;
 const data = await load(Astro.response, async () => {
-  const product = await getProductBySlug(slug);
-  if (!product) return { product: null, details: [], related: [] };
-  const cat = product.categories[0]?.slug;
-  const [details, related] = await Promise.all([
-    product.variations.length ? getVariations([product.id]) : [],
-    cat ? listProducts({ category: cat, perPage: 5 }).then((r) => r.items) : [],
-  ]);
-  return { product, details, related: related.filter((r) => r.id !== product.id).slice(0, 4) };
+  return (await getProductPage(slug)) ?? { product: null, details: [], related: [] };
 });
 if (data && !data.product) return Astro.rewrite('/404');
 
@@ -47,11 +40,11 @@ const stack = store.design.gallery === 'stack';
         {crumbs.map(([n, h], i) => <li>{i < crumbs.length - 1 ? <><a class="inline-block py-1 hover:underline" href={h}>{n}</a> <span aria-hidden="true">/</span></> : <span aria-current="page" class="inline-block py-1">{n}</span>}</li>)}
       </ol></nav>
       <div class="grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
-        <div class:list={[stack && gallery.length > 1 && 'grid gap-4 sm:grid-cols-2']}>
-          <div class:list={['aspect-square overflow-hidden rounded-card bg-surface', stack && 'sm:col-span-2']}>
+        <div data-gallery class:list={['min-w-0', stack && gallery.length > 1 && '-mx-[clamp(1rem,4vw,3rem)] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[clamp(1rem,4vw,3rem)] pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0']}>
+          <div class:list={['aspect-square overflow-hidden rounded-card bg-surface', stack && 'sm:col-span-2', stack && gallery.length > 1 && 'w-[86%] shrink-0 snap-center sm:w-auto']}>
             {gallery[0] ? <img data-main src={gallery[0].src} srcset={gallery[0].srcset || undefined} sizes="(min-width:1024px) 55vw, 100vw" alt={gallery[0].alt || p.name} class="pic" fetchpriority="high" width="1200" height="1200" /> : <span class="grid h-full place-items-center text-muted">Photo not available</span>}
           </div>
-          {stack ? gallery.slice(1).map((g) => <img src={g.src} srcset={g.srcset || undefined} sizes="(min-width:1024px) 27vw, 50vw" alt={g.alt || p.name} class="aspect-square w-full rounded-card object-cover" loading="lazy" width="600" height="600" />)
+          {stack ? gallery.slice(1).map((g) => <img src={g.src} srcset={g.srcset || undefined} sizes="(min-width:1024px) 27vw, 50vw" alt={g.alt || p.name} class="aspect-square w-[86%] shrink-0 snap-center rounded-card object-cover sm:w-full" loading="lazy" width="600" height="600" />)
             : gallery.length > 1 && <ul class="mt-4 grid grid-cols-5 gap-3">
               {gallery.map((g, i) => <li><button type="button" data-thumb={g.src} data-srcset={g.srcset} aria-pressed={i === 0 ? 'true' : 'false'} class="block aspect-square w-full overflow-hidden rounded-card border border-line aria-pressed:border-2 aria-pressed:border-ink" aria-label={`Show photo ${i + 1} of ${gallery.length}`}><img src={g.src} srcset={g.srcset || undefined} sizes="120px" alt="" class="pic" loading="lazy" width="120" height="120" /></button></li>)}
             </ul>}
@@ -66,8 +59,8 @@ const stack = store.design.gallery === 'stack';
           {external ? (
             <a class="btn mt-7 w-full" href={p.permalink.replace(/^https?:\/\/[^/]+/, WOO)}>Choose options and buy</a>
           ) : (
-            <form method="get" action={`${WOO}/checkout/`} class="mt-7 space-y-6" data-buy>
-              {optionNames.map((name) => (
+            <form method="get" action={BUY_ACTION} class="mt-7 space-y-6" data-buy>
+              {optionNames.map((name) => optionValues(name).length === 1 ? <p><span class="font-medium">{name}:</span> {v.options[name]}</p> : (
                 <fieldset><legend class="mb-2 font-medium">{name}: <span data-chosen={name} class="font-normal text-muted">{v.options[name]}</span></legend>
                   <div class="flex flex-wrap gap-2">
                     {optionValues(name).map((val) => (
@@ -99,10 +92,14 @@ const stack = store.design.gallery === 'stack';
         </div>
       </div>
       {p.description && <section class="mt-16 border-t border-line pt-10 lg:grid lg:grid-cols-[1fr_2.2fr] lg:gap-10"><h2 class="h-md mb-5">Product details</h2><div class="prose" set:html={safeHtml(p.description)} /></section>}
-      {p.attributes.length > 0 && <section class="mt-12 border-t border-line pt-10 lg:grid lg:grid-cols-[1fr_2.2fr] lg:gap-10"><h2 class="h-md mb-5">Specifications</h2><dl class="max-w-[68ch]">
+      {p.attributes.length > 0 && !/<h\d[^>]*>\s*(<\w+[^>]*>\s*)*specification/i.test(p.description) && <section class="mt-12 border-t border-line pt-10 lg:grid lg:grid-cols-[1fr_2.2fr] lg:gap-10"><h2 class="h-md mb-5">Specifications</h2><dl class="max-w-[68ch]">
         {p.attributes.map((a) => <div class="grid grid-cols-2 gap-4 border-b border-line py-3"><dt class="text-muted">{a.name}</dt><dd>{a.terms.map((t) => t.name).join(', ')}</dd></div>)}
       </dl></section>}
-      {data!.related.length > 0 && <section class="mt-20"><h2 class="h-lg mb-8">More from {cat?.name}</h2><ProductGrid products={data!.related} /></section>}
+      {data!.related.length > 0 && <section class="mt-20"><h2 class="h-lg mb-8">{cat ? `More from ${cat.name}` : 'You may also like'}</h2><ProductGrid products={data!.related} /></section>}
+      {!external && store.cart && <div data-bar hidden class="fixed inset-x-0 bottom-0 z-20 flex items-center gap-4 border-t border-line bg-bg p-3 lg:hidden">
+        <p class="min-w-0 flex-1"><span class="block truncate">{p.name}</span><span data-bar-price class="font-semibold tabular-nums">{v.price}</span></p>
+        <button type="button" class="btn shrink-0" data-bar-add disabled={!isBuyable(v)}>Add to cart</button>
+      </div>}
       <script is:inline type="application/json" id="variants" set:html={JSON.stringify(variants).replace(/</g, '\\u003c')} />
     </div>
   )}
@@ -119,6 +116,7 @@ const stack = store.design.gallery === 'stack';
     const show = (src: string) => {
       if (!main) return;
       const t = thumbs.find((x) => x.dataset.thumb === src);
+      root.querySelector('[data-gallery]')?.scrollTo({ left: 0 });
       main.srcset = t?.dataset.srcset ?? ''; main.src = src;
       thumbs.forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
     };
@@ -128,6 +126,7 @@ const stack = store.design.gallery === 'stack';
     if (form) {
       const id = $<HTMLInputElement>('[data-id]')!, qty = $<HTMLInputElement>('#qty')!;
       const add = $<HTMLButtonElement>('[data-add]'), now = $<HTMLButtonElement>('[data-now]')!, note = $('[data-added]')!;
+      const bar = $('[data-bar]'), barAdd = $<HTMLButtonElement>('[data-bar-add]'), barPrice = $('[data-bar-price]');
       const radios = [...form.querySelectorAll<HTMLInputElement>('[data-option]')];
       const picked = () => Object.fromEntries(radios.filter((r) => r.checked).map((r) => [r.dataset.option!, r.value]));
       const match = (o: Record<string, string>) => variants.find((v) => Object.entries(o).every(([k, x]) => v.options[k] === x));
@@ -137,6 +136,8 @@ const stack = store.design.gallery === 'stack';
         const o = picked(), v = match(o);
         for (const [k, x] of Object.entries(o)) form.querySelector(`[data-chosen="${CSS.escape(k)}"]`)!.textContent = x;
         mark(); note.textContent = ''; now.disabled = !ok(v);
+        if (barAdd) barAdd.disabled = !ok(v);
+        if (barPrice && v) barPrice.textContent = v.price;
         if (add) { add.disabled = !ok(v); add.textContent = !v ? 'Not available in this combination' : ok(v) ? 'Add to cart' : 'Out of stock'; }
         $('[data-stock]')!.textContent = !v ? 'This combination is not sold' : v.inStock ? 'In stock' : 'Out of stock';
         if (!v) return;
@@ -150,6 +151,13 @@ const stack = store.design.gallery === 'stack';
       const amount = () => Math.min(99, Math.max(1, Math.floor(Number(qty.value)) || 1));
       form.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => { qty.value = String(Math.min(99, Math.max(1, amount() + Number(b.dataset.step)))); }));
       add?.addEventListener('click', () => { addToCart(id.value, amount()); note.innerHTML = 'Added. <a class="link" href="/cart">View cart and check out</a>'; });
+      if (bar && add) {
+        // Shown on phones once the main button is above the screen, hidden again at the footer.
+        const footer = document.querySelector('body > footer')!;
+        const place = () => { bar.hidden = !(add.getBoundingClientRect().bottom < 0 && footer.getBoundingClientRect().top > innerHeight); };
+        addEventListener('scroll', place, { passive: true }); place();
+        barAdd!.addEventListener('click', () => { add.click(); barAdd!.textContent = 'Added'; setTimeout(() => { barAdd!.textContent = 'Add to cart'; }, 1500); });
+      }
       form.addEventListener('submit', () => { qty.value = String(amount()); radios.forEach((r) => (r.disabled = true)); setTimeout(() => radios.forEach((r) => (r.disabled = false)), 0); });
     }
   }

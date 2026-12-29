@@ -1,10 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { store, WOO, shippingLine } from '../lib/store';
+import { store, WOO, CART_LINK, shippingLine } from '../lib/store';
 if (!store.cart) return Astro.rewrite('/404');
 ---
 <BaseLayout title="Your cart" path="/cart" noindex>
-  <section class="wrap py-10 lg:py-14" data-cart data-woo={WOO} data-locale={store.locale}>
+  <section class="wrap py-10 lg:py-14" data-cart data-link={CART_LINK} data-locale={store.locale}>
     <h1 class="h-lg">Your cart</h1>
     <p data-state role="status" class="mt-6">Loading your cart</p>
     <div data-empty hidden class="mt-6"><p>Your cart is empty.</p><a href="/shop" class="btn mt-6">See all products</a></div>
@@ -54,7 +54,7 @@ if (!store.cart) return Astro.rewrite('/404');
     if (rows[0]) $('[data-total]').textContent = new Intl.NumberFormat(root.dataset.locale, { style: 'currency', currency: rows[0].currency }).format(buy.reduce((t, l) => t + l.unit * cart[l.id], 0));
     const go = $<HTMLAnchorElement>('[data-checkout]');
     go.hidden = !buy.length;
-    go.href = `${root.dataset.woo}/checkout-link/?products=${buy.map((l) => `${l.id}:${cart[l.id]}`).join(',')}`;
+    go.href = `${root.dataset.link}${buy.map((l) => `${l.id}:${cart[l.id]}`).join(',')}`;
   };
   const ids = Object.keys(readCart());
   if (!ids.length) paint();

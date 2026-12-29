@@ -6,6 +6,8 @@ import Footer from '../components/Footer.astro';
 import { store, SITE } from '../lib/store';
 interface Props { title: string; description?: string | null; path?: string; image?: string | null; noindex?: boolean; jsonLd?: unknown[] }
 const { title, description = store.description, path = Astro.url.pathname, image = store.copy.heroImage, noindex = false, jsonLd = [] } = Astro.props;
+// Any address other than siteUrl is a test address and must stay out of Google.
+const hidden = noindex || (Astro.url.host !== new URL(SITE).host && !/^(localhost|127\.)/.test(Astro.url.host));
 const canonical = new URL(path, SITE + '/').href;
 const d = store.design;
 const vars = [
@@ -16,13 +18,13 @@ const vars = [
 const fullTitle = title === store.name ? title : `${title} | ${store.name}`;
 ---
 <!doctype html>
-<html lang={store.locale.split('-')[0]} style={vars}>
+<html lang={store.locale.split('-')[0]} style={vars} data-photos={d.photos}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     {description && <meta name="description" content={description.slice(0, 160)} />}
-    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content={d.colors.bg} />
     <meta property="og:title" content={title} />
     {description && <meta property="og:description" content={description.slice(0, 200)} />}

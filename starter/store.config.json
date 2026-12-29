@@ -1,4 +1,5 @@
 {
+  "platform": "woocommerce",
   "siteUrl": "https://example.com",
   "wooUrl": "https://example.com",
   "name": "Store name",
@@ -8,7 +9,13 @@
   "logo": null,
   "locale": "en-US",
   "announcement": null,
-  "contact": { "email": null, "phone": null, "address": null, "hours": null, "formEndpoint": null },
+  "contact": {
+    "email": null,
+    "phone": null,
+    "address": null,
+    "hours": null,
+    "formEndpoint": null
+  },
   "social": [],
   "shipping": {
     "countries": [],
@@ -31,7 +38,11 @@
   "payments": [],
   "policiesUpdated": null,
   "cart": true,
-  "products": { "ownerConfirmedNoIdentifiers": false, "feedIdPrefix": "" },
+  "products": {
+    "ownerConfirmedNoIdentifiers": false,
+    "feedIdPrefix": "",
+    "vendorIsBrand": false
+  },
   "copy": {
     "heroHeading": null,
     "heroBody": null,
@@ -42,23 +53,48 @@
     "storyBody": null,
     "values": [],
     "about": [],
-    "faq": []
+    "faq": [],
+    "categoryNames": {},
+    "spotlight": null,
+    "lookbook": [],
+    "colorsHeading": null,
+    "colors": []
   },
   "design": {
     "preset": null,
-    "sections": ["hero", "categories", "featured", "story", "values", "products", "faq"],
+    "sections": [
+      "hero",
+      "categories",
+      "featured",
+      "story",
+      "values",
+      "products",
+      "faq"
+    ],
     "hero": "split",
     "card": "plain",
     "gallery": "thumbs",
     "header": "left",
     "colors": {
-      "bg": "#ffffff", "surface": "#f3f4f4", "ink": "#16191a", "muted": "#596063",
-      "line": "#d9dddd", "accent": "#16191a", "accentInk": "#ffffff"
+      "bg": "#ffffff",
+      "surface": "#f3f4f4",
+      "ink": "#16191a",
+      "muted": "#596063",
+      "line": "#d9dddd",
+      "accent": "#16191a",
+      "accentInk": "#ffffff"
     },
-    "fonts": { "display": "Instrument Sans Variable", "body": "Instrument Sans Variable" },
+    "fonts": {
+      "display": "Instrument Sans Variable",
+      "body": "Instrument Sans Variable"
+    },
     "displayWeight": 600,
     "displayTracking": "-0.02em",
     "displayCase": "none",
-    "radius": "4px"
+    "radius": "4px",
+    "photos": "cover",
+    "featured": "grid",
+    "categories": "tiles",
+    "footer": "plain"
   }
 }

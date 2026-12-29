@@ -29,11 +29,38 @@ const srcset = copy.heroImage ? undefined : lead?.images[0].srcset || undefined;
       <div><a href="/shop" class="btn mt-8 !border-bg !bg-bg !text-ink">{copy.heroCta}</a></div>
     </div>
     <ul class="grid grid-cols-2 gap-4 lg:col-span-2 lg:row-span-2 lg:gap-5">
-      {withPics.slice(0, 4).map((p) => <li class="overflow-hidden rounded-card bg-surface"><a href={`/products/${p.slug}`} class="block aspect-square"><img src={p.images[0].src} srcset={p.images[0].srcset || undefined} sizes="(min-width:1024px) 25vw, 50vw" alt={p.images[0].alt || p.name} class="pic transition-transform duration-500 hover:scale-[1.03]" width="600" height="600" /></a></li>)}
+      {withPics.slice(0, 4).map((p) => <li class="overflow-hidden rounded-card bg-surface"><a href={`/products/${p.slug}`} class="block aspect-square h-full w-full"><img src={p.images[0].src} srcset={p.images[0].srcset || undefined} sizes="(min-width:1024px) 25vw, 50vw" alt={p.images[0].alt || p.name} class="pic photo transition-transform duration-500 hover:scale-[1.03]" width="600" height="600" /></a></li>)}
     </ul>
   </section>
 )}
-{!['editorial', 'mosaic'].includes(design.hero) && (
+{design.hero === 'cover' && src && (
+  <section class="relative lg:flex lg:min-h-[min(46rem,86vh)] lg:items-end">
+    <img src={src} srcset={srcset} sizes="100vw" alt={alt} class="aspect-[4/5] w-full object-cover sm:aspect-[16/10] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full" fetchpriority="high" width="1800" height="1100" />
+    <div class="wrap relative -mt-16 lg:mt-0 lg:pb-12">
+      <div class="rounded-card bg-bg p-7 lg:max-w-2xl lg:p-12">
+        <h1 class="h-xl">{heading}</h1>
+        {copy.heroBody && <p class="mt-5 max-w-lg text-lg text-muted">{copy.heroBody}</p>}
+        <a href="/shop" class="btn mt-7">{copy.heroCta}</a>
+      </div>
+    </div>
+  </section>
+)}
+{design.hero === 'collage' && (
+  <section class="wrap grid gap-5 pt-10 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-10 lg:pt-14">
+    <div class="lg:col-span-7 lg:self-center">
+      <h1 class="h-xxl">{heading}</h1>
+      <div class="mt-7 lg:flex lg:items-end lg:gap-10">
+        {copy.heroBody && <p class="max-w-md text-lg text-muted">{copy.heroBody}</p>}
+        <a href="/shop" class="btn mt-6 shrink-0 lg:mt-0">{copy.heroCta}</a>
+      </div>
+    </div>
+    {src && <div class="frame aspect-[4/5] lg:col-span-5 lg:row-span-2"><img src={src} srcset={srcset} sizes="(min-width:1024px) 40vw, 100vw" alt={alt} class="pic photo" fetchpriority="high" width="1000" height="1250" /></div>}
+    <div class="grid grid-cols-[1fr_1.45fr] items-end gap-5 lg:col-span-7 lg:gap-8">
+      {withPics.slice(copy.heroImage ? 0 : 1, copy.heroImage ? 2 : 3).map((p, i) => <a href={`/products/${p.slug}`} class:list={['frame block', i ? 'aspect-[4/3]' : 'aspect-square']}><img src={p.images[0].src} srcset={p.images[0].srcset || undefined} sizes="(min-width:1024px) 33vw, 58vw" alt={p.images[0].alt || p.name} class="pic photo" width="700" height="560" /></a>)}
+    </div>
+  </section>
+)}
+{!['editorial', 'mosaic', 'cover', 'collage'].includes(design.hero) && (
   <section class="border-b border-line lg:grid lg:min-h-[34rem] lg:grid-cols-2">
     <div class="wrap flex flex-col justify-center py-12 lg:mr-0 lg:max-w-[42rem] lg:py-20 lg:pr-16">
       <h1 class="h-xl">{heading}</h1>

@@ -25,7 +25,7 @@ function item(p: WooProduct, v: Variant) {
     tag('price', `${v.priceRaw} ${v.currency}`),
     v.label ? tag('item_group_id', `${prefix}${p.id}`) : '',
     ...Object.entries(v.options).map(([k, x]) => (known[k.toLowerCase()] ? tag(known[k.toLowerCase()], x) : '')),
-    tag('product_type', p.categories[0]?.name),
+    tag('product_type', p.categories[0]?.name ?? p.product_type),
     tag('brand', brand),
     tag('gtin', v.gtin),
     // Only when the owner has confirmed that no brand, GTIN or MPN exists for these products.

@@ -1,11 +1,13 @@
 ---
 import { store, policies } from '../lib/store';
 const { contact: c } = store;
+const big = store.design.footer === 'statement';
 ---
-<footer class="mt-auto border-t border-line bg-surface">
+<footer class:list={['mt-auto border-t', big ? 'footer-dark' : 'border-line bg-surface']}>
+  {big && <div class="wrap pt-14 lg:pt-20"><p class="font-display h-xxl wrap-anywhere">{store.name}</p></div>}
   <div class="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
     <div>
-      <p class="font-display text-xl font-bold">{store.name}</p>
+      {!big && <p class="font-display text-xl font-bold">{store.name}</p>}
       {store.tagline && <p class="mt-2 max-w-sm text-muted">{store.tagline}</p>}
       <address class="mt-5 space-y-1 not-italic">
         {store.legalName && store.legalName !== store.name && <p>{store.legalName}</p>}

@@ -17,32 +17,50 @@ Put it in `PROGRESS.md` before you touch a colour.
 | Preset | Fits | Character |
 |---|---|---|
 | `workshop` | Flooring, building, hardware, tools, auto | Square, firm, green on white |
-| `gallery` | Furniture, lighting, rugs, art | Large photos, quiet serif, no corners |
-| `apothecary` | Skincare, candles, wellness | Soft serif, plum, rounded |
-| `field` | Outdoor, garden, sport | Condensed capitals, burnt orange |
-| `signal` | Electronics, gadgets, desk | Blue block hero, rounded cards |
-| `playroom` | Toys, baby, pets, craft | Yellow block hero, friendly type |
-| `atelier` | Fashion, jewellery, watches | High-contrast serif, white, wine red |
+| `gallery` | Furniture, lighting, rugs, art | Full-width photo, quiet serif, dark footer |
+| `loom` | Textiles, scarves, knitwear, cushions, craft | Photo collage, colour stripes, berry red |
+| `apothecary` | Skincare, candles, wellness | Soft serif, plum, product row to swipe |
+| `field` | Outdoor, garden, sport | Full-width photo, condensed capitals, burnt orange |
+| `signal` | Electronics, gadgets, desk | Blue block, one large product |
+| `playroom` | Toys, baby, pets, craft kits | Collage, yellow, round corners |
+| `atelier` | Fashion, jewellery, watches | Collage, high-contrast serif, wine red |
 | `pantry` | Kitchen, coffee, food | Heavy serif, leaf green |
-| `general` | Mixed catalogs | Clean, indigo block hero |
+| `general` | Mixed catalogs | Clean, indigo |
 
 Choose by what is sold, not by the store's name. In a mixed catalog, follow the category with the most products.
 
 ## 3. Make it this store's own
 
-A preset that ships unchanged is unfinished. Change at least the accent colour and one more thing.
+A preset that ships unchanged is unfinished. Change the accent colour, the hero and at least two sections.
 
-- **Accent:** take it from the logo. With no usable logo, take a deep colour that sits next to the product photos without competing. Brown products beside a brown accent disappear, so use green, blue or plum there.
-- **Accent use:** buttons, sale tags and at most one large block. If everything is accented, nothing is.
-- **Neutrals:** tint `surface`, `muted` and `line` slightly toward the accent. Pure grey looks unfinished.
-- **Fonts:** at most two families. The display font carries the character, the body font stays plain. Any Fontsource font works: use `"Name Variable"` when a variable version exists, otherwise `"Name"`.
-- **Hero:** `split` when one photo is strong, `editorial` when a wide photo is strong, `mosaic` when there are many good square photos. With weak photos use `mosaic`, because no single photo is enlarged.
-- **Cards:** `framed` for cut-out photos on white, `plain` for full photos, `overlay` only when the bottom of the photos is empty.
-- **Gallery:** `stack` for products people buy with their eyes, `thumbs` for the rest.
-- **Radius:** `0px` to `3px` reads precise, `8px` to `12px` friendly, `16px` and up playful.
-- **Section order:** put what answers the buyer's first doubt straight after the hero.
+**Photos come first.** They fill most of the page, so they decide how it looks.
+- Look at every lead photo. Choose the best three for the first screen and avoid several plain cut-outs side by side.
+- `photos: "blend"` lets photos shot on white take the page's soft colour. Mixed supplier photos then look like one set. Use `"cover"` when most photos show a room or a person.
+- No good wide photo? Use `collage`. Never enlarge a small photo.
 
-`npm run design` and `check:launch` test text contrast. Fix every `CONTRAST` line.
+**Hero:** `cover` for one strong wide photo, `collage` for three good photos, `split` for one square photo, `editorial` for a wide detail, `mosaic` for four even square photos.
+
+**Sections that give a store its character** (turn on in `design.sections`, fill in `copy`):
+- `colors`: tall colour stripes that open a matching page. Take the values from the product photos. Best for textiles, paint, flooring and fashion.
+- `lookbook`: three large photos at different sizes, each with a short caption.
+- `spotlight`: one product across the full width, with one true thing worth knowing about it.
+
+**Product areas:** `featured` as `feature` (one large, four small), `rail` (swipe sideways) or `grid`. `categories` as `index` (large type list), `banner` (wide photos) or `tiles`. Never use the same grid twice in a row.
+
+**Rhythm:** change something from section to section: large then small, photo then type, white then colour. Six rows of four equal cards is the look to avoid.
+
+**Colour**
+- Take the accent from the logo or the products. With brown products choose green, blue or berry, because brown on brown disappears.
+- Cream with a serif and dark green is what most tools produce for handmade goods. Choose it only if it is already the brand's look.
+- Use the accent for buttons, sale tags and one large block. Tint `surface`, `muted` and `line` slightly toward it.
+
+**Type:** at most two families. Make the difference in size large: a heading 4 to 6 times the text size looks intended, twice the size looks timid. Any Fontsource font works: `"Name Variable"` when a variable version exists, otherwise `"Name"`.
+
+**Menu:** give long category names a short label in `copy.categoryNames`. "Colorful Knitwear & Cardigans" becomes "Knitwear".
+
+**Cards:** `framed` for cut-outs on white, `plain` for full photos, `overlay` only when the bottom of the photos is empty. **Corners:** `0px` to `3px` precise, `8px` to `12px` friendly, `16px` and up playful. **Footer:** `statement` shows the name large on a dark ground.
+
+`npm run design` and the tests check text contrast. Fix every line they print.
 
 ## 4. Copy
 
@@ -67,18 +85,27 @@ Open `.screens/`, phone first. Answer yes to each line, or fix it.
 - [ ] Would the page still be recognisable as this store with the logo covered?
 - [ ] Is there nothing left over that you cannot give a reason for?
 
+Then score each line from 1 to 5, honestly, as a paying client would:
+
+| | 1 | 5 |
+|---|---|---|
+| First screen | Could belong to any store | Shows this store's best photo and idea at once |
+| Photos | Mixed, small or badly cropped | Look like one shoot |
+| Type | Everything about the same size | Clear jump from heading to text |
+| Colour | Default, or used everywhere | Belongs to the brand, used on purpose |
+| Rhythm | The same grid again and again | Each section has its own shape |
+| Buying | Price or button hard to find on a phone | Choice, price and button within two swipes |
+
+Anything below 4: fix it and take new pictures. Write the scores in `PROGRESS.md`.
+
 ## Avoid
 
-Purple-to-blue gradients, glass panels, glowing shadows, emoji as icons, small capital labels above every heading, numbered sections without an order, icons in coloured circles, text over busy photos, carousels that move by themselves, and animations on every scroll.
+Counts that go out of date ("Shop all 21 pieces"), purple-to-blue gradients, glass panels, glowing shadows, emoji as icons, small capital labels above every heading, numbered sections without an order, icons in coloured circles, text over busy photos, carousels that move by themselves, and animations on every scroll.
 
 ## Going further
 
-When the config is not enough, edit `src/components/` and `src/pages/index.astro`. Keep these hooks, because the scripts and tests use them: `data-price`, `data-id`, `data-add`, `data-now`, `data-option`, `data-thumb`, `data-step`, `data-cart-count`, `data-lines`, `data-checkout`, `data-menu*`.
+When the config is not enough, edit `src/components/` and `src/pages/index.astro`. Keep these hooks, because the scripts and tests use them: `data-price`, `data-id`, `data-add`, `data-now`, `data-option`, `data-thumb`, `data-step`, `data-cart-count`, `data-lines`, `data-checkout`, `data-bar*`, `data-gallery`, `data-menu*`.
 
-## Learn from
+## Learn from others
 
-- [Baymard Institute](https://baymard.com/blog): tested research on product pages, carts and checkouts
-- [web.dev Learn Design](https://web.dev/learn/design): responsive layout and type
-- [WCAG contrast rule](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html): why text needs 4.5 to 1
-
-Study how good stores solve a problem. Never copy another store's design, photos or text.
+Galleries, research and tools are in `inspiration.md`.

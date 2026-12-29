@@ -4,13 +4,32 @@ import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
 import ProductGrid from '../components/ProductGrid.astro';
 import Unavailable from '../components/Unavailable.astro';
-import { store } from '../lib/store';
+import { SHOPIFY, store, categoryName } from '../lib/store';
 import { load } from '../lib/respond';
 import { organization } from '../lib/schema';
-import { listProducts, getCategories } from '../lib/woocommerce';
+import ProductCard from '../components/ProductCard.astro';
+import { listProducts, getCategories, getProductBySlug, display } from '../lib/woocommerce';
+const want = store.design.sections;
+const slugs = [store.copy.spotlight?.slug, ...store.copy.lookbook.map((l) => l.slug)].filter((x): x is string => !!x);
 const data = await load(Astro.response, async () => {
-  const [popular, newest, cats] = await Promise.all([listProducts({ perPage: 8, sort: 'popular' }), listProducts({ perPage: 12 }), getCategories()]);
-  return { popular: popular.items, newest: newest.items.filter((p) => newest.items.length <= 8 || !store.design.sections.includes('featured') || !popular.items.slice(0, 4).some((x) => x.id === p.id)).slice(0, 8), cats: cats.sort((a, b) => b.count - a.count) };
+  const [popular, newest, all, picked] = await Promise.all([
+    listProducts({ perPage: 12, sort: 'popular' }), listProducts({ perPage: 24 }), getCategories(),
+    Promise.all(slugs.map((x) => getProductBySlug(x))),
+  ]);
+  const cats = all.sort((x, y) => y.count - x.count).slice(0, 6);
+  const samples = want.includes('categories') ? await Promise.all(cats.map((c) => (c.image ? null : listProducts({ category: c.slug, perPage: 6 }).then((r) => r.items)))) : [];
+  // Every category gets its own photo, even when products sit in more than one category.
+  const used = new Set<string>();
+  const tiles = cats.map((c, i) => {
+    const options = c.image ? [c.image.src] : (samples[i] ?? []).flatMap((p) => p.images.slice(0, 1).map((x) => x.src));
+    const pic = options.find((x) => !used.has(x)) ?? options[0] ?? null;
+    if (pic) used.add(pic);
+    return { ...c, pic };
+  });
+  const lead = popular.items.slice(0, 8);
+  const shown = new Set(want.includes('featured') ? lead.map((p) => p.id) : []);
+  const fresh = newest.items.filter((p) => !shown.has(p.id));
+  return { popular: lead, newest: (fresh.length >= 4 ? fresh : newest.items).slice(0, 8), tiles, bySlug: new Map(picked.filter((p) => !!p).map((p) => [p.slug, p])) };
 });
 const { copy, design } = store;
 const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: store.name, url: store.siteUrl };
@@ -19,22 +38,60 @@ const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: st
   {!data ? <Unavailable /> : design.sections.map((section) => (
     <>
       {section === 'hero' && <Hero products={data.popular} />}
-      {section === 'categories' && data.cats.length > 1 && (
-        <section class="wrap band">
-          <h2 class="h-lg">Shop by category</h2>
-          <ul class="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
-            {data.cats.slice(0, 4).map((c) => {
-              const pic = c.image?.src ?? data.newest.concat(data.popular).find((p) => p.images[0] && p.categories.some((x) => x.id === c.id))?.images[0].src;
-              return <li><a href={`/collections/${c.slug}`} class="group block">
-                {pic && <span class="block aspect-[4/5] overflow-hidden rounded-card bg-surface"><img src={pic} alt="" loading="lazy" class="pic transition-transform duration-500 group-hover:scale-[1.03]" width="480" height="600" /></span>}
-                <span class="mt-3 flex justify-between gap-2 font-medium"><span class="group-hover:underline underline-offset-4">{c.name}</span><span class="text-muted tabular-nums">{c.count}</span></span>
-              </a></li>;
-            })}
-          </ul>
+      {section === 'categories' && data.tiles.length > 1 && design.categories === 'index' && (
+        <section class="wrap band"><h2 class="sr-only">Shop by category</h2>
+          <ul class="border-t border-line">{data.tiles.map((c) => <li><a href={`/collections/${c.slug}`} class="group grid grid-cols-[1fr_auto] items-center gap-4 border-b border-line py-4 lg:py-5">
+            <span class="font-display h-lg transition-transform duration-300 group-hover:translate-x-3">{categoryName(c)}</span>
+            {c.pic && <span class="frame block h-16 w-16 lg:h-24 lg:w-36"><img src={c.pic} alt="" loading="lazy" class="pic photo" width="144" height="96" /></span>}
+          </a></li>)}</ul>
+        </section>
+      )}
+      {section === 'categories' && data.tiles.length > 1 && design.categories === 'banner' && (
+        <section class="wrap band"><h2 class="h-lg">Shop by category</h2>
+          <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:gap-6">{data.tiles.slice(0, 4).map((c, i) => <li class:list={[i % 4 === 0 || i % 4 === 3 ? 'lg:col-span-7' : 'lg:col-span-5']}><a href={`/collections/${c.slug}`} class="group relative block h-72 overflow-hidden rounded-card bg-surface lg:h-96">
+            {c.pic && <img src={c.pic} alt="" loading="lazy" class="pic photo transition-transform duration-700 group-hover:scale-[1.03]" width="900" height="600" />}
+            <span class="absolute bottom-4 left-4 rounded-card bg-bg px-4 py-2.5 font-medium">{categoryName(c)}</span>
+          </a></li>)}</ul>
+        </section>
+      )}
+      {section === 'categories' && data.tiles.length > 1 && !['index', 'banner'].includes(design.categories) && (
+        <section class="wrap band"><h2 class="h-lg">Shop by category</h2>
+          <ul class="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">{data.tiles.slice(0, 4).map((c) => <li><a href={`/collections/${c.slug}`} class="group block">
+            <span class="frame block aspect-[4/5]">{c.pic && <img src={c.pic} alt="" loading="lazy" class="pic photo transition-transform duration-500 group-hover:scale-[1.03]" width="480" height="600" />}</span>
+            <span class="mt-3 block font-medium underline-offset-4 group-hover:underline">{categoryName(c)}</span>
+          </a></li>)}</ul>
         </section>
       )}
       {section === 'featured' && data.popular.length > 0 && (
-        <section class="wrap band"><div class="mb-8 flex flex-wrap items-end justify-between gap-4"><h2 class="h-lg">Featured products</h2><a class="link py-2" href="/shop?sort=popular">See all products</a></div><ProductGrid products={data.popular.slice(0, 4)} /></section>
+        <section class="wrap band"><div class="mb-8 flex flex-wrap items-end justify-between gap-4"><h2 class="h-lg">Featured products</h2><a class="link py-2" href={SHOPIFY ? '/shop' : '/shop?sort=popular'}>See all products</a></div>
+          {design.featured === 'rail' ? <ul class="rail">{data.popular.map((p) => <li><ProductCard product={p} sizes="19rem" /></li>)}</ul>
+            : design.featured === 'feature' && data.popular.length >= 5 ? <ul class="grid grid-cols-2 gap-x-4 gap-y-9 lg:grid-cols-4 lg:gap-6">{data.popular.slice(0, 5).map((p, i) => <li class:list={[i === 0 && 'col-span-2 lg:row-span-2']}><ProductCard product={p} tall={i === 0} sizes={i ? undefined : '(min-width:1024px) 50vw, 100vw'} /></li>)}</ul>
+            : <ProductGrid products={data.popular.slice(0, 4)} />}
+        </section>
+      )}
+      {section === 'spotlight' && copy.spotlight && data.bySlug.get(copy.spotlight.slug) && (() => {
+        const p = data.bySlug.get(copy.spotlight!.slug)!;
+        return <section class="bg-accent text-accent-ink"><div class="lg:grid lg:grid-cols-2">
+          {p.images[0] && <div class="aspect-square bg-surface lg:aspect-auto lg:min-h-[36rem]"><div class="relative h-full"><img src={p.images[0].src} srcset={p.images[0].srcset || undefined} sizes="(min-width:1024px) 50vw, 100vw" alt={p.images[0].alt || p.name} loading="lazy" class="pic photo lg:absolute lg:inset-0" width="1000" height="1000" /></div></div>}
+          <div class="flex flex-col justify-center p-7 py-12 lg:p-20"><h2 class="h-xl">{copy.spotlight!.heading}</h2><p class="mt-6 max-w-md text-lg">{copy.spotlight!.body}</p><p class="mt-6 font-medium">{p.name}, <span class="tabular-nums">{display(p.prices.price, p.prices)}</span></p>
+            <div><a href={`/products/${p.slug}`} class="btn mt-7 !border-bg !bg-bg !text-ink">See this product</a></div></div>
+        </div></section>;
+      })()}
+      {section === 'colors' && copy.colors.length > 2 && (
+        <section class="wrap band"><h2 class="h-lg">{copy.colorsHeading ?? 'Shop by color'}</h2>
+          <ul class="mt-8 grid gap-2 lg:flex lg:h-[26rem] lg:gap-3">{copy.colors.map((c) => <li class="min-w-0 flex-1 lg:transition-[flex-grow] lg:duration-500 lg:hover:grow-[2.2]"><a href={c.href} class="group flex h-14 items-stretch gap-4 lg:h-full lg:flex-col">
+            <span class="w-2/5 rounded-card border border-line lg:w-auto lg:flex-1" style={`background:${c.hex}`}></span>
+            <span class="self-center font-medium underline-offset-4 group-hover:underline lg:self-start">{c.name}</span>
+          </a></li>)}</ul>
+        </section>
+      )}
+      {section === 'lookbook' && copy.lookbook.length >= 3 && (
+        <section class="wrap band"><ul class="grid gap-10 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-16">
+          {copy.lookbook.slice(0, 3).map((l, i) => { const p = data.bySlug.get(l.slug); return p?.images[0] && <li class:list={[['lg:col-span-7', 'lg:col-span-5 lg:mt-32', 'lg:col-span-8 lg:col-start-3'][i]]}><a href={`/products/${p.slug}`} class="group block">
+            <span class:list={['frame block', ['aspect-[4/5]', 'aspect-square', 'aspect-[16/10]'][i]]}><img src={(p.images[1] ?? p.images[0]).src} srcset={(p.images[1] ?? p.images[0]).srcset || undefined} sizes="(min-width:1024px) 58vw, 100vw" alt={p.name} loading="lazy" class="pic photo" width="1100" height="1100" /></span>
+            <span class="mt-4 block font-display h-md">{l.caption}</span><span class="mt-1 block text-muted underline-offset-4 group-hover:underline">{p.name}, {display(p.prices.price, p.prices)}</span>
+          </a></li>; })}
+        </ul></section>
       )}
       {section === 'story' && copy.storyHeading && copy.storyBody && (
         <section class="bg-surface"><div class="wrap band grid gap-6 lg:grid-cols-[1fr_1.3fr] lg:gap-16"><h2 class="h-lg">{copy.storyHeading}</h2><div><p class="max-w-prose text-lg">{copy.storyBody}</p><a class="link mt-5 inline-block py-2" href="/about">About {store.name}</a></div></div></section>

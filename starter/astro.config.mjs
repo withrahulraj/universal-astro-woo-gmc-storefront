@@ -9,5 +9,15 @@ export default defineConfig({
   adapter: cloudflare({ imageService: 'passthrough' }),
   session: false,
   trailingSlash: 'ignore',
+  // Usual WooCommerce and Shopify addresses that customers and Google may still have.
+  redirects: Object.fromEntries(Object.entries({
+    '/about': ['/about-us', '/pages/about', '/pages/about-us'],
+    '/contact': ['/contact-us', '/pages/contact', '/pages/contact-us'],
+    '/shop': ['/collections', '/collections/all', '/products'],
+    '/policies/shipping': ['/shipping-policy', '/policies/shipping-policy', '/pages/shipping-policy'],
+    '/policies/returns': ['/refund_returns', '/refund-policy', '/return-policy', '/refund-return-policy', '/policies/refund-policy', '/pages/refund-policy'],
+    '/policies/privacy': ['/privacy-policy', '/policies/privacy-policy'],
+    '/policies/terms': ['/terms-conditions', '/terms-and-conditions', '/terms-of-service', '/policies/terms-of-service'],
+  }).flatMap(([to, from]) => from.map((x) => [x, to]))),
   vite: { plugins: [tailwindcss()] },
 });

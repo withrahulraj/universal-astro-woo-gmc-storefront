@@ -1,47 +1,394 @@
 {
   "workshop": {
     "for": "Flooring, building materials, hardware, tools, automotive, industrial supply",
-    "design": { "hero": "split", "card": "framed", "gallery": "thumbs", "header": "left", "sections": ["hero", "categories", "products", "values", "story", "faq"],
-      "colors": { "bg": "#ffffff", "surface": "#eef1ef", "ink": "#17211d", "muted": "#52605a", "line": "#d3dad6", "accent": "#0f5c46", "accentInk": "#ffffff" },
-      "fonts": { "display": "Archivo Variable", "body": "Archivo Variable" }, "displayWeight": 700, "displayTracking": "-0.025em", "displayCase": "none", "radius": "2px" } },
+    "design": {
+      "hero": "split",
+      "card": "framed",
+      "gallery": "thumbs",
+      "header": "left",
+      "sections": [
+        "hero",
+        "categories",
+        "products",
+        "values",
+        "story",
+        "faq"
+      ],
+      "colors": {
+        "bg": "#ffffff",
+        "surface": "#eef1ef",
+        "ink": "#17211d",
+        "muted": "#52605a",
+        "line": "#d3dad6",
+        "accent": "#0f5c46",
+        "accentInk": "#ffffff"
+      },
+      "fonts": {
+        "display": "Archivo Variable",
+        "body": "Archivo Variable"
+      },
+      "displayWeight": 700,
+      "displayTracking": "-0.025em",
+      "displayCase": "none",
+      "radius": "2px",
+      "photos": "cover",
+      "featured": "grid",
+      "categories": "banner",
+      "footer": "plain"
+    }
+  },
   "gallery": {
     "for": "Furniture, lighting, rugs, wall art, premium home decor",
-    "design": { "hero": "editorial", "card": "plain", "gallery": "stack", "header": "center", "sections": ["hero", "featured", "story", "categories", "products", "values", "faq"],
-      "colors": { "bg": "#fbfbfa", "surface": "#ebecea", "ink": "#22252a", "muted": "#5f646c", "line": "#dadcd9", "accent": "#2f3f5c", "accentInk": "#ffffff" },
-      "fonts": { "display": "Newsreader Variable", "body": "Instrument Sans Variable" }, "displayWeight": 400, "displayTracking": "-0.02em", "displayCase": "none", "radius": "0px" } },
+    "design": {
+      "hero": "cover",
+      "card": "plain",
+      "gallery": "stack",
+      "header": "center",
+      "sections": [
+        "hero",
+        "featured",
+        "lookbook",
+        "story",
+        "categories",
+        "products",
+        "values",
+        "faq"
+      ],
+      "colors": {
+        "bg": "#fbfbfa",
+        "surface": "#ebecea",
+        "ink": "#22252a",
+        "muted": "#5f646c",
+        "line": "#dadcd9",
+        "accent": "#2f3f5c",
+        "accentInk": "#ffffff"
+      },
+      "fonts": {
+        "display": "Newsreader Variable",
+        "body": "Instrument Sans Variable"
+      },
+      "displayWeight": 400,
+      "displayTracking": "-0.02em",
+      "displayCase": "none",
+      "radius": "0px",
+      "photos": "blend",
+      "featured": "feature",
+      "categories": "index",
+      "footer": "statement"
+    }
+  },
   "apothecary": {
     "for": "Skincare, bath, candles, wellness, self care",
-    "design": { "hero": "split", "card": "plain", "gallery": "thumbs", "header": "center", "sections": ["hero", "featured", "values", "story", "products", "faq"],
-      "colors": { "bg": "#fdfcfd", "surface": "#f1ecf0", "ink": "#2e2230", "muted": "#6b5d6c", "line": "#e0d6de", "accent": "#5c3350", "accentInk": "#ffffff" },
-      "fonts": { "display": "Fraunces Variable", "body": "Figtree Variable" }, "displayWeight": 400, "displayTracking": "-0.015em", "displayCase": "none", "radius": "10px" } },
+    "design": {
+      "hero": "split",
+      "card": "plain",
+      "gallery": "thumbs",
+      "header": "center",
+      "sections": [
+        "hero",
+        "featured",
+        "values",
+        "spotlight",
+        "story",
+        "products",
+        "faq"
+      ],
+      "colors": {
+        "bg": "#fdfcfd",
+        "surface": "#f1ecf0",
+        "ink": "#2e2230",
+        "muted": "#6b5d6c",
+        "line": "#e0d6de",
+        "accent": "#5c3350",
+        "accentInk": "#ffffff"
+      },
+      "fonts": {
+        "display": "Fraunces Variable",
+        "body": "Figtree Variable"
+      },
+      "displayWeight": 400,
+      "displayTracking": "-0.015em",
+      "displayCase": "none",
+      "radius": "10px",
+      "photos": "blend",
+      "featured": "rail",
+      "categories": "tiles",
+      "footer": "plain"
+    }
+  },
   "field": {
     "for": "Outdoor, camping, garden, fishing, sport, fitness gear",
-    "design": { "hero": "editorial", "card": "plain", "gallery": "thumbs", "header": "left", "sections": ["hero", "categories", "featured", "values", "products", "story", "faq"],
-      "colors": { "bg": "#f7f8f4", "surface": "#e7eadf", "ink": "#1d2417", "muted": "#566049", "line": "#d0d5c5", "accent": "#c2410c", "accentInk": "#ffffff" },
-      "fonts": { "display": "Barlow Condensed", "body": "Public Sans Variable" }, "displayWeight": 600, "displayTracking": "-0.005em", "displayCase": "uppercase", "radius": "3px" } },
+    "design": {
+      "hero": "cover",
+      "card": "plain",
+      "gallery": "thumbs",
+      "header": "left",
+      "sections": [
+        "hero",
+        "categories",
+        "featured",
+        "values",
+        "products",
+        "story",
+        "faq"
+      ],
+      "colors": {
+        "bg": "#f7f8f4",
+        "surface": "#e7eadf",
+        "ink": "#1d2417",
+        "muted": "#566049",
+        "line": "#d0d5c5",
+        "accent": "#c2410c",
+        "accentInk": "#ffffff"
+      },
+      "fonts": {
+        "display": "Barlow Condensed",
+        "body": "Public Sans Variable"
+      },
+      "displayWeight": 600,
+      "displayTracking": "-0.005em",
+      "displayCase": "uppercase",
+      "radius": "3px",
+      "photos": "cover",
+      "featured": "grid",
+      "categories": "banner",
+      "footer": "statement"
+    }
+  },
   "signal": {
     "for": "Electronics, gadgets, desk gear, phone accessories, gaming",
-    "design": { "hero": "mosaic", "card": "framed", "gallery": "thumbs", "header": "left", "sections": ["hero", "featured", "categories", "products", "values", "faq"],
-      "colors": { "bg": "#f6f8fb", "surface": "#e6ebf2", "ink": "#0f1a2b", "muted": "#4f5d72", "line": "#cdd6e2", "accent": "#1746d1", "accentInk": "#ffffff" },
-      "fonts": { "display": "Sora Variable", "body": "Public Sans Variable" }, "displayWeight": 600, "displayTracking": "-0.035em", "displayCase": "none", "radius": "12px" } },
+    "design": {
+      "hero": "mosaic",
+      "card": "framed",
+      "gallery": "thumbs",
+      "header": "left",
+      "sections": [
+        "hero",
+        "featured",
+        "spotlight",
+        "categories",
+        "products",
+        "values",
+        "faq"
+      ],
+      "colors": {
+        "bg": "#f6f8fb",
+        "surface": "#e6ebf2",
+        "ink": "#0f1a2b",
+        "muted": "#4f5d72",
+        "line": "#cdd6e2",
+        "accent": "#1746d1",
+        "accentInk": "#ffffff"
+      },
+      "fonts": {
+        "display": "Sora Variable",
+        "body": "Public Sans Variable"
+      },
+      "displayWeight": 600,
+      "displayTracking": "-0.035em",
+      "displayCase": "none",
+      "radius": "12px",
+      "photos": "blend",
+      "featured": "feature",
+      "categories": "tiles",
+      "footer": "plain"
+    }
+  },
   "playroom": {
     "for": "Toys, baby, kids, pets, party, crafts",
-    "design": { "hero": "mosaic", "card": "plain", "gallery": "thumbs", "header": "left", "sections": ["hero", "categories", "featured", "values", "products", "faq"],
-      "colors": { "bg": "#ffffff", "surface": "#e8f3f6", "ink": "#12343f", "muted": "#48656e", "line": "#c9dfe5", "accent": "#ffc93c", "accentInk": "#12343f" },
-      "fonts": { "display": "Bricolage Grotesque Variable", "body": "Nunito Sans Variable" }, "displayWeight": 700, "displayTracking": "-0.025em", "displayCase": "none", "radius": "18px" } },
+    "design": {
+      "hero": "collage",
+      "card": "plain",
+      "gallery": "thumbs",
+      "header": "left",
+      "sections": [
+        "hero",
+        "categories",
+        "featured",
+        "values",
+        "products",
+        "faq"
+      ],
+      "colors": {
+        "bg": "#ffffff",
+        "surface": "#e8f3f6",
+        "ink": "#12343f",
+        "muted": "#48656e",
+        "line": "#c9dfe5",
+        "accent": "#ffc93c",
+        "accentInk": "#12343f"
+      },
+      "fonts": {
+        "display": "Bricolage Grotesque Variable",
+        "body": "Nunito Sans Variable"
+      },
+      "displayWeight": 700,
+      "displayTracking": "-0.025em",
+      "displayCase": "none",
+      "radius": "18px",
+      "photos": "blend",
+      "featured": "rail",
+      "categories": "tiles",
+      "footer": "statement"
+    }
+  },
   "atelier": {
     "for": "Fashion, jewellery, watches, bags, shoes",
-    "design": { "hero": "editorial", "card": "plain", "gallery": "stack", "header": "center", "sections": ["hero", "products", "story", "categories", "featured", "faq"],
-      "colors": { "bg": "#ffffff", "surface": "#f2f2f2", "ink": "#111111", "muted": "#5c5c5c", "line": "#dedede", "accent": "#7a1026", "accentInk": "#ffffff" },
-      "fonts": { "display": "Bodoni Moda Variable", "body": "Instrument Sans Variable" }, "displayWeight": 500, "displayTracking": "-0.02em", "displayCase": "none", "radius": "0px" } },
+    "design": {
+      "hero": "collage",
+      "card": "plain",
+      "gallery": "stack",
+      "header": "center",
+      "sections": [
+        "hero",
+        "featured",
+        "lookbook",
+        "categories",
+        "story",
+        "products",
+        "faq"
+      ],
+      "colors": {
+        "bg": "#ffffff",
+        "surface": "#f2f2f2",
+        "ink": "#111111",
+        "muted": "#5c5c5c",
+        "line": "#dedede",
+        "accent": "#7a1026",
+        "accentInk": "#ffffff"
+      },
+      "fonts": {
+        "display": "Bodoni Moda Variable",
+        "body": "Instrument Sans Variable"
+      },
+      "displayWeight": 500,
+      "displayTracking": "-0.02em",
+      "displayCase": "none",
+      "radius": "0px",
+      "photos": "blend",
+      "featured": "feature",
+      "categories": "index",
+      "footer": "statement"
+    }
+  },
   "pantry": {
     "for": "Kitchenware, tableware, coffee, tea, packaged food",
-    "design": { "hero": "split", "card": "overlay", "gallery": "thumbs", "header": "left", "sections": ["hero", "featured", "categories", "story", "products", "values", "faq"],
-      "colors": { "bg": "#fffef9", "surface": "#f3f0d9", "ink": "#23301c", "muted": "#5b654f", "line": "#dedcc2", "accent": "#2c5a2e", "accentInk": "#ffffff" },
-      "fonts": { "display": "Young Serif", "body": "Figtree Variable" }, "displayWeight": 400, "displayTracking": "-0.01em", "displayCase": "none", "radius": "8px" } },
+    "design": {
+      "hero": "split",
+      "card": "overlay",
+      "gallery": "thumbs",
+      "header": "left",
+      "sections": [
+        "hero",
+        "featured",
+        "categories",
+        "spotlight",
+        "story",
+        "products",
+        "values",
+        "faq"
+      ],
+      "colors": {
+        "bg": "#fffef9",
+        "surface": "#f3f0d9",
+        "ink": "#23301c",
+        "muted": "#5b654f",
+        "line": "#dedcc2",
+        "accent": "#2c5a2e",
+        "accentInk": "#ffffff"
+      },
+      "fonts": {
+        "display": "Young Serif",
+        "body": "Figtree Variable"
+      },
+      "displayWeight": 400,
+      "displayTracking": "-0.01em",
+      "displayCase": "none",
+      "radius": "8px",
+      "photos": "blend",
+      "featured": "grid",
+      "categories": "banner",
+      "footer": "plain"
+    }
+  },
   "general": {
     "for": "Mixed catalogs with no single theme",
-    "design": { "hero": "mosaic", "card": "plain", "gallery": "thumbs", "header": "left", "sections": ["hero", "categories", "featured", "products", "values", "story", "faq"],
-      "colors": { "bg": "#ffffff", "surface": "#f0f1f5", "ink": "#1b1d2a", "muted": "#5a5e72", "line": "#d9dbe5", "accent": "#3b2f7d", "accentInk": "#ffffff" },
-      "fonts": { "display": "Hanken Grotesk Variable", "body": "Hanken Grotesk Variable" }, "displayWeight": 650, "displayTracking": "-0.03em", "displayCase": "none", "radius": "6px" } }
+    "design": {
+      "hero": "mosaic",
+      "card": "plain",
+      "gallery": "thumbs",
+      "header": "left",
+      "sections": [
+        "hero",
+        "categories",
+        "featured",
+        "products",
+        "values",
+        "story",
+        "faq"
+      ],
+      "colors": {
+        "bg": "#ffffff",
+        "surface": "#f0f1f5",
+        "ink": "#1b1d2a",
+        "muted": "#5a5e72",
+        "line": "#d9dbe5",
+        "accent": "#3b2f7d",
+        "accentInk": "#ffffff"
+      },
+      "fonts": {
+        "display": "Hanken Grotesk Variable",
+        "body": "Hanken Grotesk Variable"
+      },
+      "displayWeight": 650,
+      "displayTracking": "-0.03em",
+      "displayCase": "none",
+      "radius": "6px",
+      "photos": "blend",
+      "featured": "feature",
+      "categories": "tiles",
+      "footer": "plain"
+    }
+  },
+  "loom": {
+    "for": "Textiles, scarves, knitwear, blankets, cushions, handmade and colourful craft",
+    "design": {
+      "hero": "collage",
+      "card": "plain",
+      "gallery": "stack",
+      "header": "left",
+      "photos": "blend",
+      "featured": "feature",
+      "categories": "index",
+      "footer": "statement",
+      "sections": [
+        "hero",
+        "colors",
+        "featured",
+        "lookbook",
+        "categories",
+        "spotlight",
+        "products",
+        "story",
+        "faq"
+      ],
+      "colors": {
+        "bg": "#ffffff",
+        "surface": "#efe9ec",
+        "ink": "#2a1524",
+        "muted": "#6a5462",
+        "line": "#dfd3da",
+        "accent": "#a3204f",
+        "accentInk": "#ffffff"
+      },
+      "fonts": {
+        "display": "Bricolage Grotesque Variable",
+        "body": "Instrument Sans Variable"
+      },
+      "displayWeight": 600,
+      "displayTracking": "-0.035em",
+      "displayCase": "none",
+      "radius": "2px"
+    }
+  }
 }

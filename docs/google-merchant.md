@@ -29,6 +29,12 @@ What each rule means here, and Google's page for it. Checked on December 29, 202
 | Secure checkout, clear policies, same business name everywhere ([building trust](https://support.google.com/merchants/answer/13693865)) | HTTPS addresses only. Payment stays on WooCommerce |
 | Structured data for product, price, shipping and returns ([merchant listing](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing)) | Built from the same data as the page |
 
+## Shopify stores
+
+- Barcodes are missing from Shopify's public product list, so `inspect` reads them and keeps the valid ones in `src/data/gtins.json`. Run it again after adding products.
+- "Vendor" is often the store or supplier, not a brand. It is used as brand only when `vendorIsBrand` is `true`.
+- Shopify's own Google app sends links to the Shopify address. Do not run it and this feed together, or every product appears twice.
+
 ## Dropshipping
 
 Selling items that a supplier ships is a normal business model. Hiding it causes the trouble:
@@ -36,6 +42,9 @@ Selling items that a supplier ships is a normal business model. Hiding it causes
 - `shipsFrom` names the real origin, even if it is another country.
 - `transitDays` is the supplier's real time. Do not write 3 to 7 days when it takes 15.
 - The address is the real business location. A rented virtual address must not pose as a head office.
+- Remove photos that came along from a supplier's site, such as its logo, menu icons or other products. `inspect` lists suspicious ones.
+- If the buyer must finish the product (a sewing or craft kit), the title and description must say so.
+- Words like handmade, artisan or hand-dyed need to be true for that product.
 - Do not reuse a brand's photos or names without the right to sell that brand.
 - List only what can really be delivered.
 

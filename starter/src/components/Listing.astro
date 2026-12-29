@@ -1,5 +1,6 @@
 ---
 import ProductGrid from './ProductGrid.astro';
+import { SHOPIFY } from '../lib/store';
 import type { WooProduct } from '../lib/woocommerce';
 interface Props { products: WooProduct[]; page: number; pages: number; empty?: string }
 const { products, page, pages, empty = 'There are no products here yet.' } = Astro.props;
@@ -16,7 +17,7 @@ const hidden = [...Astro.url.searchParams].filter(([k]) => k !== 'sort' && k !==
     {hidden.map(([k, v]) => <input type="hidden" name={k} value={v} />)}
     <label class="text-sm">Sort by
       <select name="sort" class="field mt-1 block min-w-44">
-        {[['newest', 'Newest'], ['popular', 'Most popular'], ['price-low', 'Price, low to high'], ['price-high', 'Price, high to low']].map(([v, l]) => <option value={v} selected={v === sort}>{l}</option>)}
+        {[['newest', 'Newest'], ...(SHOPIFY ? [] : [['popular', 'Most popular']]), ['price-low', 'Price, low to high'], ['price-high', 'Price, high to low']].map(([v, l]) => <option value={v} selected={v === sort}>{l}</option>)}
       </select></label>
     <button type="submit" class="btn btn-line">Sort</button>
   </form>

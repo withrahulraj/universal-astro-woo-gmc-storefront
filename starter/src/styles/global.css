@@ -6,6 +6,8 @@
   --font-display: var(--f-display); --font-body: var(--f-body);
   --radius-card: var(--radius);
 }
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+
 @layer base {
   html { scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
   body { background: var(--c-bg); color: var(--c-ink); font-family: var(--f-body); line-height: 1.6; -webkit-font-smoothing: antialiased; }
@@ -25,6 +27,15 @@
   .qa summary::-webkit-details-marker { display: none; }
   .qa summary::after { content: "+"; font-size: 1.5rem; font-weight: 400; line-height: 1; }
   .qa[open] summary::after { content: "–"; }
+  .h-xxl { font-family: var(--f-display); font-weight: var(--d-weight); letter-spacing: var(--d-tracking); text-transform: var(--d-case); font-size: clamp(2.75rem, 7.6vw, 6.75rem); line-height: .98; }
+  .frame { overflow: hidden; border-radius: var(--radius); background: var(--c-surface); }
+  /* "blend": photos shot on white take the surface colour, so mixed supplier photos look like one set. */
+  [data-photos="blend"] .photo { mix-blend-mode: multiply; }
+  /* The dark footer swaps the text and page colours, whose contrast is already checked. */
+  .footer-dark { background: var(--c-ink); color: var(--c-bg); border-color: var(--c-ink); --c-muted: var(--c-bg); --c-line: color-mix(in srgb, var(--c-bg) 25%, var(--c-ink)); }
+  .footer-dark :focus-visible { outline-color: var(--c-bg); }
+  .rail { display: grid; grid-auto-flow: column; grid-auto-columns: min(72vw, 19rem); gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding-bottom: 1rem; }
+  .rail > * { scroll-snap-align: start; }
   .h-xl { font-size: clamp(2.4rem, 6vw, 5rem); }
   .h-lg { font-size: clamp(1.75rem, 3.4vw, 2.75rem); }
   .h-md { font-size: clamp(1.2rem, 1.8vw, 1.5rem); }

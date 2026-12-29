@@ -11,10 +11,12 @@ The new site and WordPress cannot share one address. The usual setup:
 
 Moving WordPress to a subdomain affects payment settings, webhooks, email links and plugin licences. Take a full backup and let someone who manages the hosting do it. WordPress explains the address change [here](https://developer.wordpress.org/advanced-administration/upgrade/migrating/).
 
-To try the design first without any move, leave WordPress where it is and put this site on a test address, such as the free `workers.dev` one. Do not send a test address to Merchant Center.
+For **Shopify**, the store and checkout keep running on Shopify. Use `https://name.myshopify.com` as `wooUrl`, or connect `shop.store.com` to Shopify as its primary domain. Buyers pay on Shopify's own checkout.
+
+To try the design first without any move, leave WordPress where it is and put this site on a test address, such as the free `workers.dev` one. The site tells Google to ignore any address other than `siteUrl`, so a test address stays out of search. Do not send a test address to Merchant Center.
 
 After the move:
-- Old `/product/...` and `/product-category/...` links redirect to the new pages by themselves.
+- Old `/product/...`, `/product-category/...` and the usual policy, about and contact addresses redirect to the new pages by themselves. Add any others in `astro.config.mjs`.
 - Hide the old shop pages on the subdomain from Google, so each product exists once. Keep the checkout, `/wp-json/wc/store/` and product photos reachable.
 
 ## 2. Deploy to Cloudflare Workers

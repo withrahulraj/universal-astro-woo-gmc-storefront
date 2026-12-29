@@ -1,4 +1,7 @@
-import { SITE, WOO, store } from './store';
+import { SHOPIFY, SITE, WOO, store } from './store';
+import { UpstreamError } from './errors';
+import * as shopify from './shopify';
+export { UpstreamError };
 
 const API = `${WOO}/wp-json/wc/store/v1`;
 
@@ -12,15 +15,13 @@ export interface WooVariationRef { id: number; attributes: { name: string; value
 export interface WooProduct {
   id: number; name: string; slug: string; type: string; parent: number; permalink: string; sku: string;
   global_unique_id?: string; short_description: string; description: string; on_sale: boolean;
-  prices: WooPrice; average_rating: string; review_count: number; images: WooImage[];
+  prices: WooPrice; average_rating: string; review_count: number; images: WooImage[]; product_type?: string;
   categories: { id: number; name: string; slug: string }[]; brands?: { name: string }[];
   attributes: WooAttribute[]; variations: WooVariationRef[];
   is_purchasable: boolean; is_in_stock: boolean; is_password_protected?: boolean;
 }
 export interface WooCategory { id: number; name: string; slug: string; description: string; count: number; image: WooImage | null }
 
-/** The WooCommerce store did not answer. Pages turn this into a 503, never into "no products" or a 404. */
-export class UpstreamError extends Error {}
 
 const entities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', ndash: '–', mdash: '—', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', times: '×', deg: '°', reg: '®', trade: '™', copy: '©' };
 export const decode = (s: string) =>
@@ -34,7 +35,8 @@ export const safeHtml = (html: string) =>
     .replace(/\s(on\w+|style|class|id)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '').replace(/(href|src)\s*=\s*(["']?)\s*javascript:[^"'\s>]*\2/gi, '')
     .replace(/<(\/?)h1\b/gi, '<$1h2')
     .replace(/href=(["'])(https?:\/\/[^/"']+)\/product(-category)?\/([^"']*?)\/?\1/gi, (m, q, origin, cat, rest) =>
-      origin === SITE || origin === WOO ? `href=${q}/${cat ? 'collections' : 'products'}/${cat ? rest.split('/').pop() : rest}${q}` : m);
+      origin === SITE || origin === WOO ? `href=${q}/${cat ? 'collections' : 'products'}/${cat ? rest.split('/').pop() : rest}${q}` : m)
+    .replace(/href=(["'])(https?:\/\/[^/"']+)(\/(?:products|collections)\/[^"']*)\1/gi, (m, q, origin, path) => (origin === SITE || origin === WOO ? `href=${q}${path}${q}` : m));
 
 async function api<T>(path: string): Promise<{ data: T; pages: number } | null> {
   let res: Response;
@@ -66,7 +68,8 @@ export interface ListOptions { page?: number; perPage?: number; category?: strin
 const sorts: Record<string, string> = {
   newest: 'orderby=date&order=desc', 'price-low': 'orderby=price&order=asc', 'price-high': 'orderby=price&order=desc', popular: 'orderby=popularity&order=desc',
 };
-export async function listProducts(o: ListOptions = {}) {
+export async function listProducts(o: ListOptions = {}): Promise<{ items: WooProduct[]; pages: number }> {
+  if (SHOPIFY) return shopify.listProducts(o);
   const q = new URLSearchParams({ per_page: String(o.perPage ?? 24), page: String(o.page ?? 1) });
   if (o.category) q.set('category', o.category);
   if (o.search) q.set('search', o.search);
@@ -75,16 +78,34 @@ export async function listProducts(o: ListOptions = {}) {
   return { items: (r?.data ?? []).filter((p) => !p.is_password_protected).map(clean), pages: r?.pages ?? 0 };
 }
 export async function getCategories(): Promise<WooCategory[]> {
+  if (SHOPIFY) return shopify.getCategories();
   const r = await api<WooCategory[]>('/products/categories?per_page=100');
   return (r?.data ?? []).filter((c) => c.count > 0 && c.slug !== 'uncategorized').map((c) => ({ ...c, name: decode(c.name) }));
 }
 export async function getProductBySlug(slug: string): Promise<WooProduct | null> {
+  if (SHOPIFY) return (await shopify.getProductBySlug(slug))?.product ?? null;
   const r = await api<WooProduct[]>(`/products?slug=${encodeURIComponent(slug)}`);
   const p = r?.data.find((x) => x.slug === slug && !x.is_password_protected);
   return p ? clean(p) : null;
 }
+/** Everything a product page shows. */
+export async function getProductPage(slug: string) {
+  if (SHOPIFY) {
+    const r = await shopify.getProductBySlug(slug);
+    return r && { product: r.product, details: r.variations, related: await shopify.getRelated(r.variations[0]?.parent ?? r.product.id) };
+  }
+  const product = await getProductBySlug(slug);
+  if (!product) return null;
+  const cat = product.categories[0]?.slug;
+  const [details, near] = await Promise.all([
+    product.variations.length ? getVariations([product.id]) : [],
+    cat ? listProducts({ category: cat, perPage: 5 }) : null,
+  ]);
+  return { product, details, related: (near?.items ?? []).filter((r) => r.id !== product.id).slice(0, 4) };
+}
 export async function getVariations(parents: number[]): Promise<WooProduct[]> {
   if (!parents.length) return [];
+  if (SHOPIFY) return shopify.getVariations(parents);
   const out: WooProduct[] = [];
   for (let page = 1, pages = 1; page <= pages; page++) {
     const r = await api<WooProduct[]>(`/products?type=variation&parent=${parents.join(',')}&per_page=100&page=${page}`);
@@ -95,6 +116,7 @@ export async function getVariations(parents: number[]): Promise<WooProduct[]> {
 }
 export async function getByIds(ids: number[]): Promise<WooProduct[]> {
   if (!ids.length) return [];
+  if (SHOPIFY) return shopify.getByIds(ids);
   const list = ids.join(',');
   const [a, b] = await Promise.all([
     api<WooProduct[]>(`/products?include=${list}&per_page=100`),
@@ -114,7 +136,7 @@ export interface Variant {
 /** One entry per buyable option. A simple product gives one variant with no options. */
 export function toVariants(p: WooProduct, details: WooProduct[]): Variant[] {
   const row = (d: WooProduct, options: Record<string, string>): Variant => ({
-    id: d.id, options, label: Object.values(options).join(' / '),
+    id: d.id, options, label: p.variations.length > 1 ? Object.values(options).join(' / ') : '',
     price: display(d.prices.price, d.prices),
     regular: d.on_sale && d.prices.regular_price !== d.prices.price ? display(d.prices.regular_price, d.prices) : null,
     priceRaw: amount(d.prices.price, d.prices.currency_minor_unit), currency: d.prices.currency_code,

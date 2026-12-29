@@ -4,8 +4,9 @@ One file holds the whole store. `null` means unknown: the site leaves that line 
 
 | Field | Meaning |
 |---|---|
+| `platform` | `woocommerce` or `shopify`. `inspect` sets it |
 | `siteUrl` | Public address of this new site, such as `https://store.com`. No slash at the end |
-| `wooUrl` | Address where WordPress and the checkout run, such as `https://shop.store.com`. Must differ from `siteUrl` at launch |
+| `wooUrl` | Address where the WooCommerce **or Shopify** store and its checkout run, such as `https://shop.store.com` or `https://name.myshopify.com`. Must differ from `siteUrl` at launch |
 | `name`, `legalName` | Store name and registered business name |
 | `tagline`, `description` | One line, and one or two sentences (used in Google results) |
 | `logo` | Path in `public/`, such as `/logo.svg`, or `null` for the name in type |
@@ -27,12 +28,21 @@ One file holds the whole store. `null` means unknown: the site leaves that line 
 | `policiesUpdated` | Date shown on policies, such as `"December 29, 2026"` |
 | `cart` | `true` shows a cart. `inspect` turns it off when WooCommerce has no `/checkout-link/` |
 | `products.ownerConfirmedNoIdentifiers` | `true` only after the owner confirms no brand, GTIN or MPN exists |
+| `products.vendorIsBrand` | Shopify only. `true` when "Vendor" holds the real product brand, not your store or supplier |
 | `products.feedIdPrefix` | Text before each feed id. Match an existing feed's ids, so products keep their history |
 | `copy.*` | Text for the home and About pages. See `docs/design.md` |
 | `copy.values` | `[{ "icon": "truck", "title": "...", "body": "..." }]`. Icon names are in `src/lib/icons.ts` |
 | `copy.faq` | `[{ "q": "...", "a": "..." }]` |
-| `design.sections` | Order of home sections: `hero`, `categories`, `featured`, `story`, `values`, `products`, `faq` |
-| `design.hero` | `split`, `editorial` or `mosaic` |
+| `copy.categoryNames` | Short menu labels: `{ "colorful-knitwear-cardigans": "Knitwear" }` |
+| `copy.spotlight` | `{ "slug": "product-address", "heading": "...", "body": "..." }` or `null` |
+| `copy.lookbook` | Three of `{ "slug": "product-address", "caption": "..." }` |
+| `copy.colors` | Three or more of `{ "name": "Rust", "hex": "#b4532a", "href": "/search?q=rust" }`. Open each link and check that it shows products |
+| `design.sections` | Order of home sections: `hero`, `colors`, `featured`, `lookbook`, `spotlight`, `categories`, `products`, `story`, `values`, `faq` |
+| `design.hero` | `split`, `editorial`, `mosaic`, `cover` or `collage` |
+| `design.photos` | `cover` or `blend` (photos on white take the page's soft colour) |
+| `design.featured` | `grid`, `rail` or `feature` |
+| `design.categories` | `tiles`, `index` or `banner` |
+| `design.footer` | `plain` or `statement` |
 | `design.card` | `plain`, `framed` or `overlay` |
 | `design.gallery` | `thumbs` or `stack` |
 | `design.header` | `left` or `center` |
@@ -40,4 +50,4 @@ One file holds the whole store. `null` means unknown: the site leaves that line 
 
 The privacy policy and terms are plain starting texts. If the store adds analytics, ads or email marketing, the privacy policy must say so. The owner should have both checked against the law where they sell.
 
-Products, prices, stock, photos and categories always come from WooCommerce. Never type them here.
+Products, prices, stock, photos and categories always come from WooCommerce or Shopify. Never type them here.

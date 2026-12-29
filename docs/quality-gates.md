@@ -7,16 +7,20 @@ Every gate must pass before launch.
 | `npm run check` | Type and template errors |
 | `npm run build` | Build errors |
 | `npm run verify` | **Broken links, 404s and redirects** on every page it crawls; missing pages that do not answer 404; `href="#"`; buttons with no action or name; broken images and missing alt text; placeholder text; missing footer links; titles, headings, canonical links; JSON-LD; feed format; price and stock differences between feed, page and JSON-LD |
-| `npm run verify:ui` | **Buttons that cannot be clicked** because something covers them; sideways scroll; tap targets that are too small; script errors; menu, photo, option and quantity controls; Add to cart, cart and Buy now, on phone and desktop |
+| `npm run verify:ui` | **Buttons that cannot be clicked** because something covers them; sideways scroll; tap targets that are too small; script errors; menu, photo, option and quantity controls; Add to cart, cart and Buy now, on phone and desktop; text that is too faint; a price pushed too far down on phones; **page weight** |
 | `npm run check:launch` | Missing owner facts, placeholder text, claims without proof, weak contrast, fonts that are not installed, mock data still connected |
 
 `verify` reads up to 400 pages and compares up to about 60 feed items. For a big catalog run `VERIFY_LIMIT=5000 npm run verify -- http://localhost:4321`.
+
+## Weight limits
+
+Compressed, on a first visit to the home page: HTML 60 KB, CSS 20 KB, JavaScript 25 KB, fonts 220 KB. The untouched starter uses about 5, 10, 1 and 75 KB. Photos above 1,500 KB give a warning with the heaviest files. Make those smaller in the store.
 
 ## When something fails
 
 | Message | Usual cause |
 |---|---|
-| Page answered 503 | WooCommerce did not answer. Check `wooUrl` and the store's firewall |
+| Page answered 503 | The store did not answer. Check `wooUrl` and the store's firewall |
 | Internal link goes through a redirect | Old address in a product description. Correct it in WooCommerce |
 | Image answered 404 | Photo deleted in WordPress, or `wooUrl` changed without updating media addresses |
 | Outside link warning | Some sites block automatic checks. Open it by hand |

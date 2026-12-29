@@ -2,6 +2,7 @@
 // presses every button, tests the purchase path, looks for covered buttons, sideways scroll and script errors, saves screenshots to .screens/
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { root } from './lib.mjs';
 const base = new URL(process.argv[2] ?? 'http://localhost:4321').origin;
 let chromium;
@@ -19,7 +20,35 @@ for (const [device, viewport] of [['phone', { width: 390, height: 844 }], ['desk
   const bad = (m) => errors.push(`${device} ${at}: ${m}`);
   page.on('pageerror', (e) => bad(`script error ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && !/status of 404/.test(m.text()) && bad(`console ${m.text()}`));
+  // Weight: what a first visit on this device really downloads.
+  const sizes = [];
+  page.on('response', async (r) => { try { const b = await r.body(); sizes.push([r.request().resourceType(), gzipSync(b).length, r.url()]); } catch { /* redirects have no body */ } });
+  const weigh = async () => {
+    await page.waitForLoadState('networkidle').catch(() => {});
+    const kb = (t) => Math.round(sizes.filter((x) => t.includes(x[0])).reduce((n, x) => n + x[1], 0) / 1024);
+    const seen = { html: kb(['document']), css: kb(['stylesheet']), js: kb(['script']), fonts: kb(['font']), photos: kb(['image']) };
+    console.log(`WEIGHT ${device} ${at}: ${Object.entries(seen).map(([k, v]) => `${k} ${v} KB`).join(', ')}`);
+    for (const [k, max] of Object.entries({ html: 60, css: 20, js: 25, fonts: 220 })) if (seen[k] > max) bad(`${k} is ${seen[k]} KB, the limit is ${max} KB`);
+    if (seen.photos > 1500) console.log(`WARN  photos on the first screen are ${seen.photos} KB. Heaviest: ${sizes.filter((x) => x[0] === 'image').sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => `${Math.round(x[1] / 1024)} KB ${x[2]}`).join(', ')}`);
+  };
+  // Text that is hard to read against the plain colour behind it.
+  const faint = () => page.evaluate(() => {
+    const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+    const rgba = (c) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data]; };
+    const lum = (c) => c.slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const out = [];
+    for (const e of document.querySelectorAll('body *')) {
+      if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || !e.checkVisibility() || e.closest('.sr-only, :disabled, [data-off]')) continue;
+      let b = e; while (b && rgba(getComputedStyle(b).backgroundColor)[3] < 255) b = b.parentElement;
+      const cs = getComputedStyle(e), [x, y] = [lum(rgba(cs.color)), lum(rgba(b ? getComputedStyle(b).backgroundColor : '#fff'))].sort((m, n) => n - m);
+      const big = parseFloat(cs.fontSize) >= 24, ratio = (x + 0.05) / (y + 0.05);
+      if (ratio < (big ? 3 : 4.5)) out.push(`"${e.textContent.trim().slice(0, 30)}" has contrast ${ratio.toFixed(1)}`);
+    }
+    return [...new Set(out)].slice(0, 5);
+  });
   const open = async (p) => { at = p; await page.goto(base + p, { waitUntil: 'load' }); };
+  await open('/');
+  await weigh();
   await open('/shop');
   const product = await page.locator('main article a').first().getAttribute('href').catch(() => null);
   const all = await page.locator('main article a').evaluateAll((a) => a.map((x) => x.getAttribute('href')));
@@ -29,6 +58,7 @@ for (const [device, viewport] of [['phone', { width: 390, height: 844 }], ['desk
   for (const p of ['/', '/shop', collection, product, variable, '/cart', '/contact', '/about', '/search?q=a', '/policies/shipping', '/policies/returns'].filter(Boolean)) {
     await open(p);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    for (const f of await faint()) bad(f);
     if (wide > 1) bad(`scrolls sideways by ${wide}px`);
     await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } scrollTo(0, 0); });
     await page.waitForLoadState('networkidle').catch(() => {});
@@ -36,7 +66,7 @@ for (const [device, viewport] of [['phone', { width: 390, height: 844 }], ['desk
     for (const el of await page.locator('a:visible, button:visible, summary:visible, input:visible, select:visible').all()) {
       const r = await el.evaluate((e) => {
         if (e.disabled || e.classList.contains('sr-only') || e.className?.includes?.('sr-only')) return null;
-        e.scrollIntoView({ block: 'center', behavior: 'instant' });
+        e.scrollIntoView({ block: 'center', inline: 'start', behavior: 'instant' });
         const b = e.getClientRects()[0]; if (!b) return null;
         const hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
         const name = (e.getAttribute('aria-label') || e.textContent || e.name || '').trim().slice(0, 40);
@@ -62,6 +92,10 @@ for (const [device, viewport] of [['phone', { width: 390, height: 844 }], ['desk
     await open(p);
     const thumbs = page.locator('[data-thumb]');
     if (await thumbs.count() > 1) { await thumbs.nth(1).click(); if ((await thumbs.nth(1).getAttribute('aria-pressed')) !== 'true') bad('photo button does not change the photo'); }
+    if (device === 'phone') {
+      const top = await page.locator('[data-price]').evaluate((e) => e.getBoundingClientRect().top + scrollY);
+      if (top > 1300) bad(`price is ${Math.round(top)}px down the page: shoppers must scroll past too many photos`);
+    }
     if (p === variable) {
       const before = await page.locator('[data-id]').getAttribute('value');
       for (const o of await page.locator('[data-option]').all()) { await o.check({ force: true }); if (await page.locator('[data-now]').isEnabled() && (await page.locator('[data-id]').inputValue()) !== before) break; }
@@ -86,8 +120,8 @@ for (const [device, viewport] of [['phone', { width: 390, height: 844 }], ['desk
       await page.locator('[data-lines] button').first().click();
       await open(p); if (p === variable) await page.goto(`${base}${p}?variant=${id}`);
     }
-    const [req] = await Promise.all([page.waitForRequest((r) => r.isNavigationRequest() && r.url().includes('/checkout'), { timeout: 8000 }).catch(() => null), page.locator('[data-now]').click({ noWaitAfter: true })].map((x) => Promise.resolve(x)));
-    if (!req) bad('Buy now does not open the checkout'); else if (!req.url().includes(`add-to-cart=${id}`)) bad(`Buy now sends the wrong item: ${req.url()}`);
+    const [req] = await Promise.all([page.waitForRequest((r) => r.isNavigationRequest() && /\/checkout|\/cart\/\d+:/.test(r.url()), { timeout: 8000 }).catch(() => null), page.locator('[data-now]').click({ noWaitAfter: true })].map((x) => Promise.resolve(x)));
+    if (!req) bad('Buy now does not open the checkout'); else if (!req.url().includes(`add-to-cart=${id}`) && !req.url().includes(`/cart/${id}:`)) bad(`Buy now sends the wrong item: ${req.url()}`);
   }
   await ctx.close();
 }

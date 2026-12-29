@@ -1,8 +1,8 @@
 ---
 import { display, type WooProduct } from '../lib/woocommerce';
 import { store } from '../lib/store';
-interface Props { product: WooProduct; eager?: boolean; sizes?: string }
-const { product: p, eager = false, sizes = '(min-width: 1024px) 25vw, 50vw' } = Astro.props;
+interface Props { product: WooProduct; eager?: boolean; sizes?: string; tall?: boolean }
+const { product: p, eager = false, tall = false, sizes = '(min-width: 1024px) 25vw, 50vw' } = Astro.props;
 const img = p.images[0];
 const alt2 = p.images[1];
 const range = (p.prices as unknown as { price_range?: { min_amount: string; max_amount: string } | null }).price_range;
@@ -11,14 +11,14 @@ const framed = store.design.card === 'framed';
 const overlay = store.design.card === 'overlay';
 ---
 <article class:list={['group relative flex h-full flex-col', framed && 'rounded-card border border-line bg-bg']}>
-  <div class:list={['relative aspect-square overflow-hidden bg-surface', framed ? 'rounded-t-card' : 'rounded-card']}>
-    {img ? <img src={img.src} srcset={img.srcset || undefined} sizes={sizes} alt={img.alt || p.name} class="pic" loading={eager ? 'eager' : 'lazy'} decoding="async" width="600" height="600" />
+  <div class:list={['relative aspect-square overflow-hidden bg-surface', framed ? 'rounded-t-card' : 'rounded-card', tall && 'lg:aspect-auto lg:flex-1']}>
+    {img ? <img src={img.src} srcset={img.srcset || undefined} sizes={sizes} alt={img.alt || p.name} class:list={['pic photo', alt2 && !overlay && 'transition-opacity duration-300 group-hover:opacity-0']} loading={eager ? 'eager' : 'lazy'} decoding="async" width="600" height="600" />
       : <span class="grid h-full place-items-center p-6 text-center text-muted">Photo not available</span>}
-    {alt2 && !overlay && <img src={alt2.src} srcset={alt2.srcset || undefined} sizes={sizes} alt="" class="pic absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" loading="lazy" decoding="async" width="600" height="600" />}
+    {alt2 && !overlay && <img src={alt2.src} srcset={alt2.srcset || undefined} sizes={sizes} alt="" class="pic photo absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" loading="lazy" decoding="async" width="600" height="600" />}
     {!p.is_in_stock && <span class="absolute left-3 top-3 rounded-card bg-bg px-2 py-1 text-sm">Out of stock</span>}
     {p.is_in_stock && p.on_sale && <span class="absolute left-3 top-3 rounded-card bg-accent px-2 py-1 text-sm font-semibold text-accent-ink">Sale</span>}
   </div>
-  <div class:list={['flex flex-1 flex-col gap-1', framed ? 'p-4' : overlay ? 'absolute inset-x-3 bottom-3 flex-none rounded-card bg-bg p-3' : 'pt-3']}>
+  <div class:list={['flex flex-col gap-1', tall ? 'flex-none' : 'flex-1', framed ? 'p-4' : overlay ? 'absolute inset-x-3 bottom-3 flex-none rounded-card bg-bg p-3' : 'pt-3']}>
     <h3 class="font-body text-base font-medium leading-snug tracking-normal normal-case"><a href={`/products/${p.slug}`} class="after:absolute after:inset-0 group-hover:underline underline-offset-4">{p.name}</a></h3>
     <p class="mt-auto tabular-nums">
       {spread ? <>From {display(range!.min_amount, p.prices)}</> : <>{display(p.prices.price, p.prices)}

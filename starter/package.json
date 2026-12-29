@@ -9,6 +9,7 @@
     "inspect": "node scripts/inspect-store.mjs",
     "design": "node scripts/apply-design.mjs",
     "mock": "node scripts/mock-woo.mjs",
+    "mock:shopify": "MOCK_PLATFORM=shopify node scripts/mock-woo.mjs",
     "dev": "astro dev",
     "check": "astro check",
     "check:launch": "node scripts/check-launch.mjs",
