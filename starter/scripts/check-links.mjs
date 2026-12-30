@@ -1,4 +1,4 @@
-// npm run links -- https://store.com     opens every page a visitor or Google can reach and tries every link on it.
+// npm run links -- https://store.com [--with "preview_theme_id=123456"]     opens every page a visitor or Google can reach and tries every link on it.
 // Finds links that are dead, that take a detour, that go nowhere, and those that somebody typed wrong. It changes nothing.
 import './preview-key.mjs';
 import { readConfig, saveReport } from './lib.mjs';

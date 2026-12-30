@@ -40,6 +40,7 @@ From live stores built with this repository. Read the left column before you han
 | Black and tan gloves shown with the brown photo | Options without their own photo | Photo for every color, or ask | `products` |
 | Links to `/product/jacket/"` in category texts | A quotation mark in the link | Write the link again | `links` |
 | The video icon in the header opened one single video | Link copied from the browser | Social icons lead to the store's own profile | You |
+| A hidden Shopify theme "passed", but the test had opened the live one | The preview number was missing in some tests | `--with "preview_theme_id=..."` in every test, they check the number | All tests |
 | Finished in half an hour | The aim was to finish | `workday.md` | `work`, `final` |
 | **"Checkout works, status 200"**, while the owner said it does not | Only the page was opened. The address behind it still answered with the home page | `npm run verify:checkout -- URL --quick`, then without `--quick` | `verify:checkout` |
 | Went live although the final check had stopped halfway | "The network was slow" was taken as good enough | Run it again, it goes on where it stopped | `golive`, `final` |

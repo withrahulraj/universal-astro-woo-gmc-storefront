@@ -6,20 +6,18 @@ Give an AI agent your store link and get back a custom-designed store that follo
 
 ## How to use it
 
-Paste this into Muse (or another agent that can run commands) and put your link at the end:
+**[`PROMPTS.md`](PROMPTS.md) has a ready prompt for Flatsome, for Shopify and for Astro**, with lines to fill in. Copy one and send it to Muse (or another agent that can run commands).
+
+In a hurry, this is enough. The agent chooses the platform from the link:
 
 ```text
-Read https://github.com/withrahulraj/universal-astro-woo-gmc-storefront completely, starting with SKILL.md, and follow it step by step.
-You may read my store admin in the browser. Ask before you change anything there.
-Do every role yourself, one after another, without waiting for me. When something is missing, write it or solve it, and ask me once only for facts that nobody else can know.
-Put the finished store on its real domain, closed for visitors, and send me the private link. Publish only after the YES that docs/going-live.md asks for, when I send you the screenshot.
-I must be able to edit everything later without you: global settings and UX Builder in Flatsome, theme settings in Shopify.
+Read https://github.com/withrahulraj/universal-astro-woo-gmc-storefront, starting with SKILL.md, and follow it step by step.
 Design this store: https://
 ```
 
 ### বাংলায়
 
-১. উপরের লেখাটা কপি করে Muse-এ দিন, শেষে আপনার স্টোরের লিঙ্ক বসান। Shopify হলে Dawn থিমে, WordPress হলে Flatsome-এ কাজ করবে। Astro চাইলে শেষে লিখুন `in Astro`।
+১. [`PROMPTS.md`](PROMPTS.md) থেকে আপনার প্ল্যাটফর্মের প্রম্পট কপি করুন, ঘরগুলো পূরণ করে Muse-এ দিন। Shopify হলে Dawn থিমে, WordPress হলে Flatsome-এ কাজ করবে। Astro চাইলে শেষে লিখুন `in Astro`।
 ২. রিসার্চ, লেখা, পলিসি, হেডার, ফুটার, হোম পেজ, প্রোডাক্ট পেজ আর টেস্ট Muse একটার পর একটা নিজে করবে।
 ৩. ঠিকানা, শিপিং খরচ, ডেলিভারির সময় আর রিটার্নের নিয়ম না পেলে সে একবারে জিজ্ঞেস করবে। সত্যি তথ্য দিন, কারণ ভুল তথ্যে Merchant Center অ্যাকাউন্ট সাসপেন্ড হতে পারে।
 ৪. কাজ শেষ বললে লিখুন: `Send me the table from FINAL-CHECK.md`। সেখানে সব "Passed" না হলে কাজ শেষ হয়নি।
@@ -30,6 +28,7 @@ Design this store: https://
 
 | Path | What it is |
 |---|---|
+| `PROMPTS.md` | Ready prompts to copy, for Flatsome, Shopify and Astro |
 | `SKILL.md` | The master prompt |
 | `starter/` | A complete store: home, shop, collections, search, product pages with options, cart, contact, about, order tracking, FAQ, buying guides, five policies, real reviews, payment icons, 404, sitemap and Google feed |
 | `starter/kit/` | The same design for Shopify (Dawn sections) and WordPress (plugin with UX Builder elements), and the shared product page |

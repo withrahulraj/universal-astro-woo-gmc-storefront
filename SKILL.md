@@ -11,6 +11,10 @@ The whole order is one line: **"Design this store: LINK"**. You do the rest with
 A tested design system already exists in `starter/`. **Configure it and design with it. Do not write a store from zero.**
 That keeps the work small enough for a free plan and leaves your effort for design and copy.
 
+## The order form
+
+The owner may send a form from `PROMPTS.md`. What he wrote there are his facts; use them on every page. An **empty** line means "find it": public store, then admin, then one single message with everything that is still missing. If a line contradicts the store, ask which one is true. "You may without asking" in the form is his yes for exactly those things and nothing more. It does not replace the checks before going live. When the store runs on another platform than the prompt says, tell him in one line before you begin.
+
 ## Where the design goes
 
 Decide this first and write it in `store.config.json` as `target`. One config feeds all three, so the research, design and content work is the same.

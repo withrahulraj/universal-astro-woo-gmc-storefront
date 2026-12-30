@@ -1,4 +1,5 @@
 // npm run final -- https://address-you-hand-over
+// npm run final -- https://store.com --with "preview_theme_id=123456"     a hidden Shopify theme
 // The last cross-check before you say "done". It runs every test on that address, opens EVERY page on a phone and a desktop,
 // saves them all as picture sheets, and asks you to write down what you saw. The result is FINAL-CHECK.md.
 import './preview-key.mjs';
@@ -64,7 +65,8 @@ for (const f of readdirSync(`${root}.screens`)) if (/^all-(phone|desktop)-\d+\.p
 const faults = new Map(), fault = (m, at) => faults.set(m, [...(faults.get(m) ?? []), at]), sheets = [];
 const cacheFile = `${root}.report/final-pages.json`, tileDir = `${root}.report/tiles`;
 let kept = existsSync(cacheFile) ? readJson('.report/final-pages.json') : {};
-if (again || kept.build !== id || kept.base !== base) { kept = { build: id, base, pages: {} }; rmSync(tileDir, { recursive: true, force: true }); }
+const spot = base + (process.env.STORE_WITH ? ` ${process.env.STORE_WITH}` : ''); // live and hidden theme share an address
+if (again || kept.build !== id || kept.base !== spot) { kept = { build: id, base: spot, pages: {} }; rmSync(tileDir, { recursive: true, force: true }); }
 mkdirSync(tileDir, { recursive: true });
 const digits = (s) => (s ?? '').replace(/\D/g, '').slice(-9), browser = await chromium.launch();
 const esc = (s) => s.replace(/[&<>"]/g, (x) => `&#${x.charCodeAt(0)};`);
