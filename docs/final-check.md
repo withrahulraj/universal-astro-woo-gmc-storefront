@@ -27,10 +27,17 @@ It takes a few minutes. **You may hand over only when it prints `READY TO SUBMIT
 
 Repeat until nothing is open. If one line cannot be solved, say so to the owner in plain words. Never call it done.
 
+- **Slow connection or a time limit?** Run the same command again. It goes on where it stopped, and repeats only what failed. While it has not reached the end, `FINAL-CHECK.md` says `NOT FINISHED`, and that counts as failed. `--fresh` starts from zero.
 - Run it on the test address before you ask for "go live", and **again on the real domain afterwards**. The checkout often breaks only there.
 - More than 160 pages: `FINAL_LIMIT=1000 npm run final -- URL`.
 - A Shopify preview: `npm run final -- https://STORE --with "preview_theme_id=ID"`. The page-by-page part then shows the live theme, so look at the preview yourself.
 - Without Playwright, do the lists "by hand" in `quality-gates.md` and say so.
+
+## A page that opens is not a page that works
+
+"Status 200", "the form is there" and "the button is there" are not tests. A checkout with all three can still load forever. Only these count: `verify:checkout` says `PASSED`, and you saw `.screens/phone-checkout.png`.
+
+**When the owner says something is broken, it is broken.** Do not answer that it works for you, and do not ask for a screenshot first. Run the test on that address, on a phone size, look at the picture, and find the difference.
 
 ## Do not pass your work to the owner
 

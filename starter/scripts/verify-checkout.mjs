@@ -6,6 +6,14 @@ import { mkdirSync } from 'node:fs';
 import { readConfig, root, saveReport } from './lib.mjs';
 const c = readConfig(), site = new URL(process.argv[2] ?? c.siteUrl).origin;
 if (c.platform === 'shopify') { console.log("SKIPPED: Shopify's own checkout needs no test here."); process.exit(0); }
+// First, without a browser: does WooCommerce itself answer where the checkout talks to it? A page with status 200 proves nothing.
+const ask = async (u) => { try { const r = await fetch(u, { method: 'POST', signal: AbortSignal.timeout(30000) }), t = (await r.text()).trim(); return { ok: r.ok && t.startsWith('{') && /cart_hash|fragments/.test(t), said: `${r.status} ${r.headers.get('content-type') ?? ''}`.trim() }; } catch (e) { return { ok: false, said: e.message }; } };
+const shopUrl = c.wooUrl && !/example\.com/.test(c.wooUrl) && c.wooUrl !== c.siteUrl ? new URL(c.wooUrl).origin : site;
+const probe = await ask(`${shopUrl}/?wc-ajax=get_refreshed_fragments`);
+if (process.argv.includes('--quick')) {
+  console.log(probe.ok ? `PASSED: WooCommerce answers at ${shopUrl}/?wc-ajax=. This is only the first step: run verify:checkout without --quick.` : `FAILED: ${shopUrl}/?wc-ajax= does not answer as WooCommerce (${probe.said}). The checkout page opens, but it loads forever and no order can be placed. See docs/deploy.md, "One domain".`);
+  process.exit(probe.ok ? 0 : 1);
+}
 let chromium; try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { console.log('SKIPPED: Playwright is not installed. Do the list "Checkout by hand" in docs/quality-gates.md.'); process.exit(3); }
 mkdirSync(`${root}.screens`, { recursive: true });
 const errors = [], notes = [], bad = (m) => errors.includes(m) || errors.push(m);

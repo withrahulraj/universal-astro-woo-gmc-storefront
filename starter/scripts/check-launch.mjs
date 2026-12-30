@@ -1,6 +1,6 @@
 // npm run check:launch   is the configuration complete, truthful-looking and readable?
 import { existsSync, readFileSync } from 'node:fs';
-import { fontPackage, paletteProblems, readConfig, root, saveReport } from './lib.mjs';
+import { fontPackage, identityProblem, paletteProblems, readConfig, root, saveReport } from './lib.mjs';
 const c = readConfig();
 const owner = [], fix = [], warn = [];
 const need = (ok, what) => ok || owner.push(what);
@@ -28,8 +28,7 @@ need(c.payments.length, 'payment methods the checkout really offers (payments)')
 if (!c.contact.phone) warn.push('No phone on the site. Google needs at least one contact method here, but Merchant Center itself asks for a verified phone.');
 if (!c.products.ownerConfirmedNoIdentifiers) warn.push('identifier_exists=no is off. Ask the owner whether the products have any brand, GTIN or MPN. Turn it on only if they have none.');
 // Whose store is it? See docs/identity.md
-if (!c.business.searchedOn) fix.push('business.searchedOn is empty: search the web for the store name, address and phone first (docs/identity.md)');
-if (c.business.found.length && !c.business.proof) owner.push(`proof that this is their business. The search found: ${c.business.found.join('; ')}. Do not publish under this name, address or phone without it (docs/identity.md)`);
+const identity = identityProblem(c); if (identity) fix.push(`IDENTITY: ${identity}`);
 // Photos and claims of the products
 const seen = existsSync(`${root}.report/products.json`) ? JSON.parse(readFileSync(`${root}.report/products.json`, 'utf8')) : null;
 if (!seen) fix.push('the products were not checked: run npm run products and look at the photo sheets');

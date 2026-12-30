@@ -22,7 +22,7 @@ export interface StoreConfig {
   payments: string[]; policiesUpdated: string | null; cart: boolean;
   products: { ownerConfirmedNoIdentifiers: boolean; feedIdPrefix: string; vendorIsBrand: boolean; hidePhotos: string[]; keptPhotos: string[]; provenClaims: string[] };
   /** What a search for the name, address and phone found. See docs/identity.md */
-  business: { searchedOn: string | null; found: string[]; proof: string | null };
+  business: { searchedOn: string | null; found: string[]; proof: { kind: string; seen: string; on: string } | null };
   copy: {
     heroHeading: string | null; heroBody: string | null; heroCta: string; heroImage: string | null; heroImageAlt: string; heroProducts?: string[]; featuredProducts?: string[];
     storyHeading: string | null; storyBody: string | null;

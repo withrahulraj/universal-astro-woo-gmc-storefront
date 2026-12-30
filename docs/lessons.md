@@ -16,5 +16,9 @@ From live stores built with this repository. Read the left column before you han
 | "Secure WooCommerce checkout" in the text for buyers | Written from the builder's view | Say what the buyer gets | `check:launch` |
 | The account page in the old look: other menu, logo without a link | Only the new pages were tested | WordPress pages belong to the store too | `verify:checkout` |
 | Product with "One Size" in the name and as an option, shown twice in the cart | Option with one value | Ask the owner to make it a simple product | `products` |
+| **"Checkout works, status 200"**, while the owner said it does not | Only the page was opened. The address behind it still answered with the home page | `npm run verify:checkout -- URL --quick`, then without `--quick` | `verify:checkout` |
+| Went live although the final check had stopped halfway | "The network was slow" was taken as good enough | Run it again, it goes on where it stopped | `golive`, `final` |
+| A public Google Maps page was accepted as proof of ownership | It showed the same name, address, phone and even the domain | `identity.md`: what is proof | `golive`, `check:launch` |
+| The task said "hat store", the store sold leather jackets | A prompt was copied from another store | Compare the task with the products, name the difference in one line, and design for the real products | You |
 
 Found a new kind of mistake? Fix it, then write it in `PROGRESS.md` under "Lessons" and tell the owner, so that it can be added here.

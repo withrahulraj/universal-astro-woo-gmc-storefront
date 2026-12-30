@@ -41,7 +41,7 @@ One file holds the whole store. `null` means unknown: the site leaves that line 
 | `products.hidePhotos` | Parts of photo file names that do not belong to the product, such as `Cat_Ball_Logo`. They leave the pages and the feed. Astro only |
 | `products.keptPhotos` | Doubtful file names that you looked at and found right |
 | `products.provenClaims` | Claims the owner proved, such as `handwoven` |
-| `business` | What the web search found about the name: `identity.md` |
+| `business` | What the web search found about the name, and the proof (`kind`, `seen`, `on`): `identity.md` |
 | `products.feedIdPrefix` | Text before each feed id. Match an existing feed's ids, so products keep their history |
 | `copy.*` | Text for the home and About pages. See `docs/design.md` |
 | `copy.categoryIntros` | `{ "category-address": "Two or three sentences" }`. Used when the store has no category text |

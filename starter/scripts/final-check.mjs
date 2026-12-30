@@ -13,22 +13,26 @@ const rows = [], row = (area, ok, what) => rows.push({ area, ok, what: what.filt
 const run = (f, ...a) => spawnSync(process.execPath, [`scripts/${f}`, ...a], { cwd: root, encoding: 'utf8', maxBuffer: 1e8 });
 const report = (n) => (existsSync(`${root}.report/${n}.json`) ? readJson(`.report/${n}.json`) : {});
 const step = (label) => console.log(`... ${label}`);
+// A slow connection may stop this halfway. Parts that passed for this same build and address in the last hour are not repeated.
+const again = process.argv.includes('--fresh'), young = (at) => !again && Date.now() - new Date(at ?? 0) < 36e5;
+const did = (n, where) => { const r = report(n); return r.build === id && young(r.at) && (!where || (r.base ?? r.site) === where) && !r.errors?.length && !r.photos?.length; };
+writeFileSync(`${root}FINAL-CHECK.md`, `# Final check\n\n**NOT FINISHED. This counts as failed.**\n\nIt was started for ${base} (build ${id}) and did not reach the end. Run the same command again: it goes on where it stopped.\n`);
 
-step('products, photos and claims'); const p1 = run('check-products.mjs'); const pr = report('products');
+step('products, photos and claims'); const p1 = did('products') ? { status: 0 } : run('check-products.mjs'); const pr = report('products');
 row('Product photos', p1.status === 0 && !(pr.photos ?? []).length, p1.status ? [p1.stderr.trim()] : (pr.photos ?? []).map((x) => `${x.product}: ${x.file}: ${x.reasons.join('; ')}`));
 step('facts, identity and texts'); run('check-launch.mjs'); const la = report('launch');
 row('Facts, identity, texts', !la.fix?.length, la.fix ?? ['did not run']);
 row('Facts only the owner knows', !la.owner?.length, la.owner ?? []);
 if (target === 'astro') {
-  step('links, search data and Google feed'); run('verify-site.mjs', base); const s = report('verify');
+  step('links, search data and Google feed'); if (!did('verify', base)) run('verify-site.mjs', base); const s = report('verify');
   row('Links, pages and feed', s.base === base && !s.errors?.length, s.errors ?? ['did not run']); row('Titles and descriptions', !s.seo?.length, s.seo ?? []);
-  step('buttons, menu, cart'); run('verify-ui.mjs', base); const u = report('ui');
+  step('buttons, menu, cart'); if (!did('ui', base)) run('verify-ui.mjs', base); const u = report('ui');
   row('Buttons, menu and cart', u.base === base && !u.errors?.length, u.errors ?? ['did not run']);
 } else {
   step('links, buttons, menu, policies'); run('verify-live.mjs', process.argv[2], ...process.argv.slice(3)); const s = report('verify'), u = report('ui');
   row('Links, pages and policies', !s.errors?.length, s.errors ?? ['did not run']); row('Titles and descriptions', !s.seo?.length, s.seo ?? []); row('Buttons, menu and cart', !u.errors?.length, u.errors ?? ['did not run']);
 }
-if (c.platform !== 'shopify') { step('checkout and account'); run('verify-checkout.mjs', base); const k = report('checkout'); row('Checkout and account', k.site === base && !k.errors?.length, k.errors ?? ['did not run']); }
+if (c.platform !== 'shopify') { step('checkout and account'); if (!did('checkout', base)) run('verify-checkout.mjs', base); const k = report('checkout'); row('Checkout and account', k.site === base && !k.errors?.length, k.errors ?? ['did not run']); }
 
 // Every page, on both devices.
 const text = async (u) => { const r = await fetch(u, { signal: AbortSignal.timeout(30000) }).catch(() => null); return r?.ok ? r.text() : ''; };
@@ -52,16 +56,24 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 mkdirSync(`${root}.screens`, { recursive: true });
 for (const f of readdirSync(`${root}.screens`)) if (/^all-(phone|desktop)-\d+\.png$/.test(f)) rmSync(`${root}.screens/${f}`);
 const faults = new Map(), fault = (m, at) => faults.set(m, [...(faults.get(m) ?? []), at]), sheets = [];
+const cacheFile = `${root}.report/final-pages.json`, tileDir = `${root}.report/tiles`;
+let kept = existsSync(cacheFile) ? readJson('.report/final-pages.json') : {};
+if (again || kept.build !== id || kept.base !== base) { kept = { build: id, base, pages: {} }; rmSync(tileDir, { recursive: true, force: true }); }
+mkdirSync(tileDir, { recursive: true });
 const digits = (s) => (s ?? '').replace(/\D/g, '').slice(-9), browser = await chromium.launch();
 const esc = (s) => s.replace(/[&<>"]/g, (x) => `&#${x.charCodeAt(0)};`);
 if (noMap) fault('no sitemap was found, so Google learns about new pages late. In WordPress: Settings > Reading, search engines must be allowed once the store is live', '/sitemap.xml');
 for (const [device, viewport, w, h] of [['phone', { width: 390, height: 844 }, 200, 640], ['desktop', { width: 1440, height: 900 }, 300, 420]]) {
   const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' }), tiles = [];
   const one = async (p) => {
-    const page = await ctx.newPage(), at = `${device} ${p}`;
+    const at = `${device} ${p}`, png = `${tileDir}/${device}-${Buffer.from(p).toString('hex').slice(0, 180)}.png`;
+    if (young(kept.pages[at]) && existsSync(png)) { tiles.push({ p, img: readFileSync(png) }); return; }
+    const page = await ctx.newPage(); let mine = 0; const all = fault;
+    { const fault = (m, x) => { mine++; all(m, x); };
     page.on('pageerror', (e) => /Transition was/.test(e.message) || fault(`script error: ${e.message.slice(0, 120)}`, at));
     try {
-      const r = await page.goto(base + p, { waitUntil: 'load', timeout: 45000 }), want = p === '/no-such-page' ? 404 : 200;
+      const go = () => page.goto(base + p, { waitUntil: 'load', timeout: 60000 });
+      const r = await go().catch(go), want = p === '/no-such-page' ? 404 : 200;
       if (r.status() !== want) fault(`the page answers ${r.status()}, expected ${want}`, at);
       await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((f) => setTimeout(f, 35)); } scrollTo(0, 0); });
       await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
@@ -88,11 +100,13 @@ for (const [device, viewport, w, h] of [['phone', { width: 390, height: 844 }, 2
       }
       await page.evaluate(() => { document.querySelectorAll('details[data-was-closed]').forEach((d) => { d.open = false; }); });
       const shot = await page.screenshot({ fullPage: true, clip: { x: 0, y: 0, width: viewport.width, height: Math.min(await page.evaluate(() => document.documentElement.scrollHeight), Math.round((h / w) * viewport.width)) } });
-      tiles.push({ p, img: await sharp(shot).resize({ width: w }).extend({ bottom: 0 }).png().toBuffer() });
+      const img = await sharp(shot).resize({ width: w }).png().toBuffer(); tiles.push({ p, img });
+      if (!mine) { writeFileSync(png, img); kept.pages[at] = new Date().toISOString(); }
     } catch (e) { fault(`does not open: ${e.message.split('\n')[0].slice(0, 120)}`, at); }
+    }
     await page.close();
   };
-  for (let i = 0; i < list.length; i += 4) await Promise.all(list.slice(i, i + 4).map(one));
+  for (let i = 0; i < list.length; i += 4) { await Promise.all(list.slice(i, i + 4).map(one)); writeFileSync(cacheFile, JSON.stringify(kept)); if (i % 40 === 36) step(`${device}: ${i + 4} of ${list.length}`); }
   tiles.sort((a, b) => list.indexOf(a.p) - list.indexOf(b.p));
   const per = device === 'phone' ? 14 : 12, cols = device === 'phone' ? 7 : 4;
   for (let s = 0; s < tiles.length; s += per) {

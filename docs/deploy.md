@@ -57,7 +57,20 @@ npx cf deploy --prebuilt
 
 The owner signs in to Cloudflare. Never ask for a password in chat.
 
-To deploy from GitHub instead, connect the repository in the Cloudflare dashboard under Workers & Pages, with build command `npx cf build` and deploy command `npx cf deploy --prebuilt`. Source: [Astro on Cloudflare](https://docs.astro.build/en/guides/deploy/cloudflare/). Then add the domain as a [custom domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
+To deploy from GitHub instead, connect the repository in the Cloudflare dashboard under Workers & Pages, with build command `npx cf build` and deploy command `npx cf deploy --prebuilt`. Source: [Astro on Cloudflare](https://docs.astro.build/en/guides/deploy/cloudflare/). 
+
+### Connect the real domain
+
+```bash
+npm run golive -- https://the-tested-address      # must print YES
+```
+
+It needs the owner's words "GO LIVE", a finished `final` check of this exact build, and a clear identity.
+
+- **Two addresses:** add the domain as a [custom domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
+- **One domain:** add a **route**, never a custom domain (see above). With a custom domain the page opens and the checkout loads forever.
+
+Within five minutes: `npm run verify:checkout -- https://store.com --quick`. It needs no browser and takes seconds. If it says `FAILED`, remove the route or domain first and look for the cause afterwards.
 
 ## 3. Test the live site
 

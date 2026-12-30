@@ -12,6 +12,8 @@
 
 | `npm run products` | Photos of other products, logos and icons in galleries, the same photo twice, claims without proof, missing size or material. It saves all photos as sheets |
 | `npm run verify:checkout -- URL` | A checkout that loads forever, a card field that is too narrow, no payment method, forced login, sample text and dead links on the checkout and account pages, menu and logo there |
+| `npm run verify:checkout -- URL --quick` | In seconds and without a browser: does WooCommerce answer behind the checkout, or does it load forever |
+| `npm run golive -- URL` | `YES` or `NO` before a real domain is connected: finished final check of this build, and a clear identity |
 | **`npm run final -- URL`** | **Everything above on one address, plus every page on phone and desktop.** Required before handover: `final-check.md` |
 | `npm run verify:live -- URL` | The same for a Shopify or WordPress store: links, photos, options, Add to cart, menu, sideways scroll, titles, descriptions, product data, and the **format of every policy page**. It never checks out |
 

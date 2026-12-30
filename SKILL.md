@@ -61,7 +61,8 @@ Ignore `npm audit` notices, and never run `npm audit fix --force`: it installs a
 npm run inspect -- https://THE-STORE-LINK
 npm run products
 ```
-- **Identity first:** follow `docs/identity.md` before you design. If the name, address or phone belongs to another business and the owner has no proof, stop there and offer a store under the owner's own name.
+- **Identity first:** follow `docs/identity.md` before you design. If the name, address or phone belongs to another business and there is no proof, do not use them. Go on under the working name "Store Name" on a hidden test address, and ask for the owner's own details.
+- **Compare the task with the products.** If they do not match, say so in one line and design for what the store really sells.
 - `products` saves every photo in `.screens/photos-*.png`. Look at all of them. Hide what does not belong to the product, and ask for proof of claims such as "handmade".
 - It recognises WooCommerce or Shopify, writes `store-profile.json`, and fills in the platform, store address, name and currency.
 - Read the profile once. Look at the lead photo of **every** product (up to 60) and note the best ten.
@@ -108,7 +109,9 @@ Follow `docs/final-check.md`. It opens every page on phone and desktop, every ph
 13. **Do not hide where a product comes from.** Do not rename files or remove details to conceal a brand or supplier. If a photo or product belongs to a brand, ask the owner about the right to sell it.
 
 14. **Test it yourself.** Never ask the owner to try a menu, a button or a page for you, and never report something as fixed that you did not open again on a phone and a desktop.
-15. **Never submit with an open line.** If something in `FINAL-CHECK.md` is open, say what and why. Do not call the store finished.
+15. **Status 200 is not a test, and an unfinished check is a failed check.** If the owner says something is broken, test it before you answer.
+16. **"GO LIVE" allows the step, it does not replace the checks.** Before you connect a real domain, `npm run golive` must print `YES`. A map link, a matching domain or "the client says so" is not proof of identity (`docs/identity.md`).
+17. **Never submit with an open line.** If something in `FINAL-CHECK.md` is open, say what and why. Do not call the store finished.
 
 ## Saving usage
 
