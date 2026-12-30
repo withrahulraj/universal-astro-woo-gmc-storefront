@@ -9,6 +9,7 @@ import { store, SHOPIFY, WOO, BUY_ACTION, shippingLine, returnsLine, days, money
 import { load } from '../../lib/respond';
 import { productSchema, breadcrumbs } from '../../lib/schema';
 import { getProductPage, toVariants, needsWooPage, isBuyable, plain } from '../../lib/woocommerce';
+import { sizeCharts } from '../../lib/pages.mjs';
 import { toParts, splitName, packSize, photoKey } from '../../lib/parts';
 import tones from '../../data/tones.json';
 import '../../../kit/design/page.css';
@@ -38,8 +39,12 @@ const facts = [
   (c.email || c.phone) && { icon: 'headset', text: 'Questions before you order?', detail: [c.phone ?? c.email, c.hours && c.hours.length <= 45 ? c.hours : null].filter(Boolean).join(', '), href: '/contact' },
 ].filter((f) => !!f);
 const layout = store.design.product;
-const { hook, lead, high, parts, guide } = p ? toParts(p.description, p.short_description, p.name) : { hook: '', lead: '', high: null, parts: [], guide: null };
-const [name, sub] = splitName(p?.name ?? '');
+const { hook, lead, high, parts, guide: own } = p ? toParts(p.description, p.short_description, p.name, { store: store.name, place: `${c.address ?? ''} ${s.shipsFrom ?? ''}`, options: p.attributes.map((a) => a.name), service: facts.length > 0 }) : { hook: '', lead: '', high: null, parts: [], guide: null };
+// One chart serves many products (copy.sizeCharts). A size guide inside the description comes first.
+const words = p ? [p.name, ...p.categories.map((x) => x.name)].join(' | ').toLowerCase() : '';
+const chart = own ? null : sizeCharts(store).find((x) => x.match.some((m) => ` ${words.replace(/[^a-z0-9]+/g, ' ')}`.includes(` ${m.toLowerCase()}`)));
+const guide = own ?? (chart ? { title: 'Size guide', html: chart.html } : null);
+const [name, sub] = splitName(((full) => (full.toLowerCase().startsWith(`${store.name.toLowerCase()} `) && full.length > store.name.length + 8 ? full.slice(store.name.length + 1) : full))(p?.name ?? ''));
 const pack = p && variants.length === 1 ? packSize(p.name) : 0;
 const each = pack && v ? money(Number(v.priceRaw) / pack, v.currency) : '';
 const tone = (src: string) => (tones as Record<string, string>)[photoKey(src)];
@@ -47,7 +52,7 @@ const kind = (t?: string) => (!t ? '' : t === 'white' ? 'is-white' : t[0] === '~
 const lead0 = tone(gallery[0]?.src ?? '');
 const light = (h: string) => [1, 3, 5].reduce((n, i, k) => n + (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2 * [0.2126, 0.7152, 0.0722][k], 0);
 const tint = lead0?.[0] === '#' && light(lead0) > 0.5 ? lead0 : null;
-const specs = p && p.attributes.length > 0 && !parts.some((x) => /specification/i.test(x.title)) ? p.attributes : [];
+const specs = p && p.attributes.length > 0 && !parts.some((x) => /specification/i.test(x.title)) && p.attributes.some((a) => !optionNames.includes(a.name)) ? p.attributes : []; // Only the choices again is no specification.
 const forPage = variants.map((x) => ({ id: x.id, options: optionNames.map((n) => x.options[n]), price: x.price, was: x.regular, save: null, unit: null, available: isBuyable(x), image: x.image }));
 ---
 <BaseLayout title={p?.name ?? 'Product'} path={`/products/${slug}`} description={p && v ? seoText(plain(p.short_description || p.description), [`${p.name}, ${v.price}`]) : null} image={gallery[0]?.src} noindex={!p} jsonLd={p && v ? [productSchema(p, v), breadcrumbs(crumbs)] : []}>

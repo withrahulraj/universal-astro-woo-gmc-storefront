@@ -22,16 +22,82 @@ function pp_data( $product, $over ) {
 		$lead          = implode( '', $paras );
 		$desc['intro'] = '';
 	}
+	// Name, choices, shipping and returns stand on the page already. What only repeats them is left out.
+	$said = array();
+	$know = array( 'name' => $title, 'options' => array_map( 'wc_attribute_label', array_keys( $product->get_attributes() ) ), 'service' => ! empty( $d['facts'] ) );
+	$hook = pp_fresh( $hook, $know, $said );
+	$lead = pp_fresh( $lead, $know, $said );
+	if ( ! $hook && $lead ) {
+		$all  = preg_match_all( '#<(p|ul|ol)\b.*?</\1>#is', $lead, $m ) ? $m[0] : array( $lead );
+		$hook = array_shift( $all );
+		$lead = implode( '', $all );
+	}
+	if ( str_word_count( wp_strip_all_tags( $lead ) ) < 8 ) { $hook .= $lead; $lead = ''; }
 	$guide = null;
 	foreach ( $desc['parts'] as $part ) {
 		if ( ! $guide && pp_is_size_guide( $part['title'] ) ) {
 			$guide = $part;
 		}
 	}
+	$guide     = $guide ? $guide : pp_size_chart( $product );
 	$has_specs = (bool) array_filter( $desc['parts'], function ( $p ) { return false !== stripos( $p['title'], 'specification' ); } );
 	$terms     = wc_get_product_terms( $product->get_id(), 'product_cat', array( 'orderby' => 'parent', 'order' => 'DESC' ) );
 	$photo_alt = function ( $id, $n ) use ( $title ) { $alt = trim( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ); return $alt ? $alt : $title . ( $n ? ', photo ' . ( $n + 1 ) : '' ); };
 	return compact( 'd', 'layout', 'title', 'images', 'desc', 'hook', 'lead', 'guide', 'has_specs', 'terms', 'photo_alt' );
+}
+
+/** Why a sentence says nothing new next to the name, the choices and the facts row. The same rules as src/lib/fresh.mjs. */
+function pp_repeats( $sentence, $know, $said ) {
+	$flat  = function ( $t ) { return trim( preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( str_replace( '<', ' <', (string) $t ) ), ENT_QUOTES, 'UTF-8' ) ) ); };
+	$small = explode( ' ', 'a an the and or for from in of on at by to with is are it its this that our your new shop buy online' );
+	$bag   = function ( $t ) use ( $flat, $small ) { return array_values( array_diff( array_filter( preg_split( '/[^a-z0-9]+/', preg_replace( '/[’\']s\b/u', 's', strtolower( $flat( $t ) ) ) ), 'strlen' ), $small ) ); };
+	$s     = preg_replace( '/^[\s•–-]+/u', '', $flat( $sentence ) );
+	$words = $bag( $s );
+	if ( ! $words ) { return 'empty'; }
+	if ( isset( $said[ pp_same_key( $s ) ] ) ) { return 'said before'; }
+	$d     = pp_design();
+	$title = array_unique( $bag( $know['name'] ) );
+	$known = array_merge( $bag( $d['name'] ), $bag( $d['contact']['address'] . ' ' . ( $d['shipsFrom'] ?? '' ) ) );
+	$rest  = array_diff( $words, $title, $known );
+	if ( count( $title ) > 1 && count( array_intersect( $title, $words ) ) >= count( $title ) * 0.8 && count( $rest ) <= 1 && ! preg_grep( '/\d/', $rest ) ) { return 'the name again'; }
+	$one = function ( $t ) { return preg_replace( '/s$/', '', preg_replace( '/^colour$/', 'color', strtolower( trim( $t ) ) ) ); };
+	if ( preg_match( '/^([A-Za-z ]{2,24}):/', $s, $m ) && in_array( $one( $m[1] ), array_map( $one, $know['options'] ), true ) ) { return 'the choices again'; }
+	if ( $know['service'] && count( $words ) <= 32 && preg_match( '/\bfree\b.{0,25}\bshipping\b|\b(?:handling|transit|delivery)\b.{0,30}\bbusiness days|\b\d+[- ]days?\b.{0,25}\b(?:returns?|exchanges?)\b|\breturns?\b.{0,40}\b\d+ days\b|\breturn shipping\b|\brestocking fee\b/i', $s ) ) { return 'shipping or returns again'; }
+	return ! preg_match( '/\d/', $s ) && preg_match( '/^(?:please )?(?:check|choose|select|review|see)\b.*\b(?:on this page|before (?:you )?order(?:ing)?)\b/i', $s ) ? 'nothing about the product' : '';
+}
+function pp_same_key( $t ) { return trim( preg_replace( '/[^a-z0-9]+/', ' ', strtolower( html_entity_decode( wp_strip_all_tags( (string) $t ), ENT_QUOTES, 'UTF-8' ) ) ) ); }
+
+/** The same HTML without the paragraphs, list items and sentences that repeat what the page already shows. */
+function pp_fresh( $html, $know, &$said ) {
+	$html = trim( (string) $html );
+	if ( '' === $html ) { return ''; }
+	$html = preg_match( '/<(?:p|li)\b/i', $html ) ? $html : '<p>' . $html . '</p>';
+	$html = preg_replace_callback(
+		'#<(p|li)\b([^>]*)>((?:(?!</?(?:p|li|ul|ol)\b).)*)</\1>#is',
+		function ( $m ) use ( $know, &$said ) {
+			$text = trim( preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( str_replace( '<', ' <', $m[3] ) ), ENT_QUOTES, 'UTF-8' ) ) );
+			$all  = array_filter( preg_split( '/(?<=[.!?])\s+(?=[A-Z0-9])/u', $text ), 'strlen' );
+			$keep = array_filter( $all, function ( $s ) use ( $know, $said ) { return '' === pp_repeats( $s, $know, $said ); } );
+			if ( ! $keep && false === stripos( $m[3], '<img' ) ) { return ''; }
+			foreach ( $keep as $s ) { $said[ pp_same_key( $s ) ] = 1; }
+			return count( $keep ) === count( $all ) || preg_match( '/<(?:a|img)\b/i', $m[3] ) ? $m[0] : '<' . $m[1] . $m[2] . '>' . esc_html( implode( ' ', $keep ) ) . '</' . $m[1] . '>';
+		},
+		$html
+	);
+	return trim( preg_replace( '#<(ul|ol)\b[^>]*>\s*</\1>#i', '', $html ) );
+}
+
+/** One size chart for many products: copy.sizeCharts says which names or categories it belongs to. A chart inside the description comes first. */
+function pp_size_chart( $product ) {
+	$cats = wp_strip_all_tags( wc_get_product_category_list( $product->get_id() ) );
+	foreach ( pp_design()['sizeCharts'] ?? array() as $c ) {
+		foreach ( (array) $c['match'] as $word ) {
+			if ( preg_match( '/\b' . preg_quote( $word, '/' ) . '/i', $product->get_name() . ' | ' . $cats ) ) {
+				return array( 'title' => pp_word( 'sizeGuide' ), 'html' => $c['html'] );
+			}
+		}
+	}
+	return null;
 }
 
 /** "Store Name Men's Gloves" in the shop of Store Name: the page starts with the part that differs. Product data for Google keeps the full name. */
@@ -174,7 +240,9 @@ function pp_render_details( $product, $over = array() ) {
 	if ( $desc['intro'] ) {
 		array_unshift( $desc['parts'], array( 'title' => pp_word( 'details' ), 'html' => $desc['intro'] ) );
 	}
-	if ( ! $has_specs && ( $product->has_attributes() || $product->has_dimensions() || $product->has_weight() ) ) {
+	// Only the choices again is no specification.
+	$more = $product->has_dimensions() || $product->has_weight() || array_filter( $product->get_attributes(), function ( $a ) use ( $product ) { return is_object( $a ) && $a->get_visible() && ! ( $product->is_type( 'variable' ) && $a->get_variation() ); } );
+	if ( ! $has_specs && $more && ( $product->has_attributes() || $product->has_dimensions() || $product->has_weight() ) ) {
 		ob_start();
 		wc_display_product_attributes( $product );
 		$table = trim( ob_get_clean() );
@@ -205,7 +273,7 @@ function pp_render_details( $product, $over = array() ) {
 		$near = $layout['related'] ? array_filter( array_map( 'wc_get_product', wc_get_related_products( $product->get_id(), 4 ) ), function ( $p ) { return $p && $p->is_visible(); } ) : array();
 		if ( count( $near ) >= 2 ) :
 			?>
-			<section class="pp-block"><h2><?php echo esc_html( pp_word( 'related' ) ); ?></h2><ul class="pp-cards"><?php foreach ( $near as $p ) : ?><li><a href="<?php echo esc_url( $p->get_permalink() ); ?>"><?php echo $p->get_image( 'woocommerce_single', array( 'loading' => 'lazy', 'sizes' => '(min-width: 62rem) 21vw, 45vw' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?><b><?php echo esc_html( $p->get_name() ); ?></b><span><?php echo $p->get_price_html(); // phpcs:ignore WordPress.Security.EscapeOutput ?></span></a></li><?php endforeach; ?></ul></section>
+			<section class="pp-block"><h2><?php echo esc_html( pp_word( 'related' ) ); ?></h2><ul class="pp-cards"><?php foreach ( $near as $p ) : ?><li><a href="<?php echo esc_url( $p->get_permalink() ); ?>"><?php echo $p->get_image( 'woocommerce_single', array( 'loading' => 'lazy', 'sizes' => '(min-width: 62rem) 21vw, 45vw' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?><b><?php echo esc_html( pp_short( $p->get_name() ) ); ?></b><span><?php echo $p->get_price_html(); // phpcs:ignore WordPress.Security.EscapeOutput ?></span></a></li><?php endforeach; ?></ul></section>
 		<?php endif; ?>
 	</div>
 

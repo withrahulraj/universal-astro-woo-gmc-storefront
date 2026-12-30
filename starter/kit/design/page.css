@@ -50,6 +50,7 @@
 .pp-was { color: var(--pp-muted); font-size: 1.0625rem; }
 .pp-save { font-size: .9375rem; font-weight: 600; color: var(--pp-ink); }
 .pp-unit { flex-basis: 100%; font-size: .875rem; color: var(--pp-muted); }
+.pp :is(ul, ol) { font-family: inherit; }
 .pp-hook { margin-top: 1rem; color: var(--pp-muted); max-width: 38em; }
 .pp-hook > * + * { margin-top: .6rem !important; }
 

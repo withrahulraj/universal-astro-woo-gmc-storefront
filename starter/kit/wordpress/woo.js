@@ -42,7 +42,8 @@ jQuery(($) => {
           say('');
           // WooCommerce removes values that do not fit the other choices. Picking one of those starts over from it.
           if (![...select.options].some((o) => o.value === value)) { selects.forEach((s) => { if (s !== select) s.value = ''; }); $form.trigger('check_variations'); $(select).trigger('focusin'); }
-          $(select).val(select.value === value ? '' : value).trigger('change');
+          $(select).val(select.value === value && options.length > 1 ? '' : value) // The only choice cannot be taken back.
+           .trigger('change');
         });
         box.append(b); return b;
       });

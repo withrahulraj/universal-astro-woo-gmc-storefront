@@ -42,11 +42,12 @@ Design this store: https://
 
 - **WooCommerce and Shopify.** The store must be public, without a password page.
 - **Nothing goes live by itself.** Shopify gets a hidden theme, WordPress gets drafts and a "Take back" button. You say yes first.
+- **Nothing gets lost.** Texts and photos are saved before the first change, and compared after it. The WordPress plugin keeps a longer text when somebody replaces it with a short one.
 - **No two stores look alike.** Each store gets its own combination of header, footer and product page from its address, and the score refuses a repeat.
 - **Every page is cross-checked before handover.** The agent must run `npm run final` and send you its table. If a line says "open", the store is not finished. Ask for it: `Send me the table from FINAL-CHECK.md.`
 - **Use your own business name, address and phone.** The agent searches them first and stops if they belong to another shop.
 - **Astro only:** WordPress keeps the checkout, on the same domain or on its own address such as `shop.store.com`. See [`docs/deploy.md`](docs/deploy.md). You can try the design on a test address without moving anything.
-- **Deep work takes time.** Expect hours, not minutes. A free plan can run out of usage in the middle. The agent saves its place, so write `Read PROGRESS.md and continue.`
+- **Deep work takes a day.** The agent goes through 27 stations from the logo to the last policy, about twelve hours, and `WORK.json` shows what it saw and changed at each one ([`docs/workday.md`](docs/workday.md)). Fewer than seven hours for a new store means that something was skipped. A free plan can run out of usage in the middle. The agent saves its place, so write `Read PROGRESS.md and continue.`
 - **No invented reviews.** Real store reviews appear by themselves.
 - **Google decides on approval.** The tests remove common causes of rejection. They cannot promise approval.
 - **Needs** Node.js 22.23.4 or newer. The browser test also needs Playwright.

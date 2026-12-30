@@ -7,12 +7,14 @@
 Ask the owner once: "I install one plugin and prepare the pages as drafts. Visitors see no change until you say yes."
 
 1. Plugins > Add new > Upload plugin > choose the zip > Activate.
-2. WooCommerce > **Store design** > **Prepare**. It creates the home page and information pages as drafts and, in Flatsome, a footer block and a product layout block. Pages that already exist are left alone and marked "kept".
-3. For each "double" page: the store has two pages about one subject, for example two return policies. Choose one with the owner, redirect the other, and correct the links in the top bar, checkout and menus.
-4. For each "kept" page: open it, compare it with the new text at the bottom of that screen, and ask the owner which one stays.
+2. WooCommerce > **Store design** > **Prepare**. It creates the home page and information pages as drafts and, in Flatsome, a footer block and a product layout block. For a page the store has already, the new text waits beside it as "new text". `npm run backup` comes before this step.
+3. For each "new text": read the old page and the new one. Facts that stand only in the old one go into `store.config.json`, then build again. When the design goes live the new text goes **into the old page**, so its address and its place in the menu stay. The old text is kept with the page. "Leave as it is" on that screen keeps an old page.
+4. For each "double" page (a second return policy, `/about-us/` beside `/about/`): it leads to the page that stays once the design is live. If the design is live already, press **Change these pages now**.
 5. Open **Home page** and **Product page** in the "Look" step. Only shop managers can see them.
 
 After a design change: build again, upload the new zip, choose "Replace current with uploaded", press Prepare again.
+
+**A text became much shorter?** The plugin keeps the longer one, whoever changed it, and shows it in red on this screen: "Bring the longer texts back". It works from the moment the plugin is installed, so install it before anybody edits texts.
 
 ## Go live
 
@@ -45,7 +47,8 @@ This is a requirement, not a wish. The plugin is built for it; do not work aroun
 | Width of the site, corners of buttons | Theme Options > Layout, Style |
 | Phone, email, address, hours, shipping and returns line, footer layout, product page layout | Theme Options > **Store design** |
 | Every text, photo, product and link of the home page, and the order of the sections | Open the page > Edit with UX Builder. Elements are under "Store design" |
-| Footer links | UX Blocks > Store design: footer |
+| Line about the store in the footer | Theme Options > Store design |
+| Footer links, columns, social pages | UX Blocks > Store design: footer. A footer from an older version keeps its old columns: delete that block and press Prepare to get categories and size guide |
 | About, Contact, FAQ, policies | Open the page > Edit with UX Builder. Phone, email, address and hours stand there as `[st_phone]`, `[st_email]`, `[st_address]`, `[st_hours]`: leave them, so that one change reaches every page |
 
 Rules for you:

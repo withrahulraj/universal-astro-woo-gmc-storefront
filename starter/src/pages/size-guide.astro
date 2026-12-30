@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { store } from '../lib/store';
+import { buildPages } from '../lib/pages.mjs';
+const page = buildPages(store).extra.find((x) => x.key === 'sizes');
+if (!page) return Astro.rewrite('/404');
+---
+<BaseLayout title="Size guide" description={`Size charts for ${store.copy.sizeCharts.map((x) => x.title.toLowerCase()).join(', ')} at ${store.name}, and how to measure.`}>
+  <section class="wrap band"><h1 class="h-xl">Size guide</h1><div class="prose mt-7 max-w-3xl" set:html={page.html} /></section>
+</BaseLayout>

@@ -4,7 +4,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { buildId, contrast, fontPackage, identityProblem, paletteProblems, readConfig, root } from './lib.mjs';
-import { LINKS, buildPages, policyHtml, days, hourLines } from '../src/lib/pages.mjs';
+import { LINKS, buildPages, footerLine, policyHtml, sizeCharts, days, hourLines } from '../src/lib/pages.mjs';
 import { zip } from '../kit/zip.mjs';
 
 const target = process.argv[2], from = process.argv[3];
@@ -36,11 +36,17 @@ const lucide = (n) => { const f0 = `${root}node_modules/lucide-static/icons/${{ 
 const valuesHtml = c.copy.values.length ? `<ul>${c.copy.values.slice(0, 4).map((x) => `<li>${lucide(x.icon)}<h3>${esc(x.title)}</h3><p>${esc(x.body)}</p></li>`).join('')}</ul>` : '';
 
 // Pages
-const site = buildPages({ ...c, siteUrl: /example\.com/.test(c.siteUrl) ? c.wooUrl : c.siteUrl }, links);
+const profile = existsSync(`${root}store-profile.json`) ? JSON.parse(readFileSync(`${root}store-profile.json`, 'utf8')) : {};
+const allCats = (profile.categories ?? []).filter((x) => x.slug && !/^(all|frontpage|uncategorized)$/.test(x.slug)), cats = allCats.slice(0, 4);
+const catLink = (x) => (target === 'shopify' ? `/collections/${x.slug}` : `/product-category/${x.slug}/`), catName = (x) => c.copy.categoryNames[x.slug] ?? x.name ?? x.slug;
+const firstSentence = (x) => (x ?? '').split(/(?<=[.!?])\s/)[0];
+const site = buildPages({ ...c, categories: allCats.slice(0, 8).map((x) => ({ name: catName(x), href: catLink(x), text: firstSentence(c.copy.categoryIntros[x.slug]) })), siteUrl: /example\.com/.test(c.siteUrl) ? c.wooUrl : c.siteUrl }, links);
+// What Google shows under the title of these pages.
+const EXTRA = { about: `Who runs ${c.name}, what we sell, where we are and how delivery and returns work.`, contact: `Phone, email, address and hours of ${c.name}, and quick answers about orders, delivery and returns.`, faq: `Answers about products, sizes, delivery times, shipping costs, returns and payment at ${c.name}.`, track: `Track an order from ${c.name}: where to find your tracking number and what to do when a package is late.`, sizes: `Size charts and how to measure, for the products of ${c.name}.` };
 const slugOf = (key) => links[key].split('/').filter(Boolean).pop();
 const pages = [
   ...Object.values(site.policies).map((p) => ({ key: p.key, slug: slugOf(p.key), title: p.title, description: p.description, html: policyHtml(p, c.policiesUpdated) })),
-  ...site.extra.map((p) => ({ key: p.key, slug: slugOf(p.key), title: p.title, description: '', html: p.html })),
+  ...site.extra.map((p) => ({ key: p.key, slug: slugOf(p.key), title: p.title, description: EXTRA[p.key] ?? '', html: p.html })),
 ].map((p) => ({ ...p, html: `<div class="st-page">\n${p.html}\n</div>` }));
 
 // Styles. Fonts travel with the theme, nothing is loaded from other sites.
@@ -82,8 +88,6 @@ const put = (f, t) => { mkdirSync(`${out}/${f}`.replace(/\/[^/]*$/, ''), { recur
 const walk = (dir) => readdirSync(dir, { recursive: true }).map(String).filter((f) => statSync(`${dir}/${f}`).isFile() && !/(^|\/)\.git(\/|$)|^\.github|node_modules/.test(f)).sort();
 
 // Home sections, in the order chosen for this store
-const profile = existsSync(`${root}store-profile.json`) ? JSON.parse(readFileSync(`${root}store-profile.json`, 'utf8')) : {};
-const cats = (profile.categories ?? []).filter((x) => x.slug && !/^(all|frontpage|uncategorized)$/.test(x.slug)).slice(0, 4);
 const inset = parseFloat(d.radius) * (d.radius.includes('rem') ? 16 : 1) >= 8;
 const heroProducts = c.copy.heroProducts ?? [], order = [...new Set(d.sections.map((x) => ({ trust: 'facts', featured: 'products', info: 'story', spotlight: 'story', lookbook: 'look', reviews: null }[x] === undefined ? x : { trust: 'facts', featured: 'products', info: 'story', spotlight: 'story', lookbook: 'look' }[x])).filter(Boolean))];
 const stories = [...c.copy.info.map((x) => ({ heading: x.heading, text: x.body, points: x.points ?? [], product: x.slug ?? '', label: x.link?.label ?? '', link: x.link?.href ?? '' })), ...(c.copy.spotlight ? [{ heading: c.copy.spotlight.heading, text: c.copy.spotlight.body, points: [], product: c.copy.spotlight.slug, label: '', link: '', strong: true }] : []), ...(c.copy.storyHeading ? [{ heading: c.copy.storyHeading, text: c.copy.storyBody ?? '', points: [], product: heroProducts[1] ?? '', label: '', link: '' }] : [])].slice(0, 4);
@@ -91,7 +95,7 @@ const stories = [...c.copy.info.map((x) => ({ heading: x.heading, text: x.body, 
 if (facts.length && !order.includes('facts')) order.splice(order.indexOf('hero') + 1, 0, 'facts');
 if (stories.length && !order.includes('story')) order.splice(order.includes('faq') ? order.indexOf('faq') : order.length, 0, 'story');
 const toLink = (h) => (!h ? '' : ({ '/shop': links.shop, '/about': links.about, '/contact': links.contact, '/faq': links.faq, '/track': links.track, '/policies/shipping': links.shipping, '/policies/returns': links.returns, '/policies/payment': links.payment }[h] ?? (target === 'wordpress' ? h.replace(/^\/collections\/([^/?]+)/, '/product-category/$1/').replace(/^\/products\/([^/?]+)/, '/product/$1/') : h)));
-const footerLinks = [[words.store, [['Shop all', links.shop], ['About us', links.about], ['Contact', links.contact], ['Track your order', links.track], ['Questions and answers', links.faq]]], [words.policies, Object.values(site.policies).map((p) => [p.title, links[p.key]])]];
+const footerLinks = [[words.shop, [...allCats.slice(0, 5).map((x) => [catName(x), catLink(x)]), ['All products', links.shop], ...(c.copy.sizeCharts.length ? [['Size guide', links.sizes]] : [])]], [words.store, [['About us', links.about], ['Contact', links.contact], ['Track your order', links.track], ['Questions and answers', links.faq], ...c.social.map((x) => [x.label, x.url])]], [words.policies, Object.values(site.policies).map((p) => [p.title, links[p.key]])]];
 // Name only when the legal name differs from the store's name above it. Phone and email once: the question row of the "help" footer already shows them.
 const same = (x, y) => String(x ?? '').toLowerCase().replace(/[^a-z0-9]/g, '') === String(y ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const tel = k.phone && `<a href="tel:${k.phone.replace(/[^+\d]/g, '')}">${esc(k.phone)}</a>`, mail = k.email && `<a href="mailto:${esc(k.email)}">${esc(k.email)}</a>`;
@@ -107,6 +111,9 @@ const hold = () => {
   const f = `${root}.report/products.json`, seen = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null;
   if (!seen) why.push('The product texts were not checked: run npm run products, then build again');
   else if (seen.notes?.length) why.push(`${seen.notes.length} product texts still contain notes to the shop, such as "${seen.notes[0].text}" in ${seen.notes[0].product}`);
+  const g = `${root}.report/backup.json`, back = existsSync(g) ? JSON.parse(readFileSync(g, 'utf8')) : null;
+  if (back?.lost?.length) why.push(`${back.lost.length} texts or photos of the store were lost, such as ${back.lost[0].name}: ${back.lost[0].why}`);
+  if (seen?.template?.length) why.push(`${seen.template[0].count} products carry the same text: "${seen.template[0].text.slice(0, 60)}"`);
   return why;
 };
 
@@ -120,6 +127,8 @@ if (target === 'shopify') {
     let t = read(`shopify/sections/${f}`).replace('<!--VALUES-->', () => valuesHtml).replace('<!--FACTS-->', () => (factItems ? `<ul${f.startsWith('pp-') ? ' class="pp-facts"' : ''}>${factItems}</ul>` : ''));
     for (const [w, x] of Object.entries(words)) t = t.replaceAll(`__${w}__`, esc(x));
     for (const [w, x] of Object.entries(d.product)) t = t.replaceAll(`__layout_${w}__`, String(x));
+    // One chart for many products: the words in "match" are compared with the name and type of the product.
+    t = t.replace('__sizeCharts__', () => sizeCharts(c).slice(0, 4).map((x, i) => `    if guide_body == blank\n${x.match.map((m) => `      if for_chart contains ' ${m.toLowerCase().replace(/[^a-z0-9 -]/g, '')}'\n        assign guide_title = '${words.sizeGuide}'\n        assign guide_body = section.settings.chart_${i + 1}\n      endif`).join('\n')}\n    endif`).join('\n'));
     t = t.replaceAll('__sizeGuideHeadings__', sizeGuideHeadings.join('|'));
     const left = t.match(/__\w+__/); if (left) { console.error(`FIX  ${f} still contains ${left[0]}`); process.exit(1); }
     put(`sections/${f}`, t);
@@ -154,14 +163,14 @@ if (target === 'shopify') {
   };
   const home = order.flatMap((x) => make[x]?.() ?? []);
   put('templates/index.json', JSON.stringify({ sections: Object.fromEntries(home.map((x, i) => [`s${i + 1}`, x])), order: home.map((_, i) => `s${i + 1}`) }, null, 2));
-  put('templates/product.json', JSON.stringify({ sections: { main: { type: 'pp-product', settings: {} } }, order: ['main'] }, null, 2));
+  put('templates/product.json', JSON.stringify({ sections: { main: { type: 'pp-product', settings: Object.fromEntries(sizeCharts(c).slice(0, 4).map((x, i) => [`chart_${i + 1}`, x.html])) } }, order: ['main'] }, null, 2));
   const head = parse('sections/header-group.json');
   for (const x of Object.values(head.sections)) {
     if (x.type === 'announcement-bar') { x.settings = { ...x.settings, color_scheme: 'scheme-3', show_line_separator: false }; if (c.announcement) for (const b of Object.values(x.blocks ?? {})) b.settings.text = c.announcement; else x.disabled = true; }
     if (x.type === 'header') x.settings = { ...x.settings, color_scheme: d.header === 'bar' ? 'scheme-3' : 'scheme-1', menu_color_scheme: 'scheme-1', logo_position: { center: 'middle-center', stacked: 'top-center' }[d.header] ?? 'middle-left', sticky_header_type: 'always', show_line_separator: true, padding_top: 12, padding_bottom: 12, margin_bottom: 0 };
   }
   put('sections/header-group.json', JSON.stringify(head, null, 2));
-  put('sections/footer-group.json', JSON.stringify({ name: 't:sections.footer.name', type: 'footer', sections: { footer: sec('st-footer', { address, owner: c.legalName ?? '', light: d.footer !== 'statement', style: d.footer, ask }, footerLinks.map(([heading, l]) => ({ type: 'links', settings: { heading, links: l.map(([t, h]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('') } }))) }, order: ['footer'] }, null, 2));
+  put('sections/footer-group.json', JSON.stringify({ name: 't:sections.footer.name', type: 'footer', sections: { footer: sec('st-footer', { about: footerLine(c), address, owner: c.legalName ?? '', light: d.footer !== 'statement', style: d.footer, ask }, footerLinks.map(([heading, l]) => ({ type: 'links', settings: { heading, links: l.map(([t, h]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('') } }))) }, order: ['footer'] }, null, 2));
   const files = walk(out); zip(`${root}theme/store-design-shopify.zip`, files.map((f) => [f, readFileSync(`${out}/${f}`)]));
   for (const p of pages) { mkdirSync(`${root}theme/pages`, { recursive: true }); writeFileSync(`${root}theme/pages/${p.slug}.html`, p.html); }
   console.log(`BUILT ${code}  theme/store-design-shopify.zip (${files.length} files) and theme/pages (${pages.length} pages). Next: docs/shopify-dawn.md`);
@@ -177,11 +186,11 @@ if (target === 'shopify') {
   put(`${P}/store.css`, `${fontCss.join('\n')}\n${`${read('wordpress/theme.css').replaceAll('86rem', 'var(--st-width, 1376px)')}\n${read('wordpress/checkout.css')}`.replace(/VAR_([A-Z]+)/g, (m, x) => { const now = { BODY: fam(d.fonts.body), DISPLAY: fam(d.fonts.display), WEIGHT: d.displayWeight, TRACKING: d.displayTracking, CASE: d.displayCase, LINE: v.line, INK: v.ink, BG: v.bg, SURFACE: v.surface, ACCENT: v.accent, ACCENTINK: v.accentInk, HEAD: d.header === 'bar' ? v.ink : v.bg, HEADINK: d.header === 'bar' ? v.bg : v.ink, MUTED: v.muted, RADIUS: d.radius }[x], name = { BODY: 'body', DISPLAY: 'display', LINE: 'line', INK: 'ink', BG: 'bg', SURFACE: 'surface', ACCENT: 'accent', ACCENTINK: 'accent-ink', HEAD: 'head', HEADINK: 'head-ink', MUTED: 'muted', RADIUS: 'radius' }[x]; return now === undefined ? m : name ? `var(--st-${name}, ${now})` : now; })}\n${width(css('design/store.css', 'design/breakout.css'))}`);
   for (const [f, src] of [...fontFiles, ...heroAsset]) cpSync(src, `${out}/${P}/${f}`);
   put(`${P}/design.json`, JSON.stringify({
-    build: code, hold: hold(), name: c.name, description: c.description ?? c.copy.heroBody ?? '', categoryIntros: c.copy.categoryIntros ?? {}, layout: d.product, facts, contact: { phone: k.phone ?? '', email: k.email ?? '', address: k.address ?? '', hours: hourLines(k.hours).join('\n'), legal: c.legalName ?? '' }, words, sizeGuideHeadings, paymentFiles, colors: v, radius: d.radius, announcement: c.announcement, bar: d.header === 'bar',
+    build: code, hold: hold(), name: c.name, shipsFrom: c.shipping.shipsFrom ?? '', sizeCharts: sizeCharts(c).map((x) => ({ match: x.match, html: x.html })), description: c.description ?? c.copy.heroBody ?? '', categoryIntros: c.copy.categoryIntros ?? {}, layout: d.product, facts, contact: { phone: k.phone ?? '', email: k.email ?? '', address: k.address ?? '', hours: hourLines(k.hours).join('\n'), legal: c.legalName ?? '' }, words, sizeGuideHeadings, paymentFiles, colors: v, radius: d.radius, announcement: c.announcement, bar: d.header === 'bar',
     dark, styles: { categories: d.categories, products: d.featured, card: d.card, inset }, lookbook: c.copy.lookbook.slice(0, 3), colorLinks: c.copy.colors.length > 2 ? c.copy.colors.map((x) => ({ ...x, href: toLink(x.href) })) : [], colorsHeading: c.copy.colorsHeading ?? '', valuesList: c.copy.values.slice(0, 4).map((x) => ({ title: x.title, body: x.body, svg: lucide(x.icon) })),
     home: order, hero: { style: heroStyle, heading: c.copy.heroHeading, text: c.copy.heroBody ?? '', label: c.copy.heroCta ?? '', link: links.shop, products: heroProducts, asset: heroAsset.length ? 'st-hero.webp' : '', assetAlt: c.copy.heroImageAlt ?? '' },
     categories: cats.map((x) => ({ slug: x.slug, name: c.copy.categoryNames[x.slug] ?? '' })), stories: stories.map((x) => ({ ...x, link: toLink(x.link) })), faq: c.copy.faq.slice(0, 6), featured: c.copy.featuredProducts ?? [],
-    footer: { style: d.footer, ask: d.footer === 'help' ? ask : '', light: d.footer !== 'statement', address, owner: c.legalName ?? c.name, links: footerLinks }, pages: pages.map((p) => ({ ...p, html: live(p.html) })),
+    footer: { about: footerLine(c), style: d.footer, ask: d.footer === 'help' ? ask : '', light: d.footer !== 'statement', address, owner: c.legalName ?? c.name, links: footerLinks }, pages: pages.map((p) => ({ ...p, html: live(p.html) })),
   }, null, 2));
   cpSync(`${root}kit/icons`, `${out}/${P}/icons`, { recursive: true, filter: (f) => !/icons.niche/.test(f) }); cpSync(`${root}public/payments`, `${out}/${P}/payments`, { recursive: true });
   zip(`${root}theme/store-design-wordpress.zip`, walk(`${out}/${P}`).map((f) => [`${P}/${f}`, readFileSync(`${out}/${P}/${f}`)]));

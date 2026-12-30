@@ -36,10 +36,10 @@ Contact, address, shipping method, payment, in one column, with the order beside
 Four lines of address on an empty page are not a contact page. A map only when people can visit.
 
 ## Footer
-Name once. If the legal name is the same, do not repeat it. Address, then the hours, **one line for each group of days**. Phone and email once: when the question row above shows them, the address block does not. Store links, policies, payment icons.
+Name once. If the legal name is the same, do not repeat it. Address, then the hours, **one line for each group of days**. Phone and email once: when the question row above shows them, the address block does not. Then one line that says what is sold here (`description`, up to 28 words), and three columns: **Shop** (the categories, all products, size guide), **Store** (About, contact, tracking, questions, social profiles) and **Policies**. Payment icons at the end. All of it comes from the settings. A footer that holds only an address and policies sends nobody back to the products.
 
 ## About
-Who runs the store and what it sells, with two real product photos. Then a table: ships from, delivery, cost, returns, business address. No invented year, family story, team or workshop.
+Who runs the store and what it sells, with two real product photos. Two or three short paragraphs. Then what is sold, with links to the categories, and a table: address, hours, ships from, delivery, cost, returns, business address. No invented year, family story, team or workshop.
 
 ## Policies
 Short answer in a table, jump links, details: `policy-format.md`.

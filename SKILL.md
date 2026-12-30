@@ -23,7 +23,7 @@ Decide this first and write it in `store.config.json` as `target`. One config fe
 
 Do not ask which one. Say in your first message which you chose and why, and carry on.
 
-**Work through the roles in `docs/roles.md`, one after another**: reader, researcher, art director, writer, policies, pages, header and footer, home, product page, shop, SEO, tester, critic, handover. Finish one, note it in `PROGRESS.md`, start the next by yourself.
+**Work through the day in `docs/workday.md` with the roles in `docs/roles.md`, one after another**: reader, researcher, art director, writer, policies, pages, header and footer, home, product page, shop, SEO, tester, critic, handover. Finish one, note it in `PROGRESS.md`, start the next by yourself.
 
 ## What you decide and what you must ask
 
@@ -39,13 +39,18 @@ First look for the owner's facts in `store-profile.json`. If you have the owner'
 
 ## How long to work
 
-This is deep work, often several hours for one store. Quality ends it, not the clock:
-- **Done** means two things: `npm run score` prints `STOP` (95 points or more, five competitors studied, at least five real design rounds), **and** `npm run final -- URL` prints `READY TO SUBMIT` on the address you hand over.
+**This is a full working day, about twelve hours for a new store, never under seven.** You do not look for the fastest way to the end. You go through 27 stations, from the logo to the last line of the footer, then shop, products, texts, cart, every policy, contact, tracking, links, Google texts and phone. `docs/workday.md` explains it, `npm run work` leads you:
+
+- Each station has its own time (20 to 60 minutes), at least three rounds of *look, repair, look again*, and four points to prove. `npm run work -- done` refuses while something is missing, and `npm run final` refuses the store.
+- Start the next station at once, by yourself. No "shall I continue?".
+- Waiting does not count, only work does. Never write an entry for something you did not do.
+- One repair in a finished store is not a day: `npm run work -- only STATIONS --owner "his words"`.
+
+- **Done** means three things: all stations are done, `npm run score` prints `STOP` (95 points or more, five competitors studied, at least five real design rounds), **and** `npm run final -- URL` prints `READY TO SUBMIT` on the address you hand over.
 - Do not hand over a first version, and do not ask the owner "is this better?" between rounds. The score and your own review decide.
 - **Every store gets its own design.** Never repeat the look of an earlier store. `npm run designs` lists them, and the score checks it. It works for any product: clothing, lighting, furniture, flooring, tools, beauty, food. The sample products in this repository are test data, never a model for the look. Always clean, open, easy to use and trustworthy.
 - **The owner explains nothing twice.** A store link is the whole order, for every store and every kind of product. Work out the rest from these files.
 - **Cross-check before you rely on something.** Use the free sources in `docs/inspiration.md` and `docs/free-resources.md` widely. A design idea should appear in two good stores or in published research. A product fact must come from the store itself. A Google rule must come from Google's own page.
-- Do not wait or repeat work to fill time.
 - Keep `PROGRESS.md` up to date after every step: what is done, decisions, the last score, the next action. If your session or usage ends, continue from it when you start again. If you can schedule yourself, schedule the continuation.
 - Speak to the owner in between only for the one message with missing facts, or when a change needs a yes.
 
@@ -58,9 +63,12 @@ Ignore `npm audit` notices, and never run `npm audit fix --force`: it installs a
 
 **2. Read the store, and check whose it is.**
 ```bash
+npm run work                                    # opens the first station
 npm run inspect -- https://THE-STORE-LINK
+npm run backup                                  # before anybody changes a word
 npm run products
 ```
+- **Nothing the store has may get lost.** Read "Never lose what is there" in `docs/copywriting.md` before you touch a product text.
 - **Identity first:** follow `docs/identity.md` before you design. If the name, address or phone belongs to another business and there is no proof, do not use them. Go on under the working name "Store Name" on a hidden test address, and ask for the owner's own details.
 - **Compare the task with the products.** If they do not match, say so in one line and design for what the store really sells.
 - `products` saves every photo in `.screens/photos-*.png`. Look at all of them. Hide what does not belong to the product, and ask for proof of claims such as "handmade".
@@ -76,8 +84,9 @@ npm run products
 
 **5. Content.** Fill in the rest of `store.config.json` (`docs/config.md`): home, category introductions, a buying guide, FAQ, About, and the facts for the policies, payment and tracking pages. The policy pages are written from those facts; `docs/policy-format.md` shows their format and what to add by hand. Then the product page: `docs/product-page.md`. Write every missing text yourself, also for products with thin or draft texts (`products.fixes`): `docs/copywriting.md`. Leave unknown owner facts as `null` and ask for them in one message.
 
-**6. Loop.**
+**6. Loop.** Station by station (`npm run work`). After every change of texts: `npm run compare`. Links and Google texts: `docs/seo.md`.
 ```bash
+npm run compare; npm run products; npm run links -- https://STORE
 npm run test:all                                 # target astro
 npm run theme -- shopify                         # target shopify (or: wordpress), then put it in the store as a hidden draft
 npm run check:launch; npm run verify:live -- https://STORE; npm run score
@@ -115,7 +124,10 @@ A slow, broken or ugly checkout: `docs/checkout.md`.
 14. **Test it yourself.** Never ask the owner to try a menu, a button or a page for you, and never report something as fixed that you did not open again on a phone and a desktop.
 15. **Status 200 is not a test, and an unfinished check is a failed check.** If the owner says something is broken, test it before you answer.
 16. **"GO LIVE" allows the step, it does not replace the checks.** Before you connect a real domain, `npm run golive` must print `YES`. A map link, a matching domain or "the client says so" is not proof of identity (`docs/identity.md`).
-17. **Never submit with an open line.** If something in `FINAL-CHECK.md` is open, say what and why. Do not call the store finished.
+17. **Never lose the store's content.** Backup before the first change, repair the sentence and not the text, never one template for many products, `npm run compare` after every batch.
+18. **One number everywhere.** Handling, delivery, returns and hours are the same on home, product, FAQ, About and every policy. If two pages differ, ask the owner which is true.
+19. **Never estimate a measurement or a material.** Size charts and materials come from the maker or the owner, with their source.
+20. **Never submit with an open line.** If something in `FINAL-CHECK.md` is open, say what and why. Do not call the store finished.
 
 ## Saving usage
 
@@ -143,7 +155,9 @@ A slow, broken or ugly checkout: `docs/checkout.md`.
 | A hundred icons by kind of product | `docs/icons.md` |
 | Speed, SEO, accessibility and design guides by other experts | `library/README.md` |
 | Which direction for which products, and how stores stay different | `docs/niches.md` |
-| The order of work, role by role | `docs/roles.md` |
+| The working day: stations, time, rounds | `docs/workday.md` |
+| Rank Math, titles, photo descriptions, tables, broken links | `docs/seo.md` |
+| The roles and what a finished one looks like | `docs/roles.md` |
 | Product page, and how descriptions feed it | `docs/product-page.md` |
 | Headings, lists, tables and jump links on policy pages | `docs/policy-format.md` |
 | Shopify theme (Dawn) | `docs/shopify-dawn.md` |
@@ -161,4 +175,4 @@ A slow, broken or ugly checkout: `docs/checkout.md`.
 
 ## Final message
 
-In the owner's language, under 15 lines, plus the table from `FINAL-CHECK.md`: the score and number of rounds, what the design is and why, what you do better than the five competitors, the facts still needed, and the products to fix in the store. If something was skipped or could not be tested, say so.
+In the owner's language, under 15 lines, plus the table from `FINAL-CHECK.md`: the hours and stations from `npm run work -- state`, the score and number of rounds, what the design is and why, what you do better than the five competitors, the facts still needed, and the products to fix in the store. If something was skipped or could not be tested, say so.

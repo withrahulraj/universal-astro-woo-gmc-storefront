@@ -1,26 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { store, shippingLine, returnsLine, days, countryName } from '../lib/store';
-const { shipping: s, returns: r, contact: c } = store;
-// Order questions are answered from the same facts as the policies, so they can never disagree.
-const auto = [
-  s.countries.length && { q: 'Where do you ship?', a: `We ship to ${s.countries.map((x) => countryName(x).replace(/^(United|Netherlands|Philippines)/, 'the $1')).join(', ')}.${s.shipsFrom ? ` Orders ship from ${s.shipsFrom}.` : ''}` },
-  s.transitDays && { q: 'How long does delivery take?', a: `${days(s.transitDays)}${s.handlingDays ? `, after ${days(s.handlingDays)} to prepare the order` : ''}.` },
-  shippingLine() && { q: 'What does shipping cost?', a: `${shippingLine()}.` },
-  returnsLine() && { q: 'Can I return an item?', a: r.accepted ? `Yes, within ${r.windowDays} days of delivery.${r.returnShippingPaidBy ? ` ${r.returnShippingPaidBy === 'store' ? 'We' : 'You'} pay for return shipping.` : ''}` : 'All sales are final, except for damaged, faulty or wrong items.' },
-  store.payments.length && { q: 'How can I pay?', a: `${store.payments.join(', ')}.` },
-].filter((x) => !!x);
-// One answer per topic: a question the store wrote itself replaces the automatic one.
-const topics = [/where.*ship|ship.*(country|countries|outside|international)/i, /how long|when will|delivery time|arrive/i, /cost|free shipping|how much.*(ship|deliver)/i, /return|refund|send.*back/i, /\bpay\b|payment|card/i];
-const topic = (q: string) => topics.findIndex((t) => t.test(q));
-const numbers = (t: string): string[] => t.match(/\d+/g) ?? [];
-// Only when it says the same numbers. "Can I return opened boxes?" does not replace the answer with the return window.
-const said = (f: { q: string; a: string }) => store.copy.faq.some((o) => topic(o.q) >= 0 && topic(o.q) === topic(f.q) && numbers(f.a).every((n) => numbers(o.a).includes(n)));
-const items = [...store.copy.faq, ...auto.filter((f) => !said(f))];
+import { store } from '../lib/store';
+import { buildPages } from '../lib/pages.mjs';
+const { contact: c } = store;
+// Order questions are answered from the same facts as the policies, so they can never disagree. One answer per topic.
+const { faqItems, faqGroups } = buildPages(store);
+const bare = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 ---
 <BaseLayout title="Questions and answers" description={`Answers about products, delivery times, shipping costs, returns and payment at ${store.name}.`}
-  jsonLd={[{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }]}>
+  jsonLd={[{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqItems.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: bare(a) } })) }]}>
   <section class="wrap band grid gap-8 lg:grid-cols-[1fr_1.8fr]"><div><h1 class="h-lg">Questions and answers</h1>
     <p class="mt-4 text-muted">Not here? {c.email ? <a class="link" href={`mailto:${c.email}`}>{c.email}</a> : <a class="link" href="/contact">Contact us</a>}</p></div>
-    <div class="border-t border-line">{items.map((f) => <details class="qa border-b border-line"><summary class="py-4 text-lg font-medium">{f.q}</summary><p class="max-w-prose pb-5 text-muted">{f.a}</p></details>)}</div></section>
+    <div>{faqGroups.map(([h, list], i) => <div class:list={[i > 0 && 'mt-12']}>{faqGroups.length > 1 && <h2 class="h-md mb-4">{h}</h2>}<div class="border-t border-line">{list.map(([q, a]) => <details class="qa border-b border-line"><summary class="py-4 text-lg font-medium">{q}</summary><p class="prose max-w-prose pb-5 text-muted" set:html={a} /></details>)}</div></div>)}</div></section>
 </BaseLayout>

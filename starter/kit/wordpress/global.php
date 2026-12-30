@@ -18,6 +18,7 @@ function st_fields() {
 		'ship_detail'   => array( 'Shipping, second line', 'text' ),
 		'return_text'   => array( 'Returns, short', 'text' ),
 		'return_detail' => array( 'Returns, second line', 'text' ),
+		'about'         => array( 'Footer: one line about the store', 'textarea' ),
 		'ask'           => array( 'Question above the footer', 'text' ),
 		'footer'        => array( 'Footer', 'select', $as + array( 'plain' => 'Columns', 'statement' => 'Large name on dark', 'help' => 'Question first', 'center' => 'Centered', 'split' => 'Colored block' ) ),
 		'gallery'       => array( 'Product page: photos', 'select', $as + array( 'stage' => 'To the edge of the screen', 'mosaic' => 'Mosaic', 'thumbs' => 'Thumbnails', 'stack' => 'One below the other' ) ),
@@ -74,6 +75,7 @@ function st_merge( $d ) {
 			$d['facts'][ $i ]['detail'] = implode( ', ', array_filter( array( $c['phone'] ? $c['phone'] : $c['email'], $hours ) ) );
 		}
 	}
+	if ( '' !== st_set( 'about' ) ) { $d['footer']['about'] = st_set( 'about' ); }
 	if ( '' !== st_set( 'ask' ) ) { $d['words']['ask'] = st_set( 'ask' ); }
 	if ( '' !== st_set( 'footer' ) ) { $d['footer']['style'] = st_set( 'footer' ); $d['footer']['light'] = 'statement' !== st_set( 'footer' ); }
 	$reach = array_filter( array( $c['phone'] ? st_tel( $c['phone'] ) : '', $c['email'] ? st_mail( $c['email'] ) : '' ) );

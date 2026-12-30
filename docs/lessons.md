@@ -31,6 +31,16 @@ From live stores built with this repository. Read the left column before you han
 | Store name three times in the footer, hours broken in the middle of a time | Fields printed as they came | `structures.md`, Footer | You |
 | Two return policies and two tracking pages, linked from different places | Old pages stayed beside the new ones | Choose one, redirect the other | `verify:live`, Prepare |
 | Header narrower than the page, other ground color in the shop | Theme width left at 1080 | One width, one ground | `verify:live` |
+| **47 product texts of up to 1,000 words replaced by one template of 70 words** | "Clean 22 texts" was done with a loop over all products | Backup first, repair the sentence, compare after: `copywriting.md` | `compare`, the plugin, `check:launch` |
+| Name, colors, shipping and returns three times on one product page | Short text, description and page all said the same | Say every thing once | `products`; the page leaves repeats out |
+| Handling "1 to 2 days" on the home page, "1 to 3 days" in the policy, FAQ and terms | New pages beside old ones | All pages from the settings, all together | `verify:live` |
+| Shipping, payment, privacy and FAQ in the old format, returns and contact in the new one | Pages with the same address were left alone | They get the new text when the design goes live | Prepare |
+| A line of small text at the left edge above "Returns and refunds" | Search description saved as excerpt, and Flatsome prints excerpts | Fixed | You |
+| "Garments in-look and Aviator-Style finishes" in the FAQ | The word before "-look" was deleted everywhere. It decides whether the product is real leather | Ask what was there, ask the owner for the material | `verify:live`, `products` |
+| Black and tan gloves shown with the brown photo | Options without their own photo | Photo for every color, or ask | `products` |
+| Links to `/product/jacket/"` in category texts | A quotation mark in the link | Write the link again | `links` |
+| The video icon in the header opened one single video | Link copied from the browser | Social icons lead to the store's own profile | You |
+| Finished in half an hour | The aim was to finish | `workday.md` | `work`, `final` |
 | **"Checkout works, status 200"**, while the owner said it does not | Only the page was opened. The address behind it still answered with the home page | `npm run verify:checkout -- URL --quick`, then without `--quick` | `verify:checkout` |
 | Went live although the final check had stopped halfway | "The network was slow" was taken as good enough | Run it again, it goes on where it stopped | `golive`, `final` |
 | A public Google Maps page was accepted as proof of ownership | It showed the same name, address, phone and even the domain | `identity.md`: what is proof | `golive`, `check:launch` |

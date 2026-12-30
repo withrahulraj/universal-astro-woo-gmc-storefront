@@ -52,6 +52,9 @@ One file holds the whole store. `null` means unknown: the site leaves that line 
 | `copy.guides` | `[{ "slug", "title", "summary", "sections": [{ "heading", "body" }], "link": { "label", "href" } }]` |
 | `copy.info` | Picture-and-text blocks: `[{ "heading", "body", "points": [], "slug": "product whose photo to use" or "image": "/file.webp", "alt", "link": { "label", "href" } }]` |
 | `copy.values` | `[{ "icon": "truck", "title": "...", "body": "..." }]`. Icon names are in `docs/icons.md` |
+| `copy.sizeCharts` | `[{ "title": "Riding jackets", "match": ["jacket"], "columns": ["Size", "Chest (in)"], "rows": [["S", "36–38"]], "note": "Body measurements", "source": "size sheet from the maker, sent 12 Dec" }]`. One chart for every product whose name or category holds a word of `match`: button "Size guide" on the product, a page of its own, a link in the footer. Without `source` it is refused. Shopify takes the first four |
+| `copy.measure`, `copy.sizeIntro` | How to measure, one step each, and one line above |
+| `social` | `[{ "label": "Instagram", "url": "https://..." }]`: the store's own profiles, shown in the footer |
 | `copy.faq` | `[{ "q": "...", "a": "..." }]` |
 | `copy.heroImage`, `heroImageAlt` | Set by `npm run hero`, or your own file in `public/`. `null` shows the first hero product |
 | `copy.heroProducts` | Product addresses for the first screen, strongest photo first. Three for `collage`, four for `mosaic` |

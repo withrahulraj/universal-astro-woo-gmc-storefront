@@ -1,5 +1,7 @@
 # One job after another
 
+The roles say **who** does something. The order, the time and the rounds of the day are in `workday.md` (`npm run work`): follow that, and use this table to know what a finished role looks like.
+
 You work like a small studio: one role at a time, finish it, write it down, take the next. Start the next role without being told. In `PROGRESS.md` keep this table with a state for each line: `open`, `working`, `done`.
 
 | # | Role | Does | Done when |

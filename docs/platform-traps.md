@@ -35,5 +35,8 @@ Read the part for your `target` before you build, and once more before you hand 
 - Header and mobile menu are set in **Flatsome, Theme Options, Header**, apart from the desktop menu. Check both. Match them to `design.header`: `center` and `stacked` need the logo in the middle, `bar` a dark ground, `search` a search field.
 - "My account", "Lost password" and "Order received" are pages of the store too.
 - Security plugins that block the REST API also block the checkout.
+- **Excerpts are printed:** Flatsome shows the excerpt of a page above it. Search descriptions belong in Rank Math.
+- The product editor keeps few or no old versions of a text. Export the products before any change.
+- Changing texts through the REST API: send only the field you change, for one product at a time, and read it back.
 - Permalinks must not be "Plain".
 - Never edit theme files on a live store. Draft, look, yes, publish.

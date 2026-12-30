@@ -24,6 +24,9 @@ row('Product photos', p1.status === 0 && !(pr.photos ?? []).length, p1.status ? 
 step('facts, identity and texts'); run('check-launch.mjs'); const la = report('launch');
 const who = la.fix?.filter((x) => x.startsWith('IDENTITY:')) ?? [], texts = la.fix?.filter((x) => !x.startsWith('IDENTITY:'));
 row('Facts and texts', !!texts && !texts.length, texts ?? ['did not run']);
+step('nothing lost'); run('backup.mjs', 'compare'); const bk = report('backup'); row('Texts and photos of the store kept', !!bk.lost && !bk.lost.length && !bk.missing, bk.missing ? ['no backup was made before the work: npm run backup'] : (bk.lost ?? []).slice(0, 12).map((x) => `${x.name}: ${x.why}`));
+step('every link'); run('check-links.mjs', base); const lk = report('links'); row('Every link opens', lk.base === base && !lk.errors?.length, lk.errors ?? ['did not run']);
+const wk = run('work.mjs', 'state'); row('Every station worked through', wk.status === 0, wk.stdout.trim().split('\n').slice(0, 14));
 row('Whose store it is', !who.length, who);
 row('Facts only the owner knows', !la.owner?.length, la.owner ?? []);
 if (target === 'astro') {

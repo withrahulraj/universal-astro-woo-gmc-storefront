@@ -3,6 +3,7 @@
     {%- if section.settings.style == 'help' and section.settings.ask != blank -%}<div class="st-ask"><b>__ask__</b><span>{{ section.settings.ask }}</span></div>{%- endif -%}
     <div>
       <p class="st-name">{{ shop.name | escape }}</p>
+      {%- if section.settings.about != blank -%}<p class="st-about">{{ section.settings.about | escape }}</p>{%- endif -%}
       <address>{{ section.settings.address }}</address>
     </div>
     {%- for block in section.blocks -%}
@@ -29,6 +30,7 @@
   "tag": "footer",
   "enabled_on": { "groups": ["footer"] },
   "settings": [
+    { "type": "textarea", "id": "about", "label": "One line about the store" },
     { "type": "html", "id": "address", "label": "Business name, address, contact" },
     { "type": "text", "id": "owner", "label": "Name in the copyright line" },
     { "type": "select", "id": "style", "label": "Layout", "default": "plain", "options": [{ "value": "plain", "label": "Columns" }, { "value": "statement", "label": "Large name" }, { "value": "help", "label": "Question first" }, { "value": "center", "label": "Centered" }, { "value": "split", "label": "Colored block" }] },

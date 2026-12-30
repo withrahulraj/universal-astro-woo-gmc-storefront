@@ -52,6 +52,114 @@ function st_write( $post ) {
 	return $id;
 }
 
+/** The search description of a page. Not the excerpt: Flatsome prints that above the page. */
+function st_describe( $id, $text ) {
+	if ( ! $text ) { return; }
+	update_post_meta( $id, '_st_desc', $text );
+	foreach ( array( 'RANK_MATH_VERSION' => 'rank_math_description', 'WPSEO_VERSION' => '_yoast_wpseo_metadesc' ) as $plugin => $field ) {
+		if ( defined( $plugin ) && ! get_post_meta( $id, $field, true ) ) { update_post_meta( $id, $field, $text ); }
+	}
+}
+/** The page of the store that a new page is meant to replace: the same address, or the same subject under another address. */
+function st_old_pages() {
+	$made = (array) get_option( 'st_made', array() );
+	$out  = array( 'same' => array(), 'double' => array() );
+	foreach ( pp_design()['pages'] as $p ) {
+		$id = (int) ( $made[ $p['slug'] . ':new' ] ?? 0 );
+		if ( $id && get_post( $id ) ) { $out['same'][ $p['slug'] ] = $id; }
+	}
+	$kinds = array( 'returns' => '/refund|return/i', 'shipping' => '/shipping|delivery/i', 'track' => '/track/i', 'privacy' => '/privacy/i', 'terms' => '/terms/i', 'contact' => '/contact/i', 'about' => '/about/i', 'faq' => '/faq|questions/i', 'sizes' => '/siz(e|ing)/i' );
+	$ours  = array_column( pp_design()['pages'], 'slug', 'key' );
+	$skip  = array_map( 'intval', array( get_option( 'page_on_front' ), get_option( 'woocommerce_shop_page_id' ), get_option( 'woocommerce_cart_page_id' ), get_option( 'woocommerce_checkout_page_id' ), get_option( 'woocommerce_myaccount_page_id' ) ) );
+	foreach ( get_pages( array( 'post_status' => 'publish' ) ) as $page ) {
+		foreach ( $kinds as $kind => $re ) {
+			if ( isset( $ours[ $kind ] ) && ! in_array( $page->post_name, $ours, true ) && ! in_array( $page->ID, $skip, true ) && ! in_array( $page->ID, array_map( 'intval', $made ), true ) && preg_match( $re, $page->post_name ) ) {
+				$out['double'][ $page->ID ] = $ours[ $kind ];
+				break;
+			}
+		}
+	}
+	return $out;
+}
+/** Puts the new text into pages that already existed, and sends second pages about one subject to the page that stays. The old text is kept with the page. */
+function st_put_pages() {
+	$old  = st_old_pages();
+	$keep = array_map( 'intval', (array) get_option( 'st_keep', array() ) );
+	$n    = 0;
+	foreach ( $old['same'] as $slug => $new_id ) {
+		$page = get_page_by_path( $slug );
+		$new  = get_post( $new_id );
+		if ( ! $page || in_array( $page->ID, $keep, true ) || get_post_meta( $page->ID, '_st_old', true ) ) { continue; }
+		update_post_meta( $page->ID, '_st_old', wp_slash( array( 'title' => $page->post_title, 'content' => $page->post_content, 'excerpt' => $page->post_excerpt, 'template' => (string) get_page_template_slug( $page->ID ) ) ) );
+		st_write( array( 'ID' => $page->ID, 'post_type' => 'page', 'post_status' => $page->post_status, 'post_name' => $page->post_name, 'post_title' => $new->post_title, 'post_excerpt' => '', 'post_content' => $new->post_content ) );
+		update_post_meta( $page->ID, '_wp_page_template', 'default' );
+		st_describe( $page->ID, (string) get_post_meta( $new_id, '_st_desc', true ) );
+		$n++;
+	}
+	$to = array();
+	foreach ( $old['double'] as $id => $slug ) {
+		$target = get_page_by_path( $slug );
+		if ( $target && 'publish' === $target->post_status && ! in_array( $id, $keep, true ) ) { $to[ $id ] = $target->ID; }
+	}
+	update_option( 'st_redirect', $to );
+	return array( $n, count( $to ) );
+}
+function st_put_pages_back() {
+	foreach ( get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 'numberposts' => -1, 'meta_key' => '_st_old' ) ) as $page ) { // phpcs:ignore WordPress.DB.SlowDBQuery
+		$o = get_post_meta( $page->ID, '_st_old', true );
+		wp_update_post( wp_slash( array( 'ID' => $page->ID, 'post_title' => $o['title'], 'post_content' => $o['content'], 'post_excerpt' => $o['excerpt'] ) ) );
+		update_post_meta( $page->ID, '_wp_page_template', $o['template'] ? $o['template'] : 'default' );
+		delete_post_meta( $page->ID, '_st_old' );
+		delete_post_meta( $page->ID, '_st_written' );
+	}
+	delete_option( 'st_redirect' );
+}
+add_action(
+	'template_redirect',
+	function () {
+		$to = (array) get_option( 'st_redirect', array() );
+		if ( is_page() && 'live' === get_option( 'pp_mode' ) && isset( $to[ get_queried_object_id() ] ) && ! is_preview() ) {
+			$url = get_permalink( $to[ get_queried_object_id() ] );
+			if ( $url && 'publish' === get_post_status( $to[ get_queried_object_id() ] ) ) { nocache_headers(); wp_safe_redirect( $url, 301 ); exit; }
+		}
+	},
+	1
+);
+
+/** Safety net: a product or page text that suddenly becomes much shorter is kept, whoever or whatever changed it. */
+add_action(
+	'post_updated',
+	function ( $id, $after, $before ) {
+		if ( ! in_array( $after->post_type, array( 'product', 'page' ), true ) || ! empty( $GLOBALS['st_restoring'] ) ) { return; }
+		$count = function ( $p ) { return str_word_count( wp_strip_all_tags( strip_shortcodes( $p->post_excerpt . ' ' . $p->post_content ) ) ); };
+		$was   = $count( $before );
+		$known = get_post_meta( $id, '_st_longer', true );
+		if ( $was >= 80 && $count( $after ) < $was * 0.7 && ( ! $known || $was > $known['words'] ) ) {
+			update_post_meta( $id, '_st_longer', wp_slash( array( 'words' => $was, 'content' => $before->post_content, 'excerpt' => $before->post_excerpt, 'on' => gmdate( 'Y-m-d H:i' ) ) ) );
+		}
+	},
+	10,
+	3
+);
+function st_shorter() {
+	$out = array();
+	foreach ( get_posts( array( 'post_type' => array( 'product', 'page' ), 'post_status' => 'any', 'numberposts' => -1, 'meta_key' => '_st_longer' ) ) as $p ) { // phpcs:ignore WordPress.DB.SlowDBQuery
+		$x   = get_post_meta( $p->ID, '_st_longer', true );
+		$now = str_word_count( wp_strip_all_tags( strip_shortcodes( $p->post_excerpt . ' ' . $p->post_content ) ) );
+		if ( $now < $x['words'] * 0.7 ) { $out[ $p->ID ] = array( $p->post_title, $x['words'], $now, $x['on'] ); }
+	}
+	return $out;
+}
+function st_restore( $id ) {
+	$x = get_post_meta( $id, '_st_longer', true );
+	if ( ! $x ) { return false; }
+	$GLOBALS['st_restoring'] = true;
+	wp_update_post( wp_slash( array( 'ID' => $id, 'post_content' => $x['content'], 'post_excerpt' => $x['excerpt'] ) ) );
+	$GLOBALS['st_restoring'] = false;
+	delete_post_meta( $id, '_st_longer' );
+	return true;
+}
+
 /** Creates what is missing as drafts. Pages that already exist, and pages you edited, are never touched. */
 function st_prepare() {
 	$d    = pp_design();
@@ -61,27 +169,46 @@ function st_prepare() {
 		$old = get_page_by_path( $p['slug'] );
 		$sample = $old && 'publish' !== $old->post_status && preg_match( '/privacy-policy-tutorial|Suggested text:/', $old->post_content ); // WordPress's own unfinished example
 		if ( $old && ! $sample && ( $made[ $p['slug'] ] ?? 0 ) !== $old->ID ) {
-			$log[] = array( 'kept', $p['title'], 'publish' === $old->post_status ? 'A page with this address exists and was left alone. Compare it with the new text below.' : 'An unpublished page with this address exists, so the footer link would fail. Finish and publish it, or delete it and press Prepare again.', $old->ID );
+			if ( 'publish' !== $old->post_status ) {
+				$log[] = array( 'kept', $p['title'], 'An unpublished page with this address exists, so the footer link would fail. Finish and publish it, or delete it and press Prepare again.', $old->ID );
+				continue;
+			}
+			// The store has this page already. The new text waits as a draft and goes into the old page when the design goes live, so that all pages speak with one voice.
+			if ( st_is_edited( $old->ID ) ) {
+				$log[] = array( 'yours', $p['title'], 'You edited this page, so it was left alone.', $old->ID );
+				continue;
+			}
+			if ( get_post_meta( $old->ID, '_st_old', true ) ) { // Already ours: only refresh it.
+				st_write( array( 'ID' => $old->ID, 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $old->post_name, 'post_title' => $p['title'], 'post_excerpt' => '', 'post_content' => st_page_content( $p ) ) );
+				st_describe( $old->ID, $p['description'] );
+				$log[] = array( 'ready', $p['title'], '', $old->ID );
+				continue;
+			}
+			$key = $p['slug'] . ':new';
+			$new = (int) ( $made[ $key ] ?? 0 );
+			if ( $new && get_post( $new ) && st_is_edited( $new ) ) {
+				$log[] = array( 'yours', $p['title'] . ' (new text)', 'You edited the new text. It replaces the old page when the design goes live.', $new );
+				continue;
+			}
+			$new          = st_write( array( 'ID' => $new && get_post( $new ) ? $new : 0, 'post_type' => 'page', 'post_status' => 'draft', 'post_name' => $p['slug'] . '-new-text', 'post_title' => $p['title'], 'post_content' => st_page_content( $p ) ) );
+			$made[ $key ] = $new;
+			st_describe( $new, $p['description'] );
+			$log[] = array( 'new text', $p['title'], 'The store has this page already. Read both: facts that are only in the old one belong in the settings. The new text goes into the old page when the design goes live.', $new );
 			continue;
 		}
 		if ( $old && ! $sample && st_is_edited( $old->ID ) ) {
 			$log[] = array( 'yours', $p['title'], 'You edited this page, so it was left alone.', $old->ID );
 			continue;
 		}
-		$id                  = st_write( array( 'ID' => $old ? $old->ID : 0, 'post_type' => 'page', 'post_status' => $old ? $old->post_status : 'draft', 'post_name' => $p['slug'], 'post_title' => $p['title'], 'post_excerpt' => $p['description'], 'post_content' => st_page_content( $p ) ) );
+		$id                  = st_write( array( 'ID' => $old ? $old->ID : 0, 'post_type' => 'page', 'post_status' => $old ? $old->post_status : 'draft', 'post_name' => $p['slug'], 'post_title' => $p['title'], 'post_excerpt' => '', 'post_content' => st_page_content( $p ) ) );
+		st_describe( $id, $p['description'] );
 		$made[ $p['slug'] ] = $id;
 		$log[]               = array( 'ready', $p['title'], '', $id );
 	}
-	// Two pages about the same subject say two different things sooner or later. The old one is named, never touched.
-	$kinds = array( 'returns' => '/refund|return/i', 'shipping' => '/shipping|delivery/i', 'track' => '/track/i', 'privacy' => '/privacy/i', 'terms' => '/terms/i', 'contact' => '/contact/i', 'about' => '/about/i', 'faq' => '/faq|questions/i' );
-	$ours  = array_column( $d['pages'], 'slug' );
-	foreach ( get_pages( array( 'post_status' => 'publish' ) ) as $page ) {
-		foreach ( $kinds as $kind => $re ) {
-			if ( ! in_array( $page->post_name, $ours, true ) && preg_match( $re, $page->post_name ) && in_array( $kind, array_column( $d['pages'], 'key' ), true ) ) {
-				$log[] = array( 'double', $page->post_title, 'A second page about "' . $kind . '". Choose one with the owner, redirect the other, and correct the links in header, checkout and menus.', $page->ID );
-				break;
-			}
-		}
+	update_option( 'st_made', $made );
+	// Two pages about the same subject say two different things sooner or later.
+	foreach ( st_old_pages()['double'] as $id => $slug ) {
+		$log[] = array( 'double', get_the_title( $id ), 'A second page about the same subject as /' . $slug . '/. When the design is live, visitors are sent there. The page itself stays.', $id );
 	}
 	$home = $made['_home'] ?? 0;
 	$home = $home && get_post( $home ) ? $home : 0;
@@ -143,6 +270,7 @@ function st_go_live() {
 			$old['published'][] = $id;
 		}
 	}
+	st_put_pages();
 	if ( 'flatsome' === get_template() ) {
 		$mods = get_theme_mods();
 		foreach ( st_flatsome_options( 'store-design-footer' ) as $k => $v ) {
@@ -185,6 +313,7 @@ function st_take_back() {
 	foreach ( $old['published'] as $id ) {
 		wp_update_post( array( 'ID' => $id, 'post_status' => 'draft' ) );
 	}
+	st_put_pages_back();
 	update_option( 'pp_mode', 'preview' );
 	delete_option( 'st_backup' );
 	return 'The old store is back. The new design is kept as drafts.';
@@ -200,6 +329,12 @@ function st_admin_page() {
 		if ( 'prepare' === $do ) { $log = st_prepare(); $note = 'Prepared. Visitors see no change yet.'; }
 		if ( 'live' === $do ) { $note = st_go_live(); }
 		if ( 'back' === $do ) { $note = st_take_back(); }
+		if ( 'keep' === $do ) { update_option( 'st_keep', array_map( 'absint', (array) ( $_POST['st_keep'] ?? array() ) ) ); $note = 'Saved.'; }
+		if ( 'pages' === $do && 'live' === get_option( 'pp_mode' ) ) {
+			$x    = empty( pp_design()['hold'] ) ? st_put_pages() : null;
+			$note = $x ? sprintf( '%d pages have the new text, %d second pages lead to the page that stays.', $x[0], $x[1] ) : 'Not done. ' . implode( ' ', pp_design()['hold'] );
+		}
+		if ( 'restore' === $do ) { $n = 0; foreach ( array_map( 'absint', (array) ( $_POST['st_ids'] ?? array() ) ) as $id ) { $n += st_restore( $id ) ? 1 : 0; } $note = $n . ' texts are back as they were.'; }
 		if ( 'builder' === $do ) { update_option( 'pp_mode', 'builder' ); $note = 'Product pages now follow the product layout chosen in Flatsome > Theme Options > WooCommerce > Product page.'; }
 	}
 	$made    = (array) get_option( 'st_made', array() );
@@ -210,7 +345,7 @@ function st_admin_page() {
 	if ( $note ) {
 		echo '<div class="notice notice-info"><p>' . esc_html( $note ) . '</p></div>';
 	}
-	echo '<p>Visitors now see: <strong>' . ( 'live' === $mode ? 'the new design' : 'the old store' ) . '</strong>. Theme: ' . esc_html( get_template() ) . '</p><h2>1. Prepare</h2><p>Creates the home page and the information pages as drafts. Existing pages are not changed.</p>';
+	echo '<p>Visitors now see: <strong>' . ( 'live' === $mode ? 'the new design' : 'the old store' ) . '</strong>. Theme: ' . esc_html( get_template() ) . '</p><h2>1. Prepare</h2><p>Creates the home page and the information pages as drafts. Existing pages stay as they are until the design goes live.</p>';
 	$button( 'prepare', 'Prepare', 'button-primary' );
 	if ( $log ) {
 		echo '<table class="widefat striped" style="max-width:60rem"><tbody>';
@@ -218,6 +353,25 @@ function st_admin_page() {
 			echo '<tr><td>' . esc_html( $l[0] ) . '</td><td>' . esc_html( $l[1] ) . '</td><td>' . esc_html( $l[2] ) . '</td><td><a href="' . esc_url( add_query_arg( 'pp_preview', 1, 'publish' === get_post_status( $l[3] ) ? get_permalink( $l[3] ) : get_preview_post_link( $l[3] ) ) ) . '">Look</a> | <a href="' . esc_url( (string) get_edit_post_link( $l[3] ) ) . '">Edit</a></td></tr>';
 		}
 		echo '</tbody></table>';
+	}
+	$short = st_shorter();
+	if ( $short ) {
+		echo '<div class="notice notice-error inline" style="max-width:58rem"><p><strong>' . count( $short ) . ' texts became much shorter.</strong> The longer text was kept. Choose which ones come back.</p><form method="post">';
+		wp_nonce_field( 'st_design' );
+		foreach ( $short as $id => $x ) { echo '<label style="display:block"><input type="checkbox" name="st_ids[]" value="' . (int) $id . '" checked> ' . esc_html( sprintf( '%s: %d words, now %d (%s)', $x[0], $x[1], $x[2], $x[3] ) ) . '</label>'; }
+		echo '<p><button class="button button-primary" name="st_do" value="restore">Bring the longer texts back</button></p></form></div>';
+	}
+	$pages = st_old_pages();
+	$rows  = array();
+	foreach ( $pages['same'] as $slug => $new ) { $p = get_page_by_path( $slug ); if ( $p && ! get_post_meta( $p->ID, '_st_old', true ) ) { $rows[ $p->ID ] = array( $p->post_title, 'gets the new text', $new ); } }
+	foreach ( $pages['double'] as $id => $slug ) { $rows[ $id ] = array( get_the_title( $id ), 'leads to /' . $slug . '/', 0 ); }
+	if ( $rows ) {
+		$keep = array_map( 'intval', (array) get_option( 'st_keep', array() ) );
+		echo '<h2>Pages the store had before</h2><p>When the design goes live, these change as shown. The old text is kept with the page, and "Take back" restores it. Tick a page to leave it as it is.</p><form method="post">';
+		wp_nonce_field( 'st_design' );
+		foreach ( $rows as $id => $r ) { echo '<label style="display:block"><input type="checkbox" name="st_keep[]" value="' . (int) $id . '"' . checked( in_array( (int) $id, $keep, true ), true, false ) . '> leave "' . esc_html( $r[0] ) . '" as it is (otherwise it ' . esc_html( $r[1] ) . ')</label>'; }
+		echo '<p><button class="button" name="st_do" value="keep">Save this choice</button></p></form>';
+		if ( 'live' === $mode ) { $button( 'pages', 'The design is live already: change these pages now', 'button-primary' ); }
 	}
 	echo '<h2>2. Look</h2><p>Only shop managers can open these.</p><p>';
 	if ( ! empty( $made['_home'] ) ) {

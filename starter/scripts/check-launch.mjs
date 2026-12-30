@@ -40,6 +40,23 @@ else {
   const claims = seen.claims.filter((x) => !proven.includes(x.claim));
   if (claims.length) owner.push(`whether these claims are true, and how they know: ${claims.map((x) => `"${x.claim}"`).join(', ')}. True ones go in products.provenClaims. The others leave your texts, and the owner corrects the product names`);
 }
+if (seen) {
+  const say = (l, f, m) => l?.length && f.push(`${l.length} ${m(l)}`);
+  say(seen.poor, fix, (l) => `products have a text that says almost nothing about the product, such as ${l[0].product} (${l[0].real} useful words). Write them from the facts of the store (docs/copywriting.md)`);
+  say(seen.template, fix, (l) => `sentences stand under many products, such as "${l[0].text.slice(0, 70)}" under ${l[0].count}. Write every product its own text`);
+  say(seen.colors, owner, (l) => `products show a wrong photo for some colors: ${l.slice(0, 4).map((x) => `${x.product} (${x.without.join(', ')})`).join('; ')}. Which photos belong to them, or are these colors not for sale?`);
+  say(seen.noChart, owner, (l) => `products are sold by size without measurements: ${l.slice(0, 4).join('; ')}. Send the size chart of the maker (chest, length, sleeve, waist)`);
+}
+// Nothing the store had may get lost
+const kept = existsSync(`${root}.report/backup.json`) ? JSON.parse(readFileSync(`${root}.report/backup.json`, 'utf8')) : null;
+if (!existsSync(`${root}backup`)) fix.push('no backup of the store: run npm run backup before any text is changed');
+else if (!kept) fix.push('nobody checked whether texts or photos were lost: run npm run compare');
+else if (kept.lost.length) fix.push(`${kept.lost.length} texts or photos of the store were lost, such as ${kept.lost[0].name}: ${kept.lost[0].why}. Bring them back (npm run compare says how)`);
+for (const x of c.copy.sizeCharts) { if (!x.source || x.source.length < 8) fix.push(`copy.sizeCharts "${x.title}" has no source. Only measurements from the maker or the owner count, never an estimate`); if (!x.match?.length || x.rows?.some((r) => r.length !== x.columns.length)) fix.push(`copy.sizeCharts "${x.title}": "match" is empty, or a row has another number of cells than "columns"`); }
+const service = c.copy.about.join(' ').match(/business days|return shipping|restocking|\b\d{1,2}(?::\d\d)? ?(?:AM|PM)\b/i);
+if (service) fix.push(`copy.about lists "${service[0]}". Hours, delivery and returns stand in the table below it by themselves. About tells what is sold, for whom, and who helps`);
+if (c.copy.about.some((x) => x.split(/\s+/).length > 75)) fix.push('copy.about has a paragraph of more than 75 words. Make it two or three');
+if (c.locale === 'en-US' && /\bcolour|\bgrey\b/i.test(JSON.stringify(c.copy))) fix.push('the text uses British spelling (colour, grey) in a US store: color, gray');
 if (c.products.hidePhotos.length && (c.target ?? 'astro') !== 'astro') warn.push('products.hidePhotos works only in the Astro storefront. In a Shopify or WordPress design, show the owner the list and remove the photos from the gallery after a yes.');
 if (c.siteUrl !== c.wooUrl && c.siteUrl.replace('://www.', '://') === c.wooUrl.replace('://www.', '://')) fix.push('siteUrl and wooUrl are the same store, once with www and once without. Write both the same, the way WordPress has it under Settings > General. Two spellings break the checkout (docs/checkout.md)');
 for (const u of ['siteUrl', 'wooUrl']) if (!/^https:\/\/[^/]+$/.test(c[u]) || /example\.com/.test(c[u])) fix.push(`${u} must be a real https origin with no trailing path, got ${c[u]}`);

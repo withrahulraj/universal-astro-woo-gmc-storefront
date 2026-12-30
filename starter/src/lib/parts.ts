@@ -1,4 +1,5 @@
 import { safeHtml, plain } from './woocommerce';
+import { fresh, wordCount, type Known } from './fresh.mjs';
 
 export interface Part { title: string; html: string }
 const GUIDE = /size guide|size chart|sizing|how to measure/i;
@@ -15,7 +16,7 @@ export function tidy(raw: string) {
   return /<div[^>]*class="[^"]*\b(?:row|col|columns|elementor|wp-block-columns)/i.test(html) ? html : html.replace(/<\/?(?:div|section|article|nav)\b[^>]*>/gi, '');
 }
 /** Splits a product description by its headings: the hook next to the price, the lead and highlights as the story, the rest as parts. */
-export function toParts(raw: string, short: string, name: string) {
+export function toParts(raw: string, short: string, name: string, known: Known = {}) {
   const html = safeHtml(tidy(raw)).trim();
   const same = (a: string, b: string) => plain(a).toLowerCase().replace(/\W+/g, '') === plain(b).toLowerCase().replace(/\W+/g, '');
   let intro = html, high: Part | null = null;
@@ -41,6 +42,11 @@ export function toParts(raw: string, short: string, name: string) {
     lead = paras.join('');
     intro = '';
   }
+  // Name, choices, shipping and returns stand on the page already. What only repeats them is left out.
+  const o = { name, ...known, said: new Set<string>() };
+  hook = fresh(hook, o); lead = fresh(lead, o);
+  if (!hook && lead) { const all = lead.match(/<(p|ul|ol)\b[\s\S]*?<\/\1>/gi) ?? [lead]; hook = all.shift()!; lead = all.join(''); }
+  if (wordCount(lead) < 8) { hook += lead; lead = ''; }
   return { hook, lead, high, parts: intro ? [{ title: 'Product details', html: intro }, ...parts] : parts, guide: parts.find((p) => GUIDE.test(p.title)) ?? null };
 }
 /** "Wool Scarf – 76 x 27 inches" becomes a name and a quieter second line. */

@@ -67,6 +67,57 @@
     assign intro = ''
   endif
 
+  assign hook_kept = ''
+  assign lead_kept = ''
+  assign low_name = product.title | downcase | strip
+  for side in (1..2)
+    if side == 1
+      assign rows = hook | split: '</p>'
+    else
+      assign rows = lead | split: '</p>'
+    endif
+    for row in rows
+      assign plain_row = row | strip_html | strip | downcase
+      assign skip = false
+      if plain_row == blank or plain_row == low_name
+        assign skip = true
+      endif
+      if plain_row contains 'free' and plain_row contains 'shipping' and plain_row.size < 220
+        assign skip = true
+      endif
+      if plain_row contains 'business days' and plain_row.size < 320
+        assign skip = true
+      endif
+      for option in product.options_with_values
+        assign label = option.name | downcase | append: ':'
+        assign start = plain_row | slice: 0, label.size
+        if start == label
+          assign skip = true
+        endif
+      endfor
+      if side == 2 and hook_kept contains plain_row
+        assign skip = true
+      endif
+      unless skip
+        if side == 1
+          assign hook_kept = hook_kept | append: row | append: '</p>'
+        else
+          assign lead_kept = lead_kept | append: row | append: '</p>'
+        endif
+      endunless
+    endfor
+  endfor
+  if hook contains '</p>'
+    assign hook = hook_kept
+  endif
+  if lead contains '</p>'
+    assign lead = lead_kept
+  endif
+  if hook == blank and lead != blank
+    assign hook = lead | split: '</p>' | first | append: '</p>'
+    assign lead = lead | remove_first: hook | strip
+  endif
+
   assign high_title = ''
   assign high_body = ''
   assign guide_title = ''
@@ -97,6 +148,10 @@
       endif
     endfor
   endfor
+  if guide_body == blank
+    assign for_chart = product.title | append: ' ' | append: product.type | downcase | prepend: ' '
+__sizeCharts__
+  endif
   unless section.settings.highlights
     assign first_part = 1
     assign high_body = ''
@@ -380,7 +435,11 @@
     { "type": "checkbox", "id": "highlights", "label": "Show the first list as highlights", "default": __layout_highlights__ },
     { "type": "checkbox", "id": "buy_now", "label": "Show the buy now button", "default": true },
     { "type": "checkbox", "id": "payments", "label": "Show payment icons", "default": true },
-    { "type": "checkbox", "id": "related", "label": "Show related products", "default": __layout_related__ }
+    { "type": "checkbox", "id": "related", "label": "Show related products", "default": __layout_related__ },
+    { "type": "html", "id": "chart_1", "label": "Size chart 1", "info": "Shown on products whose name or type fits. A size guide in the description comes first." },
+    { "type": "html", "id": "chart_2", "label": "Size chart 2", "info": "Shown on products whose name or type fits. A size guide in the description comes first." },
+    { "type": "html", "id": "chart_3", "label": "Size chart 3", "info": "Shown on products whose name or type fits. A size guide in the description comes first." },
+    { "type": "html", "id": "chart_4", "label": "Size chart 4", "info": "Shown on products whose name or type fits. A size guide in the description comes first." }
   ],
   "blocks": [{ "type": "@app" }]
 }

@@ -32,6 +32,8 @@ export interface StoreConfig {
     lookbook: { slug: string; caption: string; photo?: number }[]; colorsHeading: string | null; colors: { name: string; hex: string; href: string; slug?: string }[];
     info: { heading: string; body: string; points?: string[]; slug?: string; image?: string; alt?: string; link?: { label: string; href: string } }[];
     values: { icon: string; title: string; body: string }[]; about: string[]; faq: { q: string; a: string }[]; categoryIntros: Record<string, string>;
+    /** Measurements from the maker or the owner, never estimated. source says where they come from. */
+    sizeCharts: { title: string; match: string[]; columns: string[]; rows: string[][]; note?: string; source: string }[]; sizeIntro: string | null; measure: string[];
     guides: { slug: string; title: string; summary: string; sections: { heading: string; body: string }[]; link?: { label: string; href: string } }[];
   };
   design: {
@@ -61,7 +63,7 @@ export const ONE_DOMAIN = !SHOPIFY && bare(SITE) === bare(store.wooUrl);
 /** Short menu label for a category whose WooCommerce name is long. */
 export const categoryName = (c: { slug: string; name: string }) => store.copy.categoryNames[c.slug] ?? c.name;
 
-/** Better product text that the agent wrote from facts of this store: products.fixes. See docs/fill-gaps.md */
+/** Better product text that the agent wrote from facts of this store: products.fixes. See docs/copywriting.md */
 export const fixOf = (slug: string) => store.products.fixes[slug];
 /** Photos that do not belong to the product (products.hidePhotos) stay out of the pages, the product data and the feed. */
 export const showPhoto = (i: { src: string }) => !store.products.hidePhotos.some((x) => x && i.src.includes(x));

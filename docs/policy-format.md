@@ -50,9 +50,19 @@ Google asks that a return policy also covers a change of mind, states the time f
 
 If the store runs analytics, ads, reviews apps or email marketing, the privacy page must name what they collect. Look at the installed apps or plugins and add a section. The owner should have privacy and terms checked against the law where they sell.
 
+## A store that already has these pages
+
+Two formats side by side look like two shops, and two numbers are worse: a home page that says 1 to 2 days and a policy that says 1 to 3 is something Google can treat as misrepresentation.
+
+1. Read the old pages first. A fact that stands only there goes into the settings (`notes`, `nonReturnable`, `cancelHours` and so on).
+2. Two different numbers: **ask the owner which one is true.** Do not choose.
+3. **All pages change together**, or none. In WordPress, Prepare writes the new text beside the old page, and going live puts it in, keeps the old text, and sends second pages such as `/about-us/` to the page that stays.
+4. About is not a place for the policies. Two or three short paragraphs about what is sold and for whom; address, hours, delivery and returns stand in the table below by themselves.
+5. Questions open on a tap, sorted by subject. A question printed as ordinary text is a wall.
+
 ## Checked by machine
 
-`npm run verify:live` opens every information page and reports: fewer than four subheadings, no list or table, a paragraph over 75 words, return steps that are not numbered, delivery times outside a table, jump links without a target, bold text used as a heading, placeholder text, and no way to make contact. Fix and run again until none is left.
+`npm run verify:live` opens every information page and reports: fewer than four subheadings, no list or table, a paragraph over 75 words, return steps that are not numbered, delivery times outside a table, jump links without a target, bold text used as a heading, placeholder text, no way to make contact, questions without a heading, a page without subheadings, a torn sentence, and **another delivery time than on the other pages**. Fix and run again until none is left.
 
 ## Free models to learn from
 

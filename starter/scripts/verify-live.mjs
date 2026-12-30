@@ -7,17 +7,18 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { accessFaults } from './access.mjs';
 import { faintText } from './contrast.mjs';
 import { buildId, readConfig, root, saveReport } from './lib.mjs';
-import { formatProblems } from '../src/lib/page-format.mjs';
+import { formatProblems, timesIn } from '../src/lib/page-format.mjs';
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const start = new URL(process.argv[2]), base = start.origin, extra = arg('--with');
 let chromium; try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { console.log('SKIPPED: Playwright is not installed. See docs/score.md, "Without Playwright".'); process.exit(3); }
 const audit = readFileSync(new URL('./audit-page.js', import.meta.url), 'utf8'), c = readConfig();
 mkdirSync(`${root}.screens`, { recursive: true });
+const times = { handling: new Map(), transit: new Map() };
 const links = [], buttons = [], seo = [], owner = [], pages = {}, withoutIntro = [];
 const browser = await chromium.launch();
 const add = (list, m) => { if (!list.includes(m)) list.push(m); }, faint = new Map();
 const url = (p) => { const u = new URL(p, base); if (extra) for (const [k, v] of new URLSearchParams(extra)) u.searchParams.set(k, v); return u.href; };
-const kinds = { shipping: /shipping|delivery/i, returns: /refund|return/i, payment: /payment|billing/i, privacy: /privacy/i, terms: /terms/i, contact: /contact/i, about: /about/i, faq: /faq|question/i, track: /track/i };
+const kinds = { shipping: /shipping|delivery/i, returns: /refund|return/i, payment: /payment|billing/i, privacy: /privacy/i, terms: /terms/i, contact: /contact/i, about: /about/i, faq: /faq|question/i, track: /track/i, sizes: /siz(?:e|ing)-/i };
 let plan = [];
 for (const [device, viewport] of [['desktop', { width: 1440, height: 900 }], ['phone', { width: 390, height: 844 }]]) {
   const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce', ...(arg('--login') ? { storageState: arg('--login') } : {}), ...(device === 'phone' ? { hasTouch: true } : {}) });
@@ -38,7 +39,7 @@ for (const [device, viewport] of [['desktop', { width: 1440, height: 900 }], ['p
     const own = [...new Set(all.map((x) => x[1]).filter((h) => h.startsWith(base)).map((h) => new URL(h).pathname))].filter((p) => !/\/(cart|checkout|account|my-account|wp-admin|wp-login|category|tag|author|feed|blogs|hello-world|\d{4})(\/|$)/.test(p));
     const is = (re) => own.filter((p) => re.test(p));
     plan = [...new Set([...is(/\/(collections|product-category|shop)(\/|$)/).slice(0, 4), ...is(/\/products?\/[^/]+/).slice(0, 5), ...is(/\/(policies|pages)\/|\/[^/]+\/?$/).filter((p) => p !== '/')])].slice(0, 40);
-    for (const [kind, re] of Object.entries(kinds)) if (!own.some((p) => re.test(p))) add(links, `the home page has no link to a ${kind} page (header or footer)`);
+    for (const [kind, re] of Object.entries(kinds)) if (kind !== 'sizes' && !own.some((p) => re.test(p))) add(links, `the home page has no link to a ${kind} page (header or footer)`);
     // Two pages about one subject: sooner or later they promise different things.
     const found = [...own]; for (const x of ['refund-return-policy', 'refund_returns', 'refund-policy', 'return-policy', 'returns', 'shipping-delivery', 'shipping-returns', 'track-order', 'track-your-order', 'order-tracking', 'terms-and-conditions', 'terms-conditions', 'contact-us', 'about-us', 'faqs']) if (!found.some((p) => p.replace(/^\/pages/, '').replaceAll('/', '') === x)) { const r = await fetch(`${base}/${x}/`, { redirect: 'manual' }).catch(() => null); if (r?.status === 200) found.push(`/${x}/`); }
     for (const [kind, re] of Object.entries(kinds)) { const twins = [...new Set(found.filter((p) => !/\/(products?|product-category|collections|guides|blogs?)\//.test(p) && re.test(p.split('/').filter(Boolean).pop() ?? '')).map((p) => p.replace(/\/$/, '')))]; if (twins.length > 1 && kind !== 'payment') add(links, `${twins.length} pages about ${kind}: ${twins.join(', ')}. Keep one, redirect the other, correct every link`); }
@@ -61,7 +62,7 @@ for (const [device, viewport] of [['desktop', { width: 1440, height: 900 }], ['p
       const main = document.querySelector('main') ?? document.body, seen = (e) => e.checkVisibility?.() ?? true;
       const text = (main.querySelector('.st-page, .shopify-policy__body, .rte, .entry-content, .page-inner') ?? main).cloneNode(true); text.querySelectorAll('footer, header, script, style, .st-foot').forEach((x) => x.remove());
       return { h1: [...document.querySelectorAll('h1')].filter(seen).length, title: document.title, desc: document.querySelector('meta[name=description]')?.content ?? '', wide: document.documentElement.scrollWidth - innerWidth, html: text.innerHTML,
-        broken: [...document.images].filter((i) => seen(i) && i.complete && !i.naturalWidth && i.src).map((i) => i.src.split('/').pop()).slice(0, 3), noalt: [...main.querySelectorAll('img:not([alt])')].length, dead: [...main.querySelectorAll('a')].filter((a) => ['#', '', null].includes(a.getAttribute('href')) && seen(a) && a.textContent.trim()).map((a) => a.textContent.trim().slice(0, 40)).slice(0, 3),
+        broken: [...document.images].filter((i) => seen(i) && i.complete && !i.naturalWidth && i.src).map((i) => i.src.split('/').pop()).slice(0, 3), noalt: [...main.querySelectorAll('img:not([alt])')].length, dead: [...main.querySelectorAll('a')].filter((a) => ['#', '', null].includes(a.getAttribute('href')) && seen(a) && a.textContent.trim() && !a.matches('.reset_variations, [role=button], [data-toggle], [data-open]')).map((a) => a.textContent.trim().slice(0, 40)).slice(0, 3),
         ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent).join(' '), price: main.querySelector('[data-pp-price], .price')?.textContent.trim() ?? '' };
     });
     if (device === 'desktop') for (const x of await accessFaults(page)) faint.set(x, new Set([...(faint.get(x) ?? []), p]));
@@ -77,6 +78,8 @@ for (const [device, viewport] of [['desktop', { width: 1440, height: 900 }], ['p
       if (f.desc.length < 50) add(seo, `${p}: search description is missing or short (set it in the page's SEO fields)`);
       if (f.noalt) add(seo, `${p}: ${f.noalt} photos without an alt text`);
       if (isProduct && !/"@type"\s*:\s*"Product/.test(f.ld)) add(seo, `${p}: no product data for Google`);
+      const t = timesIn(f.html); for (const k of ['handling', 'transit']) for (const x of t[k]) times[k].set(x, [...new Set([...(times[k].get(x) ?? []), p])]);
+      if (/\bcolour|\bgrey\b/i.test(f.html.replace(/<[^>]+>/g, ' ')) && c.locale === 'en-US') add(seo, `${p}: British spelling (colour, grey) in a US store`);
       if (kind && !isProduct) for (const x of formatProblems(kind, f.html)) add(links, `${p}: ${x}`);
     }
     if (isProduct && device === 'desktop') {
@@ -89,7 +92,7 @@ for (const [device, viewport] of [['desktop', { width: 1440, height: 900 }], ['p
       if (device === 'phone') { const top = await page.locator('[data-pp-price], .price').first().evaluate((e) => e.getBoundingClientRect().top + scrollY).catch(() => 0); if (top > 1000) add(buttons, `phone ${p}: the price is ${Math.round(top)}px down the page`); }
       const radios = page.locator('.pp input[type=radio], .pp .pp-pill[aria-pressed], .pp .variable-item:not(.disabled)');
       const groups = page.locator('.pp-option, .pp table.variations tr, .pp .variations .pp-row');
-      if (await radios.count()) for (let g = 0; g < Math.max(1, await groups.count()); g++) { const inGroup = (await groups.count()) ? groups.nth(g).locator('input[type=radio], .pp-pill[aria-pressed], .variable-item:not(.disabled)') : radios; const n = await inGroup.count(); for (let i = 0; i < n; i++) { const o = inGroup.nth(i); if (!/is-off/.test((await o.evaluate((e) => (e.closest('.pp-pill') ?? e).className)) ?? '')) { await o.click({ force: true }).catch(() => {}); break; } } }
+      if (await radios.count()) for (let g = 0; g < Math.max(1, await groups.count()); g++) { const inGroup = (await groups.count()) ? groups.nth(g).locator('input[type=radio], .pp-pill[aria-pressed], .variable-item:not(.disabled)') : radios; const n = await inGroup.count(); for (let i = 0; i < n; i++) { const o = inGroup.nth(i); if ((await o.getAttribute('aria-pressed')) === 'true' || (await o.isChecked().catch(() => false))) break; if (!/is-off/.test((await o.evaluate((e) => (e.closest('.pp-pill') ?? e).className)) ?? '')) { await o.click({ force: true }).catch(() => {}); break; } } }
       await page.waitForTimeout(500);
       if (!(await main.count())) { if (!/out of stock|sold out/i.test(await page.locator('.pp-buy, main').first().innerText())) add(buttons, `${p}: no Add to cart button`); }
       else if (await main.isEnabled() && !(await main.evaluate((e) => /disabled/.test(e.className)))) {
@@ -105,6 +108,11 @@ for (const [device, viewport] of [['desktop', { width: 1440, height: 900 }], ['p
   await ctx.close();
 }
 await browser.close();
+// One time on every page, and the one from the settings.
+for (const [k, want] of [['handling', c.shipping.handlingDays], ['transit', c.shipping.transitDays]]) {
+  const right = want && `${want.min}-${want.max}`, wrong = [...times[k]].filter(([x]) => right && x !== right);
+  if (times[k].size > 1 || wrong.length) add(links, `${k} time: ${[...times[k]].map(([x, on]) => `${x} days on ${on.slice(0, 4).join(', ')}`).join('; ')}${right ? `. The settings say ${right}` : ''}. Every page must say the same, Google compares them`);
+}
 // The same fault in a header or footer counts once, not for each page.
 for (const [x, on] of faint) add(buttons, `${[...on][0]}: ${x}${on.size > 1 ? ` (on ${on.size} pages)` : ''}`);
 const err404 = await fetch(`${base}/no-such-page-xyz`).then((r) => r.status).catch(() => 0); if (err404 !== 404) add(links, `a page that does not exist answers ${err404}, must be 404`);

@@ -9,5 +9,7 @@ node_modules/
 store-profile.json
 .report/
 theme/
+backup/
+WORK.json
 .dawn/
 .preview-key

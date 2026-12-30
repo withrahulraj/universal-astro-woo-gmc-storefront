@@ -43,7 +43,10 @@
     "values": [],
     "about": [],
     "faq": [],
-    "guides": []
+    "guides": [],
+    "sizeCharts": [],
+    "sizeIntro": null,
+    "measure": []
   },
   "design": {
     "photos": "cover",

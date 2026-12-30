@@ -8,9 +8,9 @@ export const days = (r) => (!r ? null : r.min === r.max ? `${r.min} business ${r
 
 /** Page addresses per platform. */
 export const LINKS = {
-  astro: { shipping: '/policies/shipping', returns: '/policies/returns', payment: '/policies/payment', privacy: '/policies/privacy', terms: '/policies/terms', contact: '/contact', track: '/track', faq: '/faq', about: '/about', shop: '/shop' },
-  shopify: { shipping: '/policies/shipping-policy', returns: '/policies/refund-policy', payment: '/pages/payment-policy', privacy: '/policies/privacy-policy', terms: '/policies/terms-of-service', contact: '/pages/contact', track: '/pages/track-your-order', faq: '/pages/faq', about: '/pages/about', shop: '/collections/all' },
-  wordpress: { shipping: '/shipping-policy/', returns: '/returns-and-refunds/', payment: '/payment-policy/', privacy: '/privacy-policy/', terms: '/terms-of-service/', contact: '/contact/', track: '/track-your-order/', faq: '/faq/', about: '/about/', shop: '/shop/' },
+  astro: { shipping: '/policies/shipping', returns: '/policies/returns', payment: '/policies/payment', privacy: '/policies/privacy', terms: '/policies/terms', contact: '/contact', track: '/track', faq: '/faq', about: '/about', shop: '/shop', sizes: '/size-guide' },
+  shopify: { shipping: '/policies/shipping-policy', returns: '/policies/refund-policy', payment: '/pages/payment-policy', privacy: '/policies/privacy-policy', terms: '/policies/terms-of-service', contact: '/pages/contact', track: '/pages/track-your-order', faq: '/pages/faq', about: '/pages/about', shop: '/collections/all', sizes: '/pages/size-guide' },
+  wordpress: { shipping: '/shipping-policy/', returns: '/returns-and-refunds/', payment: '/payment-policy/', privacy: '/privacy-policy/', terms: '/terms-of-service/', contact: '/contact/', track: '/track-your-order/', faq: '/faq/', about: '/about/', shop: '/shop/', sizes: '/size-guide/' },
 };
 export const TRACKERS = {
   usps: ['USPS', 'https://tools.usps.com/go/TrackConfirmAction'], ups: ['UPS', 'https://www.ups.com/track'], fedex: ['FedEx', 'https://www.fedex.com/fedextrack/'], dhl: ['DHL', 'https://www.dhl.com/global-en/home/tracking.html'],
@@ -22,6 +22,17 @@ const ul = (items) => `<ul>${items.filter(Boolean).map((x) => `<li>${x}</li>`).j
 const ol = (items) => `<ol>${items.filter(Boolean).map((x) => `<li>${x}</li>`).join('')}</ol>`;
 const table = (rows) => `<table><tbody>${rows.filter(Boolean).map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table>`;
 const link = (href, text) => `<a href="${href}">${text}</a>`;
+
+/** One line in the footer that says what is sold here. The description when it is short enough, otherwise the tagline. */
+export const footerLine = (store) => { const d = (store.description ?? '').trim(); return d && d.split(/\s+/).length <= 28 ? d : store.tagline ?? ''; };
+/** Size charts the owner or the maker gave (copy.sizeCharts), as HTML. One chart serves every product whose name or category holds one of its words. */
+export const sizeCharts = (store) => (store.copy.sizeCharts ?? []).map((c) => ({
+  title: c.title, match: c.match ?? [], id: slugify(c.title),
+  html: `<div class="st-scroll"><table><thead><tr>${c.columns.map((x) => `<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${c.rows.map((r) => `<tr>${r.map((x, i) => (i ? `<td>${esc(x)}</td>` : `<th scope="row">${esc(x)}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>${c.note ? `<p>${esc(c.note)}</p>` : ''}`,
+}));
+// One answer per topic: a question the store wrote itself replaces the automatic one, when it says the same numbers.
+const TOPICS = [/where.*ship|ship.*(country|countries|outside|international)/i, /how long|when will|delivery time|arrive/i, /cost|free shipping|how much.*(ship|deliver)/i, /return|refund|send.*back/i, /\bpay\b|payment|card/i];
+const topicOf = (q) => TOPICS.findIndex((t) => t.test(q)), digitsIn = (t) => String(t).replace(/<[^>]+>/g, '').match(/\d+/g) ?? [];
 
 export function buildPages(store, links = LINKS.astro) {
   const { shipping: s, returns: r, contact: c, tracking: t = { carriers: [], statusUrl: null } } = store;
@@ -107,25 +118,39 @@ export function buildPages(store, links = LINKS.astro) {
       ['Your legal rights', p('Nothing in these terms limits rights that consumer law gives you where you live.')], contact,
     ]);
 
-  const faqItems = [
-    ...store.copy.faq.map((f) => [f.q, esc(f.a)]),
+  const own = store.copy.faq.map((f) => [f.q, esc(f.a)]);
+  const auto = [
     s.countries.length && ['Where do you ship?', `We ship to ${esc(list(s.countries.map((x) => the(country(x)))))}. See the ${link(links.shipping, 'shipping policy')}.`],
     s.transitDays && ['How long does delivery take?', `${days(s.transitDays)}${s.handlingDays ? `, after ${days(s.handlingDays)} to prepare the order` : ''}.`],
     cost && ['What does shipping cost?', `${cost}.`],
     r.accepted !== null && ['Can I return an item?', r.accepted ? `Yes, within ${r.windowDays} days of delivery.${pays ? ` ${pays} for return shipping if you change your mind.` : ''} See ${link(links.returns, 'returns and refunds')}.` : 'All sales are final, except for damaged, faulty or wrong items.'],
     store.payments.length && ['How can I pay?', `${esc(list(store.payments))}.`],
+  ].filter(Boolean).filter(([q, x]) => !own.some(([oq, oa]) => topicOf(oq) >= 0 && topicOf(oq) === topicOf(q) && digitsIn(x).every((n) => digitsIn(oa).includes(n))));
+  const faqItems = [...own, ...auto], charts = sizeCharts(store);
+  const faqGroups = [['Products', faqItems.filter(([q]) => topicOf(q) < 0)], ['Delivery, returns and payment', faqItems.filter(([q]) => topicOf(q) >= 0)]].filter(([, l]) => l.length);
+  // What a reader wants to see about the store without reading a paragraph.
+  const glance = [
+    ['Business', who], c.address && ['Address', esc(c.address)], c.hours && ['Hours', hourLines(c.hours).map(esc).join('<br>')], s.shipsFrom && ['Orders ship from', esc(s.shipsFrom)],
+    s.transitDays && ['Delivery', `${days(s.transitDays)}${s.handlingDays ? `, after ${days(s.handlingDays)} of handling` : ''}`], cost && ['Shipping cost', cost],
+    r.accepted !== null && ['Returns', link(links.returns, r.accepted ? `Within ${r.windowDays} days of delivery` : 'All sales are final')],
   ].filter(Boolean);
   const carriers = (t.carriers ?? []).map((k) => TRACKERS[k]).filter(Boolean);
   const extra = [
-    { key: 'about', title: `About ${store.name}`, html: p(...(store.copy.about.length ? store.copy.about : [store.description]).filter(Boolean).map(esc)) + (s.shipsFrom ? p(`Orders ship from ${esc(s.shipsFrom)}.`) : '') + p(`${link(links.shop, 'See all products')} or ${link(links.contact, 'contact us')}.`) },
+    { key: 'about', title: `About ${store.name}`, html: p(...(store.copy.about.length ? store.copy.about : [store.description]).filter(Boolean).map(esc))
+      + (store.categories?.length > 1 ? `<h2 id="what-we-sell">What we sell</h2>` + ul(store.categories.map((x) => link(x.href, esc(x.name)) + (x.text ? `: ${esc(x.text)}` : ''))) : '')
+      + (glance.length > 2 ? `<h2 id="the-store-in-short">The store in short</h2>` + table(glance) : '')
+      + `<h2 id="questions">Questions</h2>` + p(`${c.phone ? `Call ${link(`tel:${c.phone.replace(/[^+\d]/g, '')}`, esc(c.phone))} or write` : 'Write'} to ${write}. ${link(links.shop, 'See all products')}.`) },
+    charts.length > 0 && { key: 'sizes', title: 'Size guide', html: p(store.copy.sizeIntro ? esc(store.copy.sizeIntro) : 'Measure yourself, then compare with the chart of your product.')
+      + (store.copy.measure?.length ? `<h2 id="how-to-measure">How to measure</h2>` + ol(store.copy.measure.map(esc)) : '') + charts.map((x) => `<h2 id="${x.id}">${esc(x.title)}</h2>${x.html}`).join('')
+      + `<h2 id="between-two-sizes">Between two sizes?</h2>` + p(`Write to ${write} with your measurements and the product name.${r.accepted ? ` You can also ${link(links.returns, 'return an item')} within ${r.windowDays} days.` : ''}`) },
     { key: 'contact', title: 'Contact us', html: p(c.replyTime ? `We answer within ${esc(c.replyTime)}. For a question about an order, include your order number.` : 'For a question about an order, include your order number.')
-      + `<h2 id="quick-answers">Quick answers</h2>` + table([['Where is my order?', link(links.track, 'Track your order')], r.accepted !== null && ['Return or refund', link(links.returns, 'How to return an item')], ['Delivery time and cost', link(links.shipping, 'Shipping policy')], ['Sizes, materials, payment', link(links.faq, 'Questions and answers')]].filter(Boolean))
+      + `<h2 id="quick-answers">Quick answers</h2>` + table([['Where is my order?', link(links.track, 'Track your order')], r.accepted !== null && ['Return or refund', link(links.returns, 'How to return an item')], ['Delivery time and cost', link(links.shipping, 'Shipping policy')], charts.length > 0 && ['Which size?', link(links.sizes, 'Size guide')], ['Sizes, materials, payment', link(links.faq, 'Questions and answers')]].filter(Boolean))
       + `<h2 id="write-or-call">Write or call</h2>` + contact[1] + (c.address ? p('Please do not send returns to this address before we have confirmed them.') : '') },
-    { key: 'faq', title: 'Questions and answers', html: faqItems.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join('') + p(`Not here? Write to ${write}.`) },
+    { key: 'faq', title: 'Questions and answers', html: faqGroups.map(([h, l]) => (faqGroups.length > 1 ? `<h2 id="${slugify(h)}">${h}</h2>` : '') + l.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join('')).join('') + p(`Not here? Write to ${write}.`) },
     { key: 'track', title: 'Track your order', html: p('The tracking number is in your shipping email. Open the carrier’s own page and paste it there.') + (carriers.length ? ul(carriers.map(([n, u]) => `<a href="${u}" rel="noopener">Track with ${n}</a>`)) : '') + (t.statusUrl ? p(link(esc(t.statusUrl), 'Check your order status with your order number')) : '')
       + `<h2 id="what-to-expect">What to expect</h2>` + ol(['<strong>Order placed.</strong> You get a confirmation email with your order number.', `<strong>Order sent.</strong> ${s.handlingDays ? `We hand it to the carrier within ${days(s.handlingDays)} and email the tracking number.` : 'We email the tracking number when it leaves.'} A new number can take a day to show its first scan.`, s.transitDays && `<strong>On its way.</strong> Delivery takes ${days(s.transitDays)} after that.`]) + `<h2 id="something-wrong">Something wrong?</h2>` + p(`Nothing has moved for several days, or the package says delivered and is not there? Write to ${write} with your order number.`) },
-  ];
-  return { policies: { shipping, returns, payment, privacy, terms }, extra, faqItems };
+  ].filter(Boolean);
+  return { policies: { shipping, returns, payment, privacy, terms }, extra, faqItems, faqGroups };
 }
 
 /** One policy as HTML: date, one-line purpose, the short answer, jump links, then the sections. */

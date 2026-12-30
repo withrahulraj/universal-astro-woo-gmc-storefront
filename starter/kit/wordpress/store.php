@@ -232,7 +232,7 @@ function st_elements() {
 				foreach ( $d['paymentFiles'] as $name => $file ) {
 					$pay .= '<li><img src="' . esc_url( plugins_url( 'payments/' . $file, __FILE__ ) ) . '" alt="' . esc_attr( $name ) . '" width="38" height="24" loading="lazy"></li>';
 				}
-				return st_wrap( 'st-foot' . ( $f['light'] ? ' is-light' : '' ) . ' is-' . sanitize_html_class( $f['style'] ?? 'plain' ), '<div class="st-in" style="--n:' . count( $f['links'] ) . '">' . ( empty( $f['ask'] ) ? '' : '<div class="st-ask"><b>' . esc_html( pp_word( 'ask' ) ) . '</b><span>' . wp_kses_post( $f['ask'] ) . '</span></div>' ) . '<div><p class="st-name">' . esc_html( $d['name'] ) . '</p><address>' . wp_kses_post( $f['address'] ) . '</address></div>' . $nav . '<div class="st-foot-end"><span>© ' . esc_html( gmdate( 'Y' ) . ' ' . $f['owner'] ) . '</span><ul class="st-pay">' . $pay . '</ul></div></div>' );
+				return st_wrap( 'st-foot' . ( $f['light'] ? ' is-light' : '' ) . ' is-' . sanitize_html_class( $f['style'] ?? 'plain' ), '<div class="st-in" style="--n:' . count( $f['links'] ) . '">' . ( empty( $f['ask'] ) ? '' : '<div class="st-ask"><b>' . esc_html( pp_word( 'ask' ) ) . '</b><span>' . wp_kses_post( $f['ask'] ) . '</span></div>' ) . '<div><p class="st-name">' . esc_html( $d['name'] ) . '</p>' . ( empty( $f['about'] ) ? '' : '<p class="st-about">' . esc_html( $f['about'] ) . '</p>' ) . '<address>' . wp_kses_post( $f['address'] ) . '</address></div>' . $nav . '<div class="st-foot-end"><span>© ' . esc_html( gmdate( 'Y' ) . ' ' . $f['owner'] ) . '</span><ul class="st-pay">' . $pay . '</ul></div></div>' );
 			},
 		),
 	);
@@ -323,7 +323,8 @@ add_action(
 		} elseif ( is_front_page() || is_shop() ) {
 			$text = $d['description'];
 		} elseif ( is_page() ) {
-			$text = get_post()->post_excerpt ? get_post()->post_excerpt : get_post()->post_content;
+			$text = (string) get_post_meta( get_the_ID(), '_st_desc', true );
+			$text = $text ? $text : ( get_post()->post_excerpt ? get_post()->post_excerpt : get_post()->post_content );
 		}
 		$text = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( strip_shortcodes( str_replace( '<', ' <', $text ) ) ) ) );
 		foreach ( array_merge( array_column( $d['facts'], 'text' ), array( $d['description'] ) ) as $more ) {
@@ -369,6 +370,16 @@ add_action(
 		}
 	},
 	5
+);
+
+/* "Store Name Men's Gloves" in the shop of Store Name: lists start with the part that differs. Product data, feed and cart keep the full name. */
+add_filter(
+	'the_title',
+	function ( $title, $id = 0 ) {
+		return ! is_admin() && did_action( 'wp_head' ) && ! doing_action( 'wp_head' ) && ! is_feed() && $id && 'product' === get_post_type( $id ) && st_is_on() ? pp_short( $title ) : $title;
+	},
+	20,
+	2
 );
 
 /* Themes without Flatsome's footer block: our footer replaces the theme's own one. */
