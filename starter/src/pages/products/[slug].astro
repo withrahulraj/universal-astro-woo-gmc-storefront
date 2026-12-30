@@ -5,7 +5,7 @@ import Reviews from '../../components/Reviews.astro';
 import Icon from '../../components/Icon.astro';
 import ProductGrid from '../../components/ProductGrid.astro';
 import Unavailable from '../../components/Unavailable.astro';
-import { store, SHOPIFY, WOO, BUY_ACTION, shippingLine, returnsLine, days, money, seoText } from '../../lib/store';
+import { store, SHOPIFY, WOO, BUY_ACTION, shippingLine, returnsLine, days, money, seoText, categoryName } from '../../lib/store';
 import { load } from '../../lib/respond';
 import { productSchema, breadcrumbs } from '../../lib/schema';
 import { getProductPage, toVariants, needsWooPage, isBuyable, plain } from '../../lib/woocommerce';
@@ -30,7 +30,7 @@ const optionNames = v ? Object.keys(v.options) : [];
 const optionValues = (name: string) => [...new Set(variants.map((x) => x.options[name]))];
 const gallery = p ? [...new Map([...(v?.image ? [{ src: v.image, alt: p.name, srcset: '' }] : []), ...p.images].map((i) => [i.src, p.images.find((x) => x.src === i.src) ?? i])).values()] : [];
 const cat = p?.categories[0];
-const crumbs: [string, string][] = p ? [['Home', '/'], ...(cat ? [[cat.name, `/collections/${cat.slug}`] as [string, string]] : [['Shop', '/shop'] as [string, string]]), [p.name, `/products/${p.slug}`]] : [];
+const crumbs: [string, string][] = p ? [['Home', '/'], ...(cat ? [[categoryName(cat), `/collections/${cat.slug}`] as [string, string]] : [['Shop', '/shop'] as [string, string]]), [p.name, `/products/${p.slug}`]] : [];
 const s = store.shipping, r = store.returns, c = store.contact;
 const facts = [
   shippingLine() && { icon: 'truck', text: shippingLine()!, detail: s.transitDays ? `Delivery takes ${days(s.transitDays)}${s.handlingDays ? ` after ${days(s.handlingDays)} of handling` : ''}` : '', href: '/policies/shipping' },
@@ -52,7 +52,7 @@ const forPage = variants.map((x) => ({ id: x.id, options: optionNames.map((n) =>
 ---
 <BaseLayout title={p?.name ?? 'Product'} path={`/products/${slug}`} description={p && v ? seoText(plain(p.short_description || p.description), [`${p.name}, ${v.price}`]) : null} image={gallery[0]?.src} noindex={!p} jsonLd={p && v ? [productSchema(p, v), breadcrumbs(crumbs)] : []}>
   {!p || !v ? <Unavailable /> : (
-    <div class="pp" data-product data-name={p.name} data-gallery={layout.gallery} data-buy={layout.buy} data-details={layout.details} data-word-add="Add to cart" data-word-out="Out of stock" data-word-in="In stock" data-word-missing="Not available in this combination" data-tint={tint ? '' : undefined} style={tint ? `--pp-tint:${tint}` : undefined}>
+    <div class="pp" data-product data-name={p.name} data-gallery={layout.gallery} data-buy={layout.buy} data-details={layout.details} data-side={layout.side} data-facts={layout.facts} data-story={layout.story} data-word-add="Add to cart" data-word-out="Out of stock" data-word-in="In stock" data-word-missing="Not available in this combination" data-tint={tint ? '' : undefined} style={tint ? `--pp-tint:${tint}` : undefined}>
       <div class="pp-in"><div class="pp-top">
         <div class="pp-gallery" data-gallery>
           <div class="pp-photos" tabindex="0" role="group" aria-label={`Photos of ${p.name}`}>
@@ -90,7 +90,7 @@ const forPage = variants.map((x) => ({ id: x.id, options: optionNames.map((n) =>
           <div class="mt-5"><Payments /></div>
         </div>
       </div></div>
-      {((layout.highlights && high) || lead) && <section class:list={['pp-high', !(layout.highlights && high) && 'is-alone']}><div class="pp-in"><div>{layout.highlights && high && <h2>{high.title}</h2>}{lead && <div class="pp-lead" set:html={lead} />}</div>{layout.highlights && high && <Fragment set:html={high.html} />}</div></section>}
+      {((layout.highlights && high) || lead) && <section class:list={['pp-high', !(layout.highlights && high) && 'is-alone']}><div class="pp-in"><div>{layout.highlights && high && <h2>{high.title}</h2>}{lead && <div class:list={['pp-lead', plain(lead).length > 170 && 'is-text']} set:html={lead} />}</div>{layout.highlights && high && <Fragment set:html={high.html} />}</div></section>}
       {(parts.length > 0 || specs.length > 0) && <section class="pp-more"><div class="pp-in">
         {[...(!layout.highlights && high ? [high] : []), ...parts].map((x, i) => <details class="pp-part" open={i === 0 || layout.details === 'open'}><summary><h2>{x.title}</h2></summary><div class="pp-text" set:html={x.html} /></details>)}
         {specs.length > 0 && <details class="pp-part" open={!parts.length || layout.details === 'open'}><summary><h2>Specifications</h2></summary><div class="pp-text"><table><tbody>{specs.map((a) => <tr><th scope="row">{a.name}</th><td>{a.terms.map((t) => t.name).join(', ')}</td></tr>)}</tbody></table></div></details>}

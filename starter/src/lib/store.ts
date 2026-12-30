@@ -7,7 +7,7 @@ export interface StoreConfig {
   siteUrl: string; wooUrl: string; name: string; legalName: string | null;
   tagline: string | null; description: string | null; logo: string | null;
   locale: string; announcement: string | null;
-  contact: { email: string | null; phone: string | null; address: string | null; hours: string | null; formEndpoint: string | null };
+  contact: { email: string | null; phone: string | null; address: string | null; hours: string | null; formEndpoint: string | null; replyTime: string | null };
   social: { label: string; url: string }[];
   shipping: {
     countries: string[]; shipsFrom: string | null; handlingDays: Range; transitDays: Range;
@@ -20,21 +20,23 @@ export interface StoreConfig {
   };
   tracking: { carriers: string[]; statusUrl: string | null };
   payments: string[]; policiesUpdated: string | null; cart: boolean;
-  products: { ownerConfirmedNoIdentifiers: boolean; feedIdPrefix: string; vendorIsBrand: boolean; hidePhotos: string[]; keptPhotos: string[]; provenClaims: string[] };
+  products: { ownerConfirmedNoIdentifiers: boolean; feedIdPrefix: string; vendorIsBrand: boolean; fixes: Record<string, { description?: string; alt?: string[] }>; hidePhotos: string[]; keptPhotos: string[]; provenClaims: string[] };
+  /** Set by `npm run lock`: visitors see "opening soon", only the private link shows the store. */
+  locked: string | null;
   /** What a search for the name, address and phone found. See docs/identity.md */
-  business: { searchedOn: string | null; found: string[]; sameTrade: boolean | null; proof: { kind: string; seen: string; on: string } | null };
+  business: { searchedOn: string | null; found: string[]; sameTrade: boolean | null; pending: Record<string, unknown> | null; listing: { phone: string | null; email: string | null; page: string | null }; proof: { kind: string; seen: string; on: string; from?: string } | null };
   copy: {
     heroHeading: string | null; heroBody: string | null; heroCta: string; heroImage: string | null; heroImageAlt: string; heroProducts?: string[]; featuredProducts?: string[];
     storyHeading: string | null; storyBody: string | null;
     categoryNames: Record<string, string>; spotlight: { slug: string; heading: string; body: string } | null;
-    lookbook: { slug: string; caption: string }[]; colorsHeading: string | null; colors: { name: string; hex: string; href: string }[];
+    lookbook: { slug: string; caption: string; photo?: number }[]; colorsHeading: string | null; colors: { name: string; hex: string; href: string; slug?: string }[];
     info: { heading: string; body: string; points?: string[]; slug?: string; image?: string; alt?: string; link?: { label: string; href: string } }[];
     values: { icon: string; title: string; body: string }[]; about: string[]; faq: { q: string; a: string }[]; categoryIntros: Record<string, string>;
     guides: { slug: string; title: string; summary: string; sections: { heading: string; body: string }[]; link?: { label: string; href: string } }[];
   };
   design: {
     preset: string | null; sections: string[]; hero: string; card: string; header: string;
-    product: { gallery: string; buy: string; details: string; highlights: boolean; related: boolean };
+    product: { gallery: string; buy: string; details: string; side: string; facts: string; story: string; highlights: boolean; related: boolean };
     photos: string; featured: string; categories: string; footer: string;
     colors: Record<'bg' | 'surface' | 'ink' | 'muted' | 'line' | 'accent' | 'accentInk', string>;
     fonts: { display: string; body: string };
@@ -50,14 +52,17 @@ export const store = merge(defaults, raw) as unknown as StoreConfig;
 export const SITE = store.siteUrl.replace(/\/$/, '');
 export const SHOPIFY = store.platform === 'shopify';
 /** Origin of the WooCommerce or Shopify store that holds the products and the checkout. */
-export const WOO = (import.meta.env.PUBLIC_WP_URL || store.wooUrl).replace(/\/$/, '');
+export const WOO = (import.meta.env.PUBLIC_WP_URL || (store.wooUrl.replace('://www.', '://') === store.siteUrl.replace('://www.', '://') ? store.siteUrl : store.wooUrl)).replace(/\/$/, '');
 
 /** The storefront and WordPress share one address. See docs/deploy.md, "One domain". */
-export const ONE_DOMAIN = !SHOPIFY && SITE === store.wooUrl.replace(/\/$/, '');
+const bare = (u: string) => u.replace(/\/$/, '').replace(/^(https?:\/\/)www\./, '$1');
+export const ONE_DOMAIN = !SHOPIFY && bare(SITE) === bare(store.wooUrl);
 
 /** Short menu label for a category whose WooCommerce name is long. */
 export const categoryName = (c: { slug: string; name: string }) => store.copy.categoryNames[c.slug] ?? c.name;
 
+/** Better product text that the agent wrote from facts of this store: products.fixes. See docs/fill-gaps.md */
+export const fixOf = (slug: string) => store.products.fixes[slug];
 /** Photos that do not belong to the product (products.hidePhotos) stay out of the pages, the product data and the feed. */
 export const showPhoto = (i: { src: string }) => !store.products.hidePhotos.some((x) => x && i.src.includes(x));
 

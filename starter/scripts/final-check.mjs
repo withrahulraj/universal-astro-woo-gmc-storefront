@@ -1,6 +1,7 @@
 // npm run final -- https://address-you-hand-over
 // The last cross-check before you say "done". It runs every test on that address, opens EVERY page on a phone and a desktop,
 // saves them all as picture sheets, and asks you to write down what you saw. The result is FINAL-CHECK.md.
+import './preview-key.mjs';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -21,7 +22,9 @@ writeFileSync(`${root}FINAL-CHECK.md`, `# Final check\n\n**NOT FINISHED. This co
 step('products, photos and claims'); const p1 = did('products') ? { status: 0 } : run('check-products.mjs'); const pr = report('products');
 row('Product photos', p1.status === 0 && !(pr.photos ?? []).length, p1.status ? [p1.stderr.trim()] : (pr.photos ?? []).map((x) => `${x.product}: ${x.file}: ${x.reasons.join('; ')}`));
 step('facts, identity and texts'); run('check-launch.mjs'); const la = report('launch');
-row('Facts, identity, texts', !la.fix?.length, la.fix ?? ['did not run']);
+const who = la.fix?.filter((x) => x.startsWith('IDENTITY:')) ?? [], texts = la.fix?.filter((x) => !x.startsWith('IDENTITY:'));
+row('Facts and texts', !!texts && !texts.length, texts ?? ['did not run']);
+row('Whose store it is', !who.length, who);
 row('Facts only the owner knows', !la.owner?.length, la.owner ?? []);
 if (target === 'astro') {
   step('links, search data and Google feed'); if (!did('verify', base)) run('verify-site.mjs', base); const s = report('verify');
@@ -137,8 +140,8 @@ const missing = Object.keys(questions).filter((k) => String(answers[k] ?? '').tr
 if (!Object.keys(answers).length) writeFileSync(`${root}final-review.json`, JSON.stringify({ build: '', ...Object.fromEntries(Object.keys(questions).map((k) => [k, ''])) }, null, 2) + '\n');
 row('You looked at it yourself', !missing.length && !old, [...missing.map((k) => `${k}: ${questions[k]}`), !missing.length && old ? `the site changed since you wrote your answers. Look again and set "build": "${id}"` : '']);
 
-const open = rows.filter((r) => !r.ok), owner = open.length === 1 && open[0].area === 'Facts only the owner knows';
-const verdict = !open.length ? 'READY TO SUBMIT' : owner ? 'WAITING FOR THE OWNER. Hand over the test address, not a live store' : 'DO NOT SUBMIT YET';
+const open = rows.filter((r) => !r.ok), owner = open.length > 0 && open.every((r) => ['Facts only the owner knows', 'Whose store it is'].includes(r.area));
+const verdict = !open.length ? 'READY TO SUBMIT' : owner ? (who.length ? 'DESIGN FINISHED, WAITING FOR THE YES. Hand over the test address and the message from npm run confirm' : 'WAITING FOR THE OWNER. Hand over the test address, not a live store') : 'DO NOT SUBMIT YET';
 const md = [`# Final check`, '', `**${verdict}**`, '', `Address: ${base}  `, `Build: ${id}  `, `Checked: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`, '', '| Area | Result |', '|---|---|', ...rows.map((r) => `| ${r.area} | ${r.ok ? 'Passed' : `${r.what.length || 1} open`} |`), '',
   ...open.flatMap((r) => [`## ${r.area}`, '', ...r.what.slice(0, 25).map((x) => `- [ ] ${x}`), r.what.length > 25 ? `- and ${r.what.length - 25} more` : '', '']), '## Pictures to look at', '', ...[...readdirSync(`${root}.screens`).filter((f) => /^photos-\d/.test(f)).map((f) => `.screens/${f}`), ...sheets, ...(c.platform !== 'shopify' ? ['.screens/phone-checkout.png', '.screens/phone-checkout-menu.png'] : [])].map((x) => `- ${x}`), ''].join('\n');
 writeFileSync(`${root}FINAL-CHECK.md`, md);

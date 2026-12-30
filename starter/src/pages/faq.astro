@@ -4,7 +4,7 @@ import { store, shippingLine, returnsLine, days, countryName } from '../lib/stor
 const { shipping: s, returns: r, contact: c } = store;
 // Order questions are answered from the same facts as the policies, so they can never disagree.
 const auto = [
-  s.countries.length && { q: 'Where do you ship?', a: `We ship to ${s.countries.map(countryName).join(', ')}.${s.shipsFrom ? ` Orders ship from ${s.shipsFrom}.` : ''}` },
+  s.countries.length && { q: 'Where do you ship?', a: `We ship to ${s.countries.map((x) => countryName(x).replace(/^(United|Netherlands|Philippines)/, 'the $1')).join(', ')}.${s.shipsFrom ? ` Orders ship from ${s.shipsFrom}.` : ''}` },
   s.transitDays && { q: 'How long does delivery take?', a: `${days(s.transitDays)}${s.handlingDays ? `, after ${days(s.handlingDays)} to prepare the order` : ''}.` },
   shippingLine() && { q: 'What does shipping cost?', a: `${shippingLine()}.` },
   returnsLine() && { q: 'Can I return an item?', a: r.accepted ? `Yes, within ${r.windowDays} days of delivery.${r.returnShippingPaidBy ? ` ${r.returnShippingPaidBy === 'store' ? 'We' : 'You'} pay for return shipping.` : ''}` : 'All sales are final, except for damaged, faulty or wrong items.' },

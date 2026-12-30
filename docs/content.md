@@ -14,6 +14,8 @@ Open each on a phone: home, one category, one product, shipping and returns.
     {
       "url": "https://example-store.com",
       "small": true,
+      "firstScreen": "Wide photo of a grey sofa with four cushions, one line, one button",
+      "productPage": "Photos left, size on a sofa, price, fabric in one line, then care and returns",
       "doesWell": "Product page shows the size on a sofa, and fabric care in one line",
       "missing": "Does not say if the insert is included. Return cost is hidden in the terms",
       "weDoBetter": "State 'cover only' next to the price and show the return cost on the product page"
@@ -25,11 +27,14 @@ Open each on a phone: home, one category, one product, shipping and returns.
   "references": [
     { "url": "https://...", "idea": "One large photo with two small ones, no text on the photos", "howWeUseIt": "Collage hero with the poppy scarf as the large photo" }
   ],
+  "client": {}, "directions": [], "decisions": [],
   "buyerQuestions": [
     { "question": "Do 18 inch covers fit 20 inch inserts?", "foundAt": "Google, People also ask" }
   ]
 }
 ```
+
+`client`, `directions` and `decisions` are explained in `analysis.md`.
 
 **Must-haves:** count what most of the five offer, such as a size chart, delivery date, care instructions, comparison, order tracking, guest checkout or sorting. For each, write where this store has it. If the starter lacks something that buyers of this product really need, build it in `src/` and test it. Do not add features only because others have them.
 
@@ -52,6 +57,8 @@ Google asks for [helpful content made for people](https://developers.google.com/
 Never state a material, size, origin or test result that is not in the store's data.
 
 ## 3. Product text
+
+How to write it, and what you may write without asking: `copywriting.md`.
 
 It lives in WooCommerce or Shopify. Write a proposal, show one product to the owner, and change the store only after a yes.
 

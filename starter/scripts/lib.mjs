@@ -11,7 +11,7 @@ export const writeJson = (f, d) => writeFileSync(root + f, JSON.stringify(d, nul
 /** Changes whenever the design or the settings change, so an old test result cannot count for a new design. */
 export const buildId = () => {
   const h = createHash('sha256');
-  for (const f of ['store.config.json', 'astro.config.mjs', ...['src', 'kit'].flatMap((d) => readdirSync(`${root}${d}`, { recursive: true }).map((x) => `${d}/${x}`)).filter((x) => /\.\w+$/.test(x)).sort()]) h.update(readFileSync(root + f));
+  for (const f of ['store.config.json', 'astro.config.mjs', ...['src', 'kit'].flatMap((d) => readdirSync(`${root}${d}`, { recursive: true }).map((x) => `${d}/${x}`)).filter((x) => /\.\w+$/.test(x)).sort()]) h.update(f === 'store.config.json' ? JSON.stringify({ ...readJson(f), locked: undefined }) : readFileSync(root + f));
   return h.digest('hex').slice(0, 8);
 };
 export const saveReport = (name, data) => { mkdirSync(`${root}.report`, { recursive: true }); writeJson(`.report/${name}.json`, { build: buildId(), at: new Date().toISOString(), ...data }); };
@@ -34,6 +34,21 @@ export const fontPackage = (family) => {
 };
 /** What counts as proof that the business in the settings is this owner's. See docs/identity.md */
 export const PROOF = { 'owner-access': 'a view from inside the Google Business Profile that shows this owner or manager', registration: 'the business registration in the name of this owner', 'payment-account': 'the verified legal name and address in the payment account', 'shop-confirmed': 'an answer from the shop itself, through the phone, email or page in its public listing' };
+const tail = (s) => String(s ?? '').replace(/\D/g, '').slice(-9);
+/** Did the answer come from a contact in the shop's public listing? Returns null when it did, otherwise the reason. */
+export const senderProblem = (c, from) => {
+  const l = c.business.listing ?? {}, f = String(from ?? '').trim().toLowerCase(), host = (() => { try { return new URL(c.siteUrl).hostname.replace(/^www\./, ''); } catch { return ''; } })();
+  let profile = null; try { profile = readJson('store-profile.json').identity; } catch { /* inspect did not run */ }
+  if (!l.phone && !l.email && !l.page) return 'business.listing is empty. Copy the phone, email and page from the public listing (Google Maps, Yelp) first, not from the store or from the client';
+  if (!f) return 'say who sent the answer: --from "phone, email or page address"';
+  if (f.includes('@')) {
+    const own = f.split('@')[1], domain = profile?.domain ?? host;
+    if (own === domain || own === host) return `an address at ${own} belongs to whoever owns the domain now, so it does not show that the shop agrees. Ask through the phone or page in the listing`;
+    return l.email && f === l.email.toLowerCase() ? null : `${from} is not the email in the public listing (${l.email ?? 'none there'})`;
+  }
+  if (/[a-z]/.test(f)) { const path = (u) => String(u ?? '').toLowerCase().replace(/^https?:\/\/(www\.|m\.)?/, '').replace(/\/+$/, ''); return l.page && path(f) === path(l.page) ? null : `${from} is not the page in the public listing (${l.page ?? 'none there'})`; }
+  return l.phone && tail(f).length === 9 && tail(f) === tail(l.phone) ? null : `${from} is not the phone in the public listing (${l.phone ?? 'none there'})`;
+};
 /** null when nothing speaks against the identity, otherwise the reason to stop. */
 export const identityProblem = (c) => {
   const b = c.business, p = b.proof;
@@ -44,6 +59,6 @@ export const identityProblem = (c) => {
   // The normal client: the public listing matches, the domain has been theirs for a year or more, and the shop sells what the store sells. No papers needed.
   const months = profile?.registered ? (Date.now() - new Date(`${profile.registered}-01`)) / 2.63e9 : 0;
   if (months >= 12 && !profile.earlierOwner && b.sameTrade === true) return null;
-  if (p && typeof p === 'object' && PROOF[p.kind] && String(p.seen ?? '').trim().length >= 30) return null;
+  if (p && typeof p === 'object' && PROOF[p.kind] && String(p.seen ?? '').trim().length >= 30 && (p.kind !== 'shop-confirmed' || !senderProblem(c, p.from))) return null;
   return `nobody has shown that this business belongs to the owner. Found: ${why.join('; ')}. ${p ? 'What is written in business.proof does not count: a map listing, a link, a matching domain or "the client says so" is not proof.' : ''} Accepted kinds: ${Object.keys(PROOF).join(', ')}. Otherwise use the owner's own name, address and phone on another domain (docs/identity.md)`;
 };

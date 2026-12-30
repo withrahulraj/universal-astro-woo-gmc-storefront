@@ -40,11 +40,18 @@ const run = async (job) => {
     const m = await sharp(buf).metadata();
     if (m.format !== 'svg' && Math.max(m.width, m.height) < 500) why(p, u, `only ${m.width} x ${m.height} pixels, too small for the product page`);
     const h = createHash('sha1').update(buf).digest('hex'); byHash.set(h, [...(byHash.get(h) ?? []), job]);
+    const g = await sharp(buf).flatten({ background: '#ffffff' }).greyscale().resize(9, 8, { fit: 'fill' }).raw().toBuffer(); job.look = []; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) job.look.push(g[y * 9 + x] > g[y * 9 + x + 1] ? 1 : 0);
+    job.rgb = [...await sharp(buf).flatten({ background: '#ffffff' }).toColourspace('srgb').resize(6, 6, { fit: 'fill' }).removeAlpha().raw().toBuffer()];
     job.tile = await sharp(buf).resize(220, 220, { fit: 'contain', background: '#ffffff' }).flatten({ background: '#ffffff' }).png().toBuffer();
   } catch { why(p, u, 'the file is not a readable picture'); }
 };
 for (let i = 0; i < jobs.length; i += 12) await Promise.all(jobs.slice(i, i + 12).map(run));
 for (const same of byHash.values()) { const slugs = [...new Set(same.map((j) => j.p.slug))]; if (slugs.length > 1) for (const j of same) why(j.p, j.u, `the same photo is used by ${slugs.length} products`); }
+
+for (const p of products) {
+  const own = jobs.filter((j) => j.p === p && j.look);
+  own.forEach((b, i) => { const twin = own.slice(0, i).find((a) => a.u !== b.u && a.look.reduce((n, v, k) => n + (v !== b.look[k] ? 1 : 0), 0) <= 5 && a.rgb.length === b.rgb.length && a.rgb.reduce((n, v, k) => n + Math.abs(v - b.rgb[k]), 0) / a.rgb.length < 10); if (twin) why(p, b.u, `looks almost the same as photo ${twin.i + 1} of this product`); });
+}
 
 // Picture sheets: one row or more per product, doubtful photos framed in red.
 mkdirSync(`${root}.screens`, { recursive: true });
@@ -78,11 +85,17 @@ const noMaterial = products.filter((p) => !has.material.test(`${p.name} ${p.body
 const noSize = products.filter((p) => !has.size.test(`${p.name} ${p.body} ${p.options}`)).map((p) => p.name);
 const all = products.map((p) => p.name).join(' | '), mixed = [['Color', 'Colour'], ['Gray', 'Grey'], ['Jewelry', 'Jewellery']].filter(([a, b]) => new RegExp(`\\b${a}`, 'i').test(all) && new RegExp(`\\b${b}`, 'i').test(all)).map((x) => x.join(' and '));
 
+// Notes from the person or program that wrote the listing. A buyer must never read them, and they show that the facts were never checked.
+const inside = /\b(draft listing|(?:before|until|once) (?:the|this) (?:product|listing) (?:goes|is) live|supplier(?:'s|’s)? sample|(?:this|the) (?:product )?(?:listing|description|page) (?:focuses|is written|covers|highlights|aims)|(?:final|exact) (?:specifications?|details|size chart|measurements?) (?:is|are|will be) (?:confirmed|verified|provided)|confirm against the final|to be confirmed|without exaggerated claims|non[- ]branded (?:look|styling)|as an ai\b|language model|lorem ipsum|placeholder|insert [^.]{2,30} here|(?:refer to|check with) (?:the )?supplier)/i;
+const notes = products.filter((p) => !c.products.fixes?.[p.slug]?.description).flatMap((p) => { const m = p.body.match(inside); return m ? [{ product: p.name, slug: p.slug, text: m[0] }] : []; });
+const lead = products.filter((p) => c.name && p.name.toLowerCase().startsWith(c.name.toLowerCase())).length;
 const photos = [...doubt.values()], open = [...claims].map(([k, v]) => ({ claim: k, where: [...v] }));
-saveReport('products', { store, count: products.length, photos, claims: open, noMaterial, noSize, thin });
+saveReport('products', { store, count: products.length, photos, claims: open, notes, noMaterial, noSize, thin });
 console.log(`PRODUCTS ${products.length}, photos ${jobs.length}. Look at every picture: ${sheets.join(', ')}`);
 photos.forEach((x) => console.log(`PHOTO  ${x.product}: ${x.file}: ${x.reasons.join('; ')}`));
 open.forEach((x) => console.log(`CLAIM  "${x.claim}" needs proof from the owner. Used in: ${x.where.slice(0, 4).join('; ')}${x.where.length > 4 ? ` and ${x.where.length - 4} more` : ''}`));
+notes.forEach((x) => console.log(`TEXT   ${x.product}: buyers read "${x.text}". That is a note to the shop, not a product text. Write a clean text in products.fixes.${x.slug} from what is proven, and tell the owner that the facts of this product were never confirmed`));
+if (lead > products.length / 2) console.log(`TEXT   ${lead} product names start with the store name "${c.name}". Lists then show the same words everywhere and cut off the part that differs. Cards leave it out by themselves; propose shorter names to the owner`);
 const list = (label, a) => a.length && console.log(`FACT   ${label}: ${a.slice(0, 6).join('; ')}${a.length > 6 ? ` and ${a.length - 6} more` : ''}`);
 list('no material found', noMaterial); list('no size or measurement found', noSize); list('description under 200 characters', thin);
 const single = products.filter((p) => /one[- ]size/i.test(p.name) && /one[- ]size/i.test(p.options)).map((p) => p.name);

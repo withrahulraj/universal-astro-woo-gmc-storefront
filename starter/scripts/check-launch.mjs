@@ -35,11 +35,13 @@ if (!seen) fix.push('the products were not checked: run npm run products and loo
 else {
   const open = seen.photos.filter((p) => ![...c.products.hidePhotos, ...c.products.keptPhotos].some((x) => x && p.file.includes(x)));
   if (open.length) fix.push(`${open.length} doubtful product photos are undecided (${open.slice(0, 3).map((p) => p.file).join(', ')}): npm run products says what to do`);
+  if (seen.notes?.length) fix.push(`${seen.notes.length} product texts contain notes to the shop, such as "${seen.notes[0].text}" in ${seen.notes[0].product}. Write clean texts in products.fixes (docs/copywriting.md)`), owner.push(`whether the facts of these products are confirmed, because their texts call themselves drafts: ${seen.notes.slice(0, 5).map((x) => x.product).join('; ')}`);
   const proven = c.products.provenClaims.map((x) => x.toLowerCase().replace(/[-\s]+/g, ' ').replace(/^hand /, 'hand'));
   const claims = seen.claims.filter((x) => !proven.includes(x.claim));
   if (claims.length) owner.push(`whether these claims are true, and how they know: ${claims.map((x) => `"${x.claim}"`).join(', ')}. True ones go in products.provenClaims. The others leave your texts, and the owner corrects the product names`);
 }
 if (c.products.hidePhotos.length && (c.target ?? 'astro') !== 'astro') warn.push('products.hidePhotos works only in the Astro storefront. In a Shopify or WordPress design, show the owner the list and remove the photos from the gallery after a yes.');
+if (c.siteUrl !== c.wooUrl && c.siteUrl.replace('://www.', '://') === c.wooUrl.replace('://www.', '://')) fix.push('siteUrl and wooUrl are the same store, once with www and once without. Write both the same, the way WordPress has it under Settings > General. Two spellings break the checkout (docs/checkout.md)');
 for (const u of ['siteUrl', 'wooUrl']) if (!/^https:\/\/[^/]+$/.test(c[u]) || /example\.com/.test(c[u])) fix.push(`${u} must be a real https origin with no trailing path, got ${c[u]}`);
 if (existsSync(`${root}.env`) && /localhost|127\.0\.0\.1/.test(readFileSync(`${root}.env`, 'utf8'))) fix.push('.env still points at the mock store: delete .env, then build again');
 if ((c.target ?? 'astro') === 'astro' && c.siteUrl === c.wooUrl) warn.push(c.platform === 'shopify' ? 'siteUrl and wooUrl are the same: use the myshopify.com address as wooUrl' : 'One domain for the storefront and WordPress: connect it with a Worker ROUTE, not a custom domain, then run npm run verify:checkout on it (docs/deploy.md, "One domain")');
@@ -56,14 +58,20 @@ if (c.copy.testimonials) fix.push('copy.testimonials is not allowed. Real review
 for (const f of Object.values(c.design.fonts)) {
   if (!existsSync(`${root}node_modules/${fontPackage(f)}`) || !readFileSync(`${root}src/styles/fonts.ts`, 'utf8').includes(fontPackage(f))) fix.push(`font "${f}" is not installed: run npm run design`);
 }
-for (const [k, ok] of Object.entries({ hero: ['split', 'editorial', 'mosaic', 'cover', 'collage'], card: ['plain', 'framed', 'overlay'], header: ['left', 'center'], photos: ['cover', 'blend'], featured: ['grid', 'rail', 'feature'], categories: ['tiles', 'index', 'banner'], footer: ['plain', 'statement'] })) if (!ok.includes(c.design[k])) fix.push(`design.${k} "${c.design[k]}" is unknown. Use ${ok.join(', ')}`);
-for (const [k, ok] of Object.entries({ gallery: ['stage', 'mosaic', 'thumbs', 'stack'], buy: ['plain', 'card'], details: ['index', 'accordion', 'open'] })) if (!ok.includes(c.design.product?.[k])) fix.push(`design.product.${k} "${c.design.product?.[k]}" is unknown. Use ${ok.join(', ')}`);
+for (const [k, ok] of Object.entries({ hero: ['split', 'editorial', 'mosaic', 'cover', 'collage'], card: ['plain', 'framed', 'overlay'], header: ['left', 'center', 'stacked', 'bar', 'search'], photos: ['cover', 'blend'], featured: ['grid', 'rail', 'feature'], categories: ['tiles', 'index', 'banner'], footer: ['plain', 'statement', 'help', 'center', 'split'] })) if (!ok.includes(c.design[k])) fix.push(`design.${k} "${c.design[k]}" is unknown. Use ${ok.join(', ')}`);
+for (const [k, ok] of Object.entries({ gallery: ['stage', 'mosaic', 'thumbs', 'stack', 'strip'], buy: ['plain', 'card', 'tint'], details: ['index', 'accordion', 'open'], side: ['right', 'left'], facts: ['list', 'row'], story: ['tint', 'plain', 'strong'] })) if (!ok.includes(c.design.product?.[k])) fix.push(`design.product.${k} "${c.design.product?.[k]}" is unknown. Use ${ok.join(', ')}`);
 for (const [s, ok, how] of [['spotlight', c.copy.spotlight, 'copy.spotlight'], ['colors', c.copy.colors.length > 2, 'three or more copy.colors'], ['lookbook', c.copy.lookbook.length > 2, 'three copy.lookbook entries'], ['info', c.copy.info.length > 0, 'copy.info']]) if (c.design.sections.includes(s) && !ok) fix.push(`section "${s}" is on but empty: fill ${how}, or take it out of design.sections`);
 if (['collage', 'mosaic'].includes(c.design.hero) && !(c.copy.heroProducts?.length >= 3)) fix.push('choose the products for the first screen: put 3 slugs (4 for mosaic) with the strongest photos in copy.heroProducts');
 const icons = new Set([...readFileSync(`${root}src/lib/icons.ts`, 'utf8').split('export const icons')[1].matchAll(/\b([a-z]+)\b(?=,)/g)].map((m) => m[1]));
 for (const v of c.copy.values) if (!icons.has(v.icon) && !existsSync(`${root}kit/icons/niche/${v.icon}.svg`)) fix.push(`copy.values icon "${v.icon}" does not exist. Names are in docs/icons.md`);
 if (!['astro', 'shopify', 'wordpress'].includes(c.target ?? 'astro')) fix.push('target must be "astro", "shopify" or "wordpress"');
 if (!['woocommerce', 'shopify'].includes(c.platform)) fix.push('platform must be "woocommerce" or "shopify"');
+// The way to the products comes early, and flat color fields are no reason to scroll.
+const early = c.design.sections.findIndex((x) => ['categories', 'featured', 'colors'].includes(x)), cats = c.design.sections.indexOf('categories');
+if (early > 2) fix.push(`the first way to a product (categories, featured or colors) is section ${early + 1} of the home page. Put it in the first three`);
+if (cats > 4) fix.push(`"categories" is section ${cats + 1} of the home page. A buyer must see what the store sells before scrolling far: put it in the first five`);
+if (c.design.sections.includes('colors') && c.copy.colors.some((x) => !x.slug)) fix.push('copy.colors shows empty color fields: give every color the slug of a product in that color, so that people see products');
+if (c.design.sections.includes('colors') && new Set(c.copy.colors.map((x) => x.slug)).size < c.copy.colors.length) fix.push('copy.colors uses the same product for two colors');
 // Menu labels: "Home" for home textiles sends people to the wrong place, and two equal labels are a guess.
 const labels = Object.values(c.copy.categoryNames).map((x) => x.trim().toLowerCase());
 for (const l of new Set(labels)) {

@@ -24,6 +24,7 @@ const link = (href, text) => `<a href="${href}">${text}</a>`;
 export function buildPages(store, links = LINKS.astro) {
   const { shipping: s, returns: r, contact: c, tracking: t = { carriers: [], statusUrl: null } } = store;
   const money = (n) => new Intl.NumberFormat(store.locale, { style: 'currency', currency: s.currency }).format(n);
+  const the = (n) => (/^(United|Netherlands|Philippines|Bahamas|Czech Republic|Dominican Republic)/.test(n) ? `the ${n}` : n);
   const country = (code) => new Intl.DisplayNames([store.locale], { type: 'region' }).of(code) ?? code;
   const name = esc(store.name), who = esc(store.legalName ?? store.name), host = esc(new URL(store.siteUrl).host);
   const write = c.email ? link(`mailto:${esc(c.email)}`, esc(c.email)) : link(links.contact, 'our contact page');
@@ -41,7 +42,7 @@ export function buildPages(store, links = LINKS.astro) {
     `This policy covers every order placed on ${host}.`,
     [s.countries.length && ['We ship to', esc(list(s.countries.map(country)))], cost && ['Cost', cost], total && ['Total delivery time', total], ['Tracking', 'Sent by email when the order leaves']],
     [
-      s.countries.length && ['Where we ship', p(`We ship to ${esc(list(s.countries.map(country)))}.${s.shipsFrom ? ` Orders ship from ${esc(s.shipsFrom)}.` : ''}`, 'We cannot deliver to other countries at the moment.')],
+      s.countries.length && ['Where we ship', p(`We ship to ${esc(list(s.countries.map((x) => the(country(x)))))}.${s.shipsFrom ? ` Orders ship from ${esc(s.shipsFrom)}.` : ''}`, 'We cannot deliver to other countries at the moment.')],
       (s.handlingDays || s.transitDays) && ['Delivery time', table([s.handlingDays && ['Handling, before the order leaves', days(s.handlingDays)], s.transitDays && ['Transit, after it leaves', days(s.transitDays)], total && ['Total', total]]) + ul([s.cutoff ? `Orders placed before ${esc(s.cutoff)} start handling the same business day. Later orders start the next business day.` : 'Orders placed on weekends or public holidays start the next business day.', 'Business days are Monday to Friday, except public holidays.'])],
       cost && ['Shipping cost', table(s.flatRate === 0 || s.freeOver === 0 ? [['Every order', 'Free']] : s.freeOver !== null ? [[`Orders under ${money(s.freeOver)}`, money(s.flatRate)], [`Orders of ${money(s.freeOver)} or more`, 'Free']] : [['Every order', money(s.flatRate)]]) + p(`Checkout shows the full shipping cost before you pay.${s.taxNote ? ` ${esc(s.taxNote)}` : ''}`)],
       ['Order tracking', p(`We email the tracking number when the order leaves. Enter it on the ${link(links.track, 'tracking page')}.`)],
@@ -106,7 +107,7 @@ export function buildPages(store, links = LINKS.astro) {
 
   const faqItems = [
     ...store.copy.faq.map((f) => [f.q, esc(f.a)]),
-    s.countries.length && ['Where do you ship?', `We ship to ${esc(list(s.countries.map(country)))}. See the ${link(links.shipping, 'shipping policy')}.`],
+    s.countries.length && ['Where do you ship?', `We ship to ${esc(list(s.countries.map((x) => the(country(x)))))}. See the ${link(links.shipping, 'shipping policy')}.`],
     s.transitDays && ['How long does delivery take?', `${days(s.transitDays)}${s.handlingDays ? `, after ${days(s.handlingDays)} to prepare the order` : ''}.`],
     cost && ['What does shipping cost?', `${cost}.`],
     r.accepted !== null && ['Can I return an item?', r.accepted ? `Yes, within ${r.windowDays} days of delivery.${pays ? ` ${pays} for return shipping if you change your mind.` : ''} See ${link(links.returns, 'returns and refunds')}.` : 'All sales are final, except for damaged, faulty or wrong items.'],
@@ -115,7 +116,9 @@ export function buildPages(store, links = LINKS.astro) {
   const carriers = (t.carriers ?? []).map((k) => TRACKERS[k]).filter(Boolean);
   const extra = [
     { key: 'about', title: `About ${store.name}`, html: p(...(store.copy.about.length ? store.copy.about : [store.description]).filter(Boolean).map(esc)) + (s.shipsFrom ? p(`Orders ship from ${esc(s.shipsFrom)}.`) : '') + p(`${link(links.shop, 'See all products')} or ${link(links.contact, 'contact us')}.`) },
-    { key: 'contact', title: 'Contact us', html: contact[1] + p('For a question about an order, include your order number.') },
+    { key: 'contact', title: 'Contact us', html: p(c.replyTime ? `We answer within ${esc(c.replyTime)}. For a question about an order, include your order number.` : 'For a question about an order, include your order number.')
+      + `<h2 id="quick-answers">Quick answers</h2>` + table([['Where is my order?', link(links.track, 'Track your order')], r.accepted !== null && ['Return or refund', link(links.returns, 'How to return an item')], ['Delivery time and cost', link(links.shipping, 'Shipping policy')], ['Sizes, materials, payment', link(links.faq, 'Questions and answers')]].filter(Boolean))
+      + `<h2 id="write-or-call">Write or call</h2>` + contact[1] + (c.address ? p('Please do not send returns to this address before we have confirmed them.') : '') },
     { key: 'faq', title: 'Questions and answers', html: faqItems.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join('') + p(`Not here? Write to ${write}.`) },
     { key: 'track', title: 'Track your order', html: p('The tracking number is in your shipping email. Open the carrier’s own page and paste it there.') + (carriers.length ? ul(carriers.map(([n, u]) => `<a href="${u}" rel="noopener">Track with ${n}</a>`)) : '') + (t.statusUrl ? p(link(esc(t.statusUrl), 'Check your order status with your order number')) : '')
       + `<h2 id="what-to-expect">What to expect</h2>` + ol(['<strong>Order placed.</strong> You get a confirmation email with your order number.', `<strong>Order sent.</strong> ${s.handlingDays ? `We hand it to the carrier within ${days(s.handlingDays)} and email the tracking number.` : 'We email the tracking number when it leaves.'} A new number can take a day to show its first scan.`, s.transitDays && `<strong>On its way.</strong> Delivery takes ${days(s.transitDays)} after that.`]) + `<h2 id="something-wrong">Something wrong?</h2>` + p(`Nothing has moved for several days, or the package says delivered and is not there? Write to ${write} with your order number.`) },

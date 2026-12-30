@@ -16,7 +16,8 @@ function item(p: WooProduct, v: Variant) {
   return `<item>${[
     tag('id', `${prefix}${v.id}`),
     tag('title', (v.label ? `${p.name}, ${v.label}` : p.name).slice(0, 150)),
-    tag('description', text.slice(0, 5000)),
+    // Google wants to know when a text was written with AI: https://support.google.com/merchants/answer/14743464
+    store.products.fixes[p.slug]?.description ? `<g:structured_description>${tag('digital_source_type', 'trained_algorithmic_media')}${tag('content', text.slice(0, 5000))}</g:structured_description>` : tag('description', text.slice(0, 5000)),
     tag('link', `${SITE}/products/${p.slug}${v.label ? `?variant=${v.id}` : ''}`),
     tag('image_link', images[0]),
     ...images.slice(1, 11).map((i) => tag('additional_image_link', i)),

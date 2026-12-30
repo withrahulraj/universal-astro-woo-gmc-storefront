@@ -1,5 +1,6 @@
 // npm run verify:ui -- http://localhost:4321   opens the site in a real browser, on phone and desktop:
 // presses every button, tests the purchase path, looks for covered buttons, sideways scroll and script errors, saves screenshots to .screens/
+import './preview-key.mjs';
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -90,7 +91,7 @@ for (const [device, viewport] of [['phone', { width: 390, height: 844 }], ['desk
     if (device === 'desktop' && await thumbs.count() > 1) { await thumbs.nth(1).click(); if ((await thumbs.nth(1).getAttribute('aria-current')) !== 'true') bad('photo button does not change the photo'); }
     if (await page.locator('.pp-photo img').count()) {
       await page.locator('.pp-zoom').click(); if (!(await page.locator('.pp-view').isVisible())) bad('the photo does not open on the whole screen'); await page.keyboard.press('Escape');
-      const flat = await page.locator('.pp-photo img').evaluateAll((l) => l.filter((i) => { const b = i.getBoundingClientRect(), f = i.parentElement.getBoundingClientRect(); return b.width < 80 || b.height < 80 || Math.abs(b.width - f.width) > 2 || Math.abs(b.height - f.height) > 2; }).length); if (flat) bad(`${flat} product photos do not fill their frame`);
+      const flat = await page.locator('.pp-photo img').evaluateAll((l) => l.filter((i) => i.checkVisibility?.() ?? true).filter((i) => { const b = i.getBoundingClientRect(), f = i.parentElement.getBoundingClientRect(); return b.width < 80 || b.height < 80 || Math.abs(b.width - f.width) > 2 || Math.abs(b.height - f.height) > 2; }).length); if (flat) bad(`${flat} product photos do not fill their frame`);
     }
     if (device === 'phone') {
       const top = await page.locator('[data-price]').evaluate((e) => e.getBoundingClientRect().top + scrollY);

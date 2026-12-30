@@ -4,7 +4,7 @@
 npm run final -- https://the-address-you-hand-over
 ```
 
-It takes a few minutes. **You may hand over only when it prints `READY TO SUBMIT`.** A score of 100 does not replace it: the score judges the design, this checks the whole website as it stands on that address.
+It takes a few minutes. **You may hand over only when it prints `READY TO SUBMIT`,** or `DESIGN FINISHED, WAITING FOR THE YES` for a store on a test address. A score of 100 does not replace it: the score judges the design, this checks the whole website as it stands on that address.
 
 ## What it does
 
@@ -28,7 +28,7 @@ It takes a few minutes. **You may hand over only when it prints `READY TO SUBMIT
 Repeat until nothing is open. If one line cannot be solved, say so to the owner in plain words. Never call it done.
 
 - **Slow connection or a time limit?** Run the same command again. It goes on where it stopped, and repeats only what failed. While it has not reached the end, `FINAL-CHECK.md` says `NOT FINISHED`, and that counts as failed. `--fresh` starts from zero.
-- Run it on the test address before you ask for "go live", and **again on the real domain afterwards**. The checkout often breaks only there.
+- Run it on the closed store or the test address before you ask for "go live", and **again on the real domain afterwards**. The checkout often breaks only there.
 - More than 160 pages: `FINAL_LIMIT=1000 npm run final -- URL`.
 - A Shopify preview: `npm run final -- https://STORE --with "preview_theme_id=ID"`. The page-by-page part then shows the live theme, so look at the preview yourself.
 - Without Playwright, do the lists "by hand" in `quality-gates.md` and say so.

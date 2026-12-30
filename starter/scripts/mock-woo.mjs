@@ -68,6 +68,9 @@ createServer((req, res) => {
     if (ids('parent').length) list = list.filter((p) => ids('parent').includes(p.parent));
     if (q.get('category')) list = list.filter((p) => p.categories[0]?.slug === q.get('category'));
     if (q.get('search')) list = list.filter((p) => p.name.toLowerCase().includes(q.get('search').toLowerCase()));
+    if (q.get('min_price')) list = list.filter((p) => Number(p.prices.price) >= Number(q.get('min_price')));
+    if (q.get('max_price')) list = list.filter((p) => Number(p.prices.price) <= Number(q.get('max_price')));
+    if (q.get('stock_status[]')) list = list.filter((p) => p.is_in_stock);
     if (q.get('orderby') === 'price') list = [...list].sort((a, b) => (q.get('order') === 'desc' ? -1 : 1) * (a.prices.price - b.prices.price));
     const per = Number(q.get('per_page') ?? 10), page = Number(q.get('page') ?? 1);
     return send(list.slice((page - 1) * per, page * per), 'application/json', 200, { 'x-wp-total': String(list.length), 'x-wp-totalpages': String(Math.ceil(list.length / per)) });

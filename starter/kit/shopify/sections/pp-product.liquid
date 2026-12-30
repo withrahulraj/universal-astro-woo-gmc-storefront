@@ -108,6 +108,9 @@
   data-gallery="{{ section.settings.gallery }}"
   data-buy="{{ section.settings.buy }}"
   data-details="{{ section.settings.details }}"
+  data-side="{{ section.settings.side }}"
+  data-facts="{{ section.settings.facts }}"
+  data-story="{{ section.settings.story }}"
   data-word-add="__add__"
   data-word-out="__out__"
   data-word-in="__in__"
@@ -263,7 +266,7 @@
       <div class="pp-in">
         <div>
           {%- if high_body != blank -%}<h2>{{ high_title | escape }}</h2>{%- endif -%}
-          {%- if lead != blank -%}<div class="pp-lead">{{ lead }}</div>{%- endif -%}
+          {%- if lead != blank -%}{%- assign lead_size = lead | strip_html | strip | size -%}<div class="pp-lead{% if lead_size > 170 %} is-text{% endif %}">{{ lead }}</div>{%- endif -%}
         </div>
         {{ high_body }}
       </div>
@@ -365,9 +368,12 @@
   "enabled_on": { "templates": ["product"] },
   "settings": [
     { "type": "select", "id": "gallery", "label": "Photos", "default": "__layout_gallery__", "options": [
-      { "value": "stage", "label": "To the edge of the screen" }, { "value": "mosaic", "label": "Mosaic" }, { "value": "thumbs", "label": "Thumbnails" }, { "value": "stack", "label": "One below the other" } ] },
+      { "value": "stage", "label": "To the edge of the screen" }, { "value": "mosaic", "label": "Mosaic" }, { "value": "thumbs", "label": "Thumbnails" }, { "value": "stack", "label": "One below the other" }, { "value": "strip", "label": "Across the screen" } ] },
     { "type": "select", "id": "buy", "label": "Buying column", "default": "__layout_buy__", "options": [
-      { "value": "plain", "label": "Plain" }, { "value": "card", "label": "Framed" } ] },
+      { "value": "plain", "label": "Plain" }, { "value": "card", "label": "Framed" }, { "value": "tint", "label": "On a soft ground" } ] },
+    { "type": "select", "id": "side", "label": "Buying column stands", "default": "__layout_side__", "options": [{ "value": "right", "label": "Right" }, { "value": "left", "label": "Left" }] },
+    { "type": "select", "id": "facts", "label": "Shipping and returns", "default": "__layout_facts__", "options": [{ "value": "list", "label": "List" }, { "value": "row", "label": "Row" }] },
+    { "type": "select", "id": "story", "label": "Story ground", "default": "__layout_story__", "options": [{ "value": "tint", "label": "Color of the photo" }, { "value": "plain", "label": "Plain" }, { "value": "strong", "label": "Dark" }] },
     { "type": "select", "id": "details", "label": "Details", "default": "__layout_details__", "options": [
       { "value": "index", "label": "Headings left, text right" }, { "value": "accordion", "label": "Closed, one tap to open" }, { "value": "open", "label": "All open" } ] },
     { "type": "checkbox", "id": "highlights", "label": "Show the first list as highlights", "default": __layout_highlights__ },

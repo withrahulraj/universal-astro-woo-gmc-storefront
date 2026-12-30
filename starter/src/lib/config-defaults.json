@@ -27,7 +27,8 @@
     "vendorIsBrand": false,
     "hidePhotos": [],
     "keptPhotos": [],
-    "provenClaims": []
+    "provenClaims": [],
+    "fixes": {}
   },
   "copy": {
     "heroProducts": [],
@@ -54,13 +55,27 @@
       "buy": "plain",
       "details": "index",
       "highlights": true,
-      "related": true
-    }
+      "related": true,
+      "side": "right",
+      "facts": "list",
+      "story": "tint"
+    },
+    "header": "left"
   },
   "business": {
     "searchedOn": null,
     "found": [],
     "proof": null,
-    "sameTrade": null
+    "sameTrade": null,
+    "listing": {
+      "phone": null,
+      "email": null,
+      "page": null
+    },
+    "pending": null
+  },
+  "locked": null,
+  "contact": {
+    "replyTime": null
   }
 }

@@ -44,10 +44,15 @@ A thin description gives a thin page, whatever the design. For each product, sta
 
 | Field | Choose |
 |---|---|
-| `gallery` | `stage` (photo to the edge of the screen; the strongest), `mosaic` (large and small, with margins), `thumbs` (many similar photos), `stack` (few very good photos) |
-| `buy` | `plain`, or `card` with a frame when the page is busy |
+| `gallery` | `stage` (photo to the edge of the screen), `strip` (photos across the whole screen, text and choice below), `mosaic` (large and small, with margins), `thumbs` (many similar photos), `stack` (few very good photos) |
+| `buy` | `plain`, `card` with a frame, or `tint` on a soft ground |
+| `side` | Buying column `right` or `left` |
+| `facts` | Shipping, returns and contact as a `list` with lines, or in a `row` |
+| `story` | Ground behind the reasons to buy: `tint` (color of the photo), `plain`, `strong` (dark) |
 | `details` | `index` (heading left, text right), `accordion` (long texts), `open` (short texts) |
 | `highlights`, `related` | `true` or `false` |
+
+`npm run design` chooses a combination that no earlier store has. Change it on purpose, not back to the usual one. With one photo per product, take `stage`, `mosaic` or `thumbs`: the photo grows with the buying column.
 
 Colors, fonts and corners come from the store's design. The photo backgrounds are read by themselves: at every build on Astro (`npm run tones`), and in the shop on Shopify and WordPress. After adding products to an Astro store, build again.
 

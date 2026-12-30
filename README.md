@@ -11,6 +11,8 @@ Paste this into Muse (or another agent that can run commands) and put your link 
 ```text
 Read https://github.com/withrahulraj/universal-astro-woo-gmc-storefront completely, starting with SKILL.md, and follow it step by step.
 You may read my store admin in the browser. Ask before you change anything there.
+Do every role yourself, one after another, without waiting for me. When something is missing, write it or solve it, and ask me once only for facts that nobody else can know.
+Put the finished store on its real domain, closed for visitors, and send me the private link. Publish only after the YES that docs/going-live.md asks for, when I send you the screenshot.
 Design this store: https://
 ```
 
@@ -20,7 +22,8 @@ Design this store: https://
 ২. রিসার্চ, লেখা, পলিসি, হেডার, ফুটার, হোম পেজ, প্রোডাক্ট পেজ আর টেস্ট Muse একটার পর একটা নিজে করবে।
 ৩. ঠিকানা, শিপিং খরচ, ডেলিভারির সময় আর রিটার্নের নিয়ম না পেলে সে একবারে জিজ্ঞেস করবে। সত্যি তথ্য দিন, কারণ ভুল তথ্যে Merchant Center অ্যাকাউন্ট সাসপেন্ড হতে পারে।
 ৪. কাজ শেষ বললে লিখুন: `Send me the table from FINAL-CHECK.md`। সেখানে সব "Passed" না হলে কাজ শেষ হয়নি।
-৫. মাঝপথে থেমে গেলে লিখুন: `Read PROGRESS.md and continue.`
+৫. ডিজাইন শেষ হলে Muse স্টোরটা আসল ডোমেইনে তালা দিয়ে রাখবে: ক্রেতা দেখবে "Opening soon", আপনি গোপন লিঙ্কে পুরোটা দেখবেন। দরকার হলে সে দোকানের জন্য একটা YES/NO মেসেজ লিখে দেবে। উত্তরের স্ক্রিনশট Muse-কে দিন, সে নিজে যাচাই করে কয়েক মিনিটে পাবলিশ করবে।
+৬. মাঝপথে থেমে গেলে লিখুন: `Read PROGRESS.md and continue.`
 
 ## What is inside
 
@@ -38,6 +41,7 @@ Design this store: https://
 
 - **WooCommerce and Shopify.** The store must be public, without a password page.
 - **Nothing goes live by itself.** Shopify gets a hidden theme, WordPress gets drafts and a "Take back" button. You say yes first.
+- **No two stores look alike.** Each store gets its own combination of header, footer and product page from its address, and the score refuses a repeat.
 - **Every page is cross-checked before handover.** The agent must run `npm run final` and send you its table. If a line says "open", the store is not finished. Ask for it: `Send me the table from FINAL-CHECK.md.`
 - **Use your own business name, address and phone.** The agent searches them first and stops if they belong to another shop.
 - **Astro only:** WordPress keeps the checkout, on the same domain or on its own address such as `shop.store.com`. See [`docs/deploy.md`](docs/deploy.md). You can try the design on a test address without moving anything.

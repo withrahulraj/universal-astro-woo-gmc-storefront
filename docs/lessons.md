@@ -16,6 +16,13 @@ From live stores built with this repository. Read the left column before you han
 | "Secure WooCommerce checkout" in the text for buyers | Written from the builder's view | Say what the buyer gets | `check:launch` |
 | The account page in the old look: other menu, logo without a link | Only the new pages were tested | WordPress pages belong to the store too | `verify:checkout` |
 | Product with "One Size" in the name and as an option, shown twice in the cart | Option with one value | Ask the owner to make it a simple product | `products` |
+| **Two stores, the same design.** Header, footer and product page were identical, only the colors differed | The starter had two headers and two footers, and the same preset was taken again | Every store gets its own frame. Look at both stores side by side | `design`, `score` |
+| **Checkout loaded forever a second time** | The store ran on `store.com`, the checkout on `www.store.com` | One spelling everywhere: `checkout.md` | `verify:checkout --quick` |
+| "Because this is a draft listing, final specifications are confirmed against the supplier sample", in heading size on a product page | Text for the shop copied as text for buyers | Read every product text. Rewrite it in `products.fixes`, tell the owner which facts are unconfirmed | `products`, `check:launch` |
+| Contact page with four lines and half a screen of nothing | Only the required facts were filled in | `structures.md`: common questions, a way to write, then the details | You |
+| Six flat color fields, 300 pixels high, in place of products | Decoration instead of help | Every color shows a product | `check:launch` |
+| Billing fields 110 pixels wide in half of a column | The theme's columns were left on | Look at the checkout on a desktop too | `verify:checkout` |
+| A zoom button that covered the first small photo | Tested with one layout only | Open every kind of product | `verify:ui` |
 | **"Checkout works, status 200"**, while the owner said it does not | Only the page was opened. The address behind it still answered with the home page | `npm run verify:checkout -- URL --quick`, then without `--quick` | `verify:checkout` |
 | Went live although the final check had stopped halfway | "The network was slow" was taken as good enough | Run it again, it goes on where it stopped | `golive`, `final` |
 | A public Google Maps page was accepted as proof of ownership | It showed the same name, address, phone and even the domain | `identity.md`: what is proof | `golive`, `check:launch` |

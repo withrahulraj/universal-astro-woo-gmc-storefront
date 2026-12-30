@@ -3,14 +3,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Listing from '../../components/Listing.astro';
 import Unavailable from '../../components/Unavailable.astro';
 import { store, seoText } from '../../lib/store';
-import { load, pageNumber } from '../../lib/respond';
+import { load, pageNumber, listFilters } from '../../lib/respond';
 import { breadcrumbs } from '../../lib/schema';
 import { listProducts, getCategories, plain } from '../../lib/woocommerce';
 const slug = Astro.params.slug!;
 const page = pageNumber(Astro.url);
 const data = await load(Astro.response, async () => {
   const cat = (await getCategories()).find((c) => c.slug === slug);
-  return cat ? { cat, ...(await listProducts({ category: slug, page, sort: Astro.url.searchParams.get('sort') ?? 'newest' })) } : { cat: null, items: [], pages: 0 };
+  return cat ? { cat, ...(await listProducts({ ...listFilters(Astro.url), category: slug, page, sort: Astro.url.searchParams.get('sort') ?? 'newest' })) } : { cat: null, items: [], pages: 0, total: 0 };
 });
 if (data && (!data.cat || (page > 1 && page > data.pages))) return Astro.rewrite('/404');
 const cat = data?.cat;
@@ -21,6 +21,6 @@ const path = `/collections/${slug}`;
   {!data || !cat ? <Unavailable /> : <section class="wrap py-10 lg:py-14">
     <h1 class="h-lg">{cat.name}</h1>
     {intro && <p class="mt-4 max-w-prose text-lg text-muted">{intro}</p>}
-    <Listing products={data.items} page={page} pages={data.pages} />
+    <Listing products={data.items} page={page} pages={data.pages} total={data.total} />
   </section>}
 </BaseLayout>

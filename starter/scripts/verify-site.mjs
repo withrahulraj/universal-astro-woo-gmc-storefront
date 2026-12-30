@@ -1,4 +1,5 @@
 // npm run verify -- http://localhost:4321   crawls every page and checks links, buttons, SEO, schema and the Google feed
+import './preview-key.mjs';
 const base = new URL(process.argv[2] ?? 'http://localhost:4321').origin;
 const LIMIT = Number(process.env.VERIFY_LIMIT ?? 400);
 const { readConfig, saveReport } = await import('./lib.mjs');

@@ -1,0 +1,152 @@
+[
+ {
+  "page": "home",
+  "id": "say",
+  "rule": "The first screen says in plain words what is sold, and shows it"
+ },
+ {
+  "page": "home",
+  "id": "range",
+  "rule": "Within two screens a visitor sees at least four kinds of products, with photos"
+ },
+ {
+  "page": "home",
+  "id": "still",
+  "rule": "Nothing moves by itself: no slider that changes alone, no pop-up"
+ },
+ {
+  "page": "home",
+  "id": "linked",
+  "rule": "Every photo that shows a product leads to that product or its category"
+ },
+ {
+  "page": "menu",
+  "id": "words",
+  "rule": "Every menu label names products. Nobody has to guess"
+ },
+ {
+  "page": "menu",
+  "id": "here",
+  "rule": "The menu marks the category you are in, and a path above the title leads back"
+ },
+ {
+  "page": "menu",
+  "id": "phone",
+  "rule": "On a phone the categories come first in the menu, before About and Contact"
+ },
+ {
+  "page": "menu",
+  "id": "search",
+  "rule": "Search is one tap away on every page, and a wrong word gives a helpful answer, not an empty page"
+ },
+ {
+  "page": "list",
+  "id": "compare",
+  "rule": "Cards show what decides between two products: size, material, pack, colors or price"
+ },
+ {
+  "page": "list",
+  "id": "even",
+  "rule": "Photos in a list have the same size, crop and distance, and names are not cut before the part that differs"
+ },
+ {
+  "page": "list",
+  "id": "filter",
+  "rule": "Price filter, sorting and number of products are there, and a used filter can be removed with one tap"
+ },
+ {
+  "page": "list",
+  "id": "intro",
+  "rule": "The category says in two or three sentences how to choose. It does not push the products off the first screen"
+ },
+ {
+  "page": "product",
+  "id": "choice",
+  "rule": "Sizes and colors are visible buttons, not a closed list, and sold-out ones are marked"
+ },
+ {
+  "page": "product",
+  "id": "scale",
+  "rule": "A photo or drawing shows how large the product is"
+ },
+ {
+  "page": "product",
+  "id": "near",
+  "rule": "Fabric, surface or detail can be seen close up"
+ },
+ {
+  "page": "product",
+  "id": "cost",
+  "rule": "Shipping cost, delivery time and who pays a return stand beside the button"
+ },
+ {
+  "page": "product",
+  "id": "first",
+  "rule": "The first two sentences answer what it is and who it is for. No sentence could stand under another product"
+ },
+ {
+  "page": "product",
+  "id": "facts",
+  "rule": "Material, measurements, care and contents are in a table or list, not hidden in text"
+ },
+ {
+  "page": "product",
+  "id": "hole",
+  "rule": "No empty area beside or below the photos, also with one photo and with long texts"
+ },
+ {
+  "page": "cart",
+  "id": "change",
+  "rule": "Quantity and removal work in the cart, and the total changes at once"
+ },
+ {
+  "page": "cart",
+  "id": "nosurprise",
+  "rule": "The cart shows shipping cost or the free-shipping rule before the checkout"
+ },
+ {
+  "page": "checkout",
+  "id": "guest",
+  "rule": "Buying works without an account, and the page says so or simply does not ask"
+ },
+ {
+  "page": "checkout",
+  "id": "form",
+  "rule": "One column of fields, at least 200 px wide, labels above them, optional fields marked"
+ },
+ {
+  "page": "checkout",
+  "id": "quiet",
+  "rule": "No loading ring that stays, no coupon box or banner above the first field, the order summary is visible"
+ },
+ {
+  "page": "contact",
+  "id": "answers",
+  "rule": "Contact starts with the three most common questions and their links, then a way to write, then phone, hours, address"
+ },
+ {
+  "page": "about",
+  "id": "real",
+  "rule": "About shows real products or people and says who runs the store, from where and how it works"
+ },
+ {
+  "page": "policy",
+  "id": "short",
+  "rule": "Every policy starts with the answer in a small table, then the details"
+ },
+ {
+  "page": "all",
+  "id": "hand",
+  "rule": "On a phone every button is at least 44 px high and can be reached with the thumb"
+ },
+ {
+  "page": "all",
+  "id": "edges",
+  "rule": "Header, content and footer start on the same line on the left"
+ },
+ {
+  "page": "all",
+  "id": "own",
+  "rule": "With the logo covered nobody would take it for one of your earlier stores"
+ }
+]

@@ -193,7 +193,7 @@ function st_elements() {
 				foreach ( $d['paymentFiles'] as $name => $file ) {
 					$pay .= '<li><img src="' . esc_url( plugins_url( 'payments/' . $file, __FILE__ ) ) . '" alt="' . esc_attr( $name ) . '" width="38" height="24" loading="lazy"></li>';
 				}
-				return st_wrap( 'st-foot' . ( $f['light'] ? ' is-light' : '' ), '<div class="st-in" style="--n:' . count( $f['links'] ) . '"><div><p class="st-name">' . esc_html( $d['name'] ) . '</p><address>' . wp_kses_post( $f['address'] ) . '</address></div>' . $nav . '<div class="st-foot-end"><span>© ' . esc_html( gmdate( 'Y' ) . ' ' . $f['owner'] ) . '</span><ul class="st-pay">' . $pay . '</ul></div></div>' );
+				return st_wrap( 'st-foot' . ( $f['light'] ? ' is-light' : '' ) . ' is-' . sanitize_html_class( $f['style'] ?? 'plain' ), '<div class="st-in" style="--n:' . count( $f['links'] ) . '">' . ( empty( $f['ask'] ) ? '' : '<div class="st-ask"><b>' . esc_html( pp_word( 'ask' ) ) . '</b><span>' . wp_kses_post( $f['ask'] ) . '</span></div>' ) . '<div><p class="st-name">' . esc_html( $d['name'] ) . '</p><address>' . wp_kses_post( $f['address'] ) . '</address></div>' . $nav . '<div class="st-foot-end"><span>© ' . esc_html( gmdate( 'Y' ) . ' ' . $f['owner'] ) . '</span><ul class="st-pay">' . $pay . '</ul></div></div>' );
 			},
 		),
 	);

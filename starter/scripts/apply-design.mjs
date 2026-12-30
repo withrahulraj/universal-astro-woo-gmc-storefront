@@ -40,7 +40,13 @@ if (name && !Object.hasOwn(presets, name)) {
   console.error(`Unknown preset "${name}". Choose one:\n${Object.entries(presets).map(([k, v]) => `  ${k}: ${v.for}`).join('\n')}`);
   process.exit(1);
 }
-if (name) { config.design = { preset: name, ...presets[name].design }; writeJson('store.config.json', config); }
+if (name) {
+  // The preset gives colors, type and sections. The frame (header, footer, product page) belongs to this store alone.
+  const { ownFrame } = await import('./design-log.mjs'), base = presets[name].design, f = ownFrame(config);
+  config.design = { preset: name, ...base, header: f.header, footer: f.footer, product: { ...base.product, ...f.product } };
+  writeJson('store.config.json', config);
+  console.log(`This store's own frame: header ${f.header}, footer ${f.footer}, product page ${Object.values(f.product).join(', ')}`);
+}
 const { fonts, displayWeight, colors } = config.design;
 const families = [...new Set([fonts.display, fonts.body])];
 const packages = families.map(fontPackage);
@@ -52,6 +58,8 @@ const imports = families.flatMap((f, i) => {
   const weights = new Set([...(f === fonts.body ? [400, 600] : []), ...(f === fonts.display ? [displayWeight] : [])]);
   return [...weights].map((w) => `import '${p}/${w}.css';`);
 });
+// Written down now, not at the end, so that the next store differs even when this one is never finished.
+(await import('./design-log.mjs')).remember();
 writeFileSync(`${root}src/styles/fonts.ts`, `// Written by "npm run design". All fonts are self-hosted and under open licences.\n${imports.join('\n')}\n`);
 const problems = paletteProblems(colors);
 problems.forEach((p) => console.error(`CONTRAST ${p}`));

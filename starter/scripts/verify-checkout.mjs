@@ -1,18 +1,25 @@
 // npm run verify:checkout -- https://store.com
 // Puts one product in the cart like a buyer on a phone and on a desktop, and tests the pages that WordPress shows: checkout and account.
 // It never fills in a card and never presses "Place order".
+import './preview-key.mjs';
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { readConfig, root, saveReport } from './lib.mjs';
 const c = readConfig(), site = new URL(process.argv[2] ?? c.siteUrl).origin;
 if (c.platform === 'shopify') { console.log("SKIPPED: Shopify's own checkout needs no test here."); process.exit(0); }
 // First, without a browser: does WooCommerce itself answer where the checkout talks to it? A page with status 200 proves nothing.
-const ask = async (u) => { try { const r = await fetch(u, { method: 'POST', signal: AbortSignal.timeout(30000) }), t = (await r.text()).trim(); return { ok: r.ok && t.startsWith('{') && /cart_hash|fragments/.test(t), said: `${r.status} ${r.headers.get('content-type') ?? ''}`.trim() }; } catch (e) { return { ok: false, said: e.message }; } };
-const shopUrl = c.wooUrl && !/example\.com/.test(c.wooUrl) && c.wooUrl !== c.siteUrl ? new URL(c.wooUrl).origin : site;
-const probe = await ask(`${shopUrl}/?wc-ajax=get_refreshed_fragments`);
+const bare = (u) => u.replace(/\/$/, '').replace('://www.', '://');
+const local = /localhost|127\.0\.0\.1/.test(site);
+const shopUrl = !local && c.wooUrl && !/example\.com/.test(c.wooUrl) && bare(c.wooUrl) !== bare(c.siteUrl) ? new URL(c.wooUrl).origin : site;
+const look = async (u, init) => { try { const r = await fetch(u, { ...init, signal: AbortSignal.timeout(30000) }), t = (await r.text()).trim(); return { status: r.status, url: r.url, moved: new URL(r.url).host !== new URL(u).host, json: t.startsWith('{'), cache: r.headers.get('cf-cache-status') ?? '', guard: r.headers.get('cf-mitigated'), ours: /\/_astro\//.test(t), t }; } catch (e) { return { status: 0, t: '', cache: '', err: e.message }; } };
 if (process.argv.includes('--quick')) {
-  console.log(probe.ok ? `PASSED: WooCommerce answers at ${shopUrl}/?wc-ajax=. This is only the first step: run verify:checkout without --quick.` : `FAILED: ${shopUrl}/?wc-ajax= does not answer as WooCommerce (${probe.said}). The checkout page opens, but it loads forever and no order can be placed. See docs/deploy.md, "One domain".`);
-  process.exit(probe.ok ? 0 : 1);
+  const ajax = await look(`${shopUrl}/?wc-ajax=get_refreshed_fragments`, { method: 'POST' }), api = await look(`${shopUrl}/wp-json/wc/store/v1/cart`), pay = await look(`${shopUrl}/checkout/`), why = [];
+  if (c.siteUrl !== c.wooUrl && bare(c.siteUrl) === bare(c.wooUrl)) why.push('siteUrl and wooUrl differ only by "www". Write both the same, build and deploy again');
+  if (!(ajax.status === 200 && ajax.json && /cart_hash|fragments/.test(ajax.t))) why.push(ajax.err ? `no answer: ${ajax.err}` : ajax.guard || ajax.status === 403 ? 'Cloudflare or a security plugin blocks the request. Add an exception for /?wc-ajax= and /wp-json/' : ajax.moved ? `the request is sent on to ${new URL(ajax.url).host}, and loses its data on the way. Use one spelling of the address everywhere` : ajax.ours ? 'the storefront answered instead of WordPress. Use the newest src/middleware.ts, the same siteUrl and wooUrl, and a Worker route, not a custom domain' : ajax.status >= 500 ? 'the WordPress server reports an error: WooCommerce > Status > Logs' : `the answer does not come from WooCommerce (${ajax.status}). Another page or a cache answers there`);
+  if (!api.json) why.push(`/wp-json/wc/store/v1/cart gives no data (${api.status}): the REST interface is blocked or does not reach WordPress`);
+  if (/HIT/i.test(pay.cache + ajax.cache)) why.push('the checkout comes from a cache. Exclude /checkout, /cart, /my-account, /?wc-ajax= and /wp-json/wc/ from every cache');
+  console.log(why.length ? `FAILED: the checkout at ${shopUrl} cannot take orders, even if the page opens.\n${why.map((x) => `CAUSE  ${x}`).join('\n')}\nStep by step: docs/checkout.md` : `PASSED: WooCommerce answers at ${shopUrl}. This is only the first step: run verify:checkout without --quick.`);
+  process.exit(why.length ? 1 : 0);
 }
 let chromium; try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { console.log('SKIPPED: Playwright is not installed. Do the list "Checkout by hand" in docs/quality-gates.md.'); process.exit(3); }
 mkdirSync(`${root}.screens`, { recursive: true });
@@ -55,7 +62,8 @@ for (const [device, viewport] of [['phone', { width: 390, height: 844 }], ['desk
     const fields = [...main.querySelectorAll('input:not([type=hidden],[type=checkbox],[type=radio]), select, iframe')].filter((e) => seen(e) && e.getBoundingClientRect().height > 24).map((e) => ({ n: e.name || e.id || e.title || 'field', w: Math.round(e.getBoundingClientRect().width), size: parseFloat(getComputedStyle(e).fontSize), frame: e.tagName === 'IFRAME' }));
     const boxed = (e) => { let n = 0; for (let x = e; x && x !== document.body; x = x.parentElement) { const s = getComputedStyle(x), b = x.getBoundingClientRect(); if (b.width < innerWidth - 4 && (parseFloat(s.borderLeftWidth) > 0 || (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== getComputedStyle(document.body).backgroundColor))) n++; } return n; };
     const box = main.querySelector('.payment_box, .wc-block-components-radio-control-accordion-content');
-    return { wide: document.documentElement.scrollWidth - innerWidth, fields, boxes: box ? boxed(box) : 0, pay: main.querySelectorAll('input[name=payment_method], .wc-block-components-payment-method-label, [name=radio-control-wc-payment-method-options]').length, login: /must be logged in/i.test(main.textContent), text: document.body.innerText };
+    const first = main.querySelector('#billing_first_name, #billing_email, #email, #shipping-first_name');
+    return { gap: first ? first.getBoundingClientRect().left / innerWidth : 0, wide: document.documentElement.scrollWidth - innerWidth, fields, boxes: box ? boxed(box) : 0, pay: main.querySelectorAll('input[name=payment_method], .wc-block-components-payment-method-label, [name=radio-control-wc-payment-method-options]').length, login: /must be logged in/i.test(main.textContent), text: document.body.innerText };
   });
   if (f.wide > 1) say(`scrolls sideways by ${f.wide}px`);
   if (!f.pay) say('no payment method is offered');
@@ -64,6 +72,10 @@ for (const [device, viewport] of [['phone', { width: 390, height: 844 }], ['desk
     for (const x of f.fields.filter((x) => x.frame && x.w < 290)) say(`the card field is only ${x.w}px wide, so the number, date and code do not fit`);
     for (const x of f.fields.filter((x) => !x.frame && x.size < 16).slice(0, 2)) say(`"${x.n}" has text of ${x.size}px: an iPhone zooms in on fields under 16px`);
     if (f.boxes > 2) say(`the payment fields sit in ${f.boxes} boxes inside each other. Use kit/wordpress/checkout.css`);
+  }
+  if (device === 'desktop') {
+    for (const x of f.fields.filter((x) => !x.frame && !/coupon|search|card|cvc|exp/i.test(x.n) && x.w > 2 && x.w < 200).slice(0, 2)) say(`the field "${x.n}" is only ${x.w}px wide, so an address does not fit`);
+    if (f.gap > 0.3) say(`the form starts at ${Math.round(f.gap * 100)}% of the page width, with nothing on its left. The columns are broken. Use kit/wordpress/checkout.css`);
   }
   if (!/privacy/i.test(f.text) || !/terms/i.test(f.text)) notes.push(`${device} checkout: no visible link to the privacy policy or the terms`);
 

@@ -11,16 +11,17 @@ The score is out of 100. **The target is 95.** You are finished only when the la
 
 | Part | Points | Measured by |
 |---|---|---|
-| Links, pages, feed | 15 | `verify` |
-| Buttons, cart, contrast | 10 | `verify:ui` |
+| Links, pages, feed | 12 | `verify` |
+| Buttons, cart, contrast | 8 | `verify:ui` |
 | Google rules and facts | 12 | `check:launch` |
-| Content | 8 | FAQ, buying guide, picture-and-text blocks, category introductions, About text |
+| Content | 10 | FAQ, a buying guide of 250 words or more, picture-and-text blocks, category introductions, About text, product texts |
 | SEO | 8 | Titles, descriptions, headings, product data |
 | Speed | 7 | Weight, time until the main photo, page jumping while loading |
-| Design, measured | 15 | Photo share, heading size, sharpness, repeated products, variety of sections |
-| Design, judged | 25 | Your own review, below |
+| Design, measured | 13 | Photo share, heading size, sharpness, repeated products, variety of sections |
+| How it is to shop here | 10 | The thirty rules in `ux-rules.md`, 1.5 points each |
+| Design, judged | 20 | Your own review, below |
 
-`STOP` also needs at least **five different design rounds**, finished **research** (`docs/content.md`), and **a look of its own**: the score compares hero, heading font, accent color, layout and section order with the stores you built before (`npm run designs`).
+`STOP` also needs at least **five different design rounds**, finished **analysis** (`analysis.md`: competitors, the client, three directions, five decisions), and **a look of its own**: a store with the same header, footer and product page as an earlier one never passes, whatever its colors are (`npm run designs`).
 
 ## The loop
 
@@ -50,12 +51,15 @@ Judge as a paying client who is comparing your store with the best competitor. *
         "buying":      { "points": 4, "why": "Price and options show on the first phone screen, button needs one swipe" }
       },
       "weakest": ["Featured photos have different sizes", "Two grids follow each other", "Button far from the hero text"],
+      "clientWouldAsk": [{ "ask": "Can the jacket be larger?", "answer": "Yes, the photo now fills the left half" }],
       "changed": ["Swapped the hero photo for the poppy scarf", "Moved the lookbook between the grids"],
       "pictures": [".screens/phone-home.png", ".screens/desktop-home.png", ".screens/phone-products-NAME.png", ".screens/desktop-products-NAME.png"]
     }
   ]
 }
 ```
+
+`clientWouldAsk` needs **five** entries: what this client would ask you to change when he sees it. Change it before he asks, or write why it stays.
 
 What earns a 5 is in the table at the end of `design.md`.
 

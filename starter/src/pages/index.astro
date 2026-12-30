@@ -12,7 +12,7 @@ import { listProducts, getCategories, getProductBySlug, display, getReviews } fr
 import Reviews from '../components/Reviews.astro';
 const want = store.design.sections;
 const heroSlugs = store.copy.heroProducts ?? [], featuredSlugs = store.copy.featuredProducts ?? [];
-const slugs = [...heroSlugs, ...featuredSlugs, store.copy.spotlight?.slug, ...store.copy.lookbook.map((l) => l.slug), ...store.copy.info.map((l) => l.slug)].filter((x): x is string => !!x);
+const slugs = [...heroSlugs, ...featuredSlugs, store.copy.spotlight?.slug, ...store.copy.lookbook.map((l) => l.slug), ...store.copy.info.map((l) => l.slug), ...store.copy.colors.map((l) => l.slug)].filter((x): x is string => !!x);
 const data = await load(Astro.response, async () => {
   const [popular, newest, all, reviews, picked] = await Promise.all([
     listProducts({ perPage: 12, sort: 'popular' }), listProducts({ perPage: 24 }), getCategories(), want.includes('reviews') ? getReviews({ limit: 6 }) : [],
@@ -103,16 +103,18 @@ const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: st
       })()}
       {section === 'colors' && copy.colors.length > 2 && (
         <section class="wrap band"><h2 class="h-lg">{copy.colorsHeading ?? 'Shop by color'}</h2>
-          <ul class="mt-8 grid gap-2 lg:flex lg:h-[26rem] lg:gap-3">{copy.colors.map((c) => <li class="min-w-0 flex-1 lg:transition-[flex-grow] lg:duration-500 lg:hover:grow-[2.2]"><a href={c.href} class="group flex h-14 items-stretch gap-4 lg:h-full lg:flex-col">
+          {copy.colors.every((c) => c.slug && data.bySlug.get(c.slug)?.images[0])
+            ? <ul class="mt-8 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={`--n:${Math.min(6, copy.colors.length)}`}>{copy.colors.map((c) => { const p = data.bySlug.get(c.slug!)!; return <li><a href={c.href} class="group block"><span class:list={['frame block', copy.colors.length > 4 ? 'aspect-[4/5]' : 'aspect-square']}><img src={p.images[0].src} srcset={p.images[0].srcset || undefined} sizes="(min-width:1024px) 16vw, 45vw" alt={p.name} loading="lazy" class="pic photo" width="500" height="625" /></span><span class="mt-3 flex items-center gap-2 font-medium underline-offset-4 group-hover:underline"><span class="size-4 shrink-0 rounded-full border border-line" style={`background:${c.hex}`}></span>{c.name}</span></a></li>; })}</ul>
+            : <ul class="mt-8 grid gap-2 lg:flex lg:h-52 lg:gap-3">{copy.colors.map((c) => <li class="min-w-0 flex-1 lg:transition-[flex-grow] lg:duration-500 lg:hover:grow-[2.2]"><a href={c.href} class="group flex h-14 items-stretch gap-4 lg:h-full lg:flex-col">
             <span class="w-2/5 rounded-card border border-line lg:w-auto lg:flex-1" style={`background:${c.hex}`}></span>
             <span class="self-center font-medium underline-offset-4 group-hover:underline lg:self-start">{c.name}</span>
-          </a></li>)}</ul>
+          </a></li>)}</ul>}
         </section>
       )}
       {section === 'lookbook' && copy.lookbook.length >= 3 && (
         <section class="wrap band"><ul class="grid gap-10 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-16">
           {copy.lookbook.slice(0, 3).map((l, i) => { const p = data.bySlug.get(l.slug); return p?.images[0] && <li class:list={[['lg:col-span-7', 'lg:col-span-5 lg:mt-32', 'lg:col-span-8 lg:col-start-3'][i]]}><a href={`/products/${p.slug}`} class="group block">
-            <span class:list={['frame block', ['aspect-[4/5]', 'aspect-square', 'aspect-[16/10]'][i]]}><img src={(p.images[1] ?? p.images[0]).src} srcset={(p.images[1] ?? p.images[0]).srcset || undefined} sizes="(min-width:1024px) 58vw, 100vw" alt={p.name} loading="lazy" class="pic photo" width="1100" height="1100" /></span>
+            <span class:list={['frame block', ['aspect-[4/5]', 'aspect-square', 'aspect-[4/3]'][i]]}><img src={(p.images[(l.photo ?? 1) - 1] ?? p.images[0]).src} srcset={(p.images[(l.photo ?? 1) - 1] ?? p.images[0]).srcset || undefined} sizes="(min-width:1024px) 58vw, 100vw" alt={p.name} loading="lazy" class="pic photo" width="1100" height="1100" /></span>
             <span class="mt-4 block font-display h-md">{l.caption}</span><span class="mt-1 block text-muted underline-offset-4 group-hover:underline">{p.name}, {display(p.prices.price, p.prices)}</span>
           </a></li>; })}
         </ul></section>

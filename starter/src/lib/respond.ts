@@ -15,3 +15,7 @@ export async function load<T>(response: { status?: number; headers: Headers }, f
   }
 }
 export const pageNumber = (url: URL) => Math.max(1, Math.floor(Number(url.searchParams.get('page')) || 1));
+
+const price = (v: string | null) => { const n = Number(v); return v && Number.isFinite(n) && n > 0 && n < 1e7 ? n : null; };
+/** Sorting and filters from the address of a product list. */
+export const listFilters = (url: URL) => ({ min: price(url.searchParams.get('min')), max: price(url.searchParams.get('max')), inStock: url.searchParams.get('stock') === '1' });

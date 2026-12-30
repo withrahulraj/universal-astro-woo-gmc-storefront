@@ -1,6 +1,7 @@
 // npm run verify:live -- https://store-address [--with "preview_theme_id=123"] [--login state.json]
 // Tests a Shopify or WordPress store in a real browser, on phone and desktop. It opens pages, chooses options and adds to the cart. It never checks out.
 // The results go to the same reports as the storefront tests, so "npm run score" works for every platform.
+import './preview-key.mjs';
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { accessFaults } from './access.mjs';

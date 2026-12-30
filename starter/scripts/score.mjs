@@ -11,18 +11,22 @@ const part = (name, max, lost, why = []) => { const got = Math.max(0, Math.round
 const research = existsSync(`${root}research.json`) ? readJson('research.json') : {};
 const gaps = [];
 const full = (o, ks) => ks.every((k) => String(o?.[k] ?? '').trim().length >= 20);
-const rivals = (research.competitors ?? []).filter((x) => /^https?:\/\//.test(x.url ?? '') && full(x, ['doesWell', 'missing', 'weDoBetter']));
+const rivals = (research.competitors ?? []).filter((x) => /^https?:\/\//.test(x.url ?? '') && full(x, ['firstScreen', 'productPage', 'doesWell', 'missing', 'weDoBetter']));
 if (rivals.filter((x) => x.small === true).length < 3) gaps.push('at least 3 of the competitors must be small independent stores, marked "small": true (research.json)');
 if ((research.mustHave ?? []).length < 5) gaps.push('list at least 5 things that most of the competitors offer and buyers expect, and where this store has each ("mustHave" in research.json)');
 if (new Set(rivals.map((x) => new URL(x.url).host)).size < 5) gaps.push(`study 5 competitors, ${rivals.length} complete so far (research.json, see docs/content.md)`);
 if ((research.references ?? []).filter((x) => /^https?:\/\//.test(x.url ?? '') && full(x, ['idea', 'howWeUseIt'])).length < 3) gaps.push('write down 3 design references (research.json, see docs/inspiration.md)');
 if ((research.buyerQuestions ?? []).length < 10) gaps.push('collect 10 real buyer questions and where you found them (research.json)');
+if (!full(research.client ?? {}, ['wants', 'hates', 'compares'])) gaps.push('write what this client will look at first, what would disappoint him, and which store he compares with ("client": {"wants", "hates", "compares"} in research.json, docs/analysis.md)');
+const ways = (research.directions ?? []).filter((x) => full(x, ['idea', 'why']));
+if (ways.length < 3 || ways.filter((x) => x.chosen === true).length !== 1) gaps.push('sketch 3 different design directions and choose one ("directions" in research.json: idea, why, and "chosen": true on one)');
+if ((research.decisions ?? []).filter((x) => full(x, ['decision', 'because'])).length < 5) gaps.push('write 5 design decisions, each with what you saw that led to it ("decisions" in research.json)');
 const run = (r, cmd) => (r.missing ? `run "${cmd}" first` : `the site changed since the last test: build, then run "${cmd}" again`);
 
 const site = report('verify'), ui = report('ui'), launch = report('launch');
 let total = 0;
-total += part('Links, pages, feed', 15, site.errors ? site.errors.length * 3 : 15, site.errors ?? [run(site, 'npm run verify')]);
-total += part('Buttons, cart, contrast', 10, ui.errors ? ui.errors.length * 2 : 10, ui.errors ?? [run(ui, 'npm run verify:ui')]);
+total += part('Links, pages, feed', 12, site.errors ? site.errors.length * 3 : 12, site.errors ?? [run(site, 'npm run verify')]);
+total += part('Buttons, cart, contrast', 8, ui.errors ? ui.errors.length * 2 : 8, ui.errors ?? [run(ui, 'npm run verify:ui')]);
 total += part('Google rules and facts', 12, launch.fix ? launch.fix.length * 2 : 12, launch.fix ?? [run(launch, 'npm run check:launch')]);
 const content = [];
 if ((c.copy.guides ?? []).length < 1) content.push('write at least one buying guide (copy.guides)');
@@ -30,7 +34,12 @@ if ((c.copy.faq ?? []).length < 6) content.push('answer at least 6 product quest
 if ((c.copy.info ?? []).length < 2) content.push('add at least two picture-and-text blocks that explain something useful (copy.info)');
 if (site.withoutIntro?.length) content.push(`category pages without an introduction: ${site.withoutIntro.join(', ')} (copy.categoryIntros)`);
 if ((c.copy.about ?? []).join(' ').split(/\s+/).length < 80) content.push('the About text is under 80 words (copy.about)');
-total += part('Content', 8, content.length * 2, content);
+const size = (t) => String(t ?? '').split(/\s+/).filter(Boolean).length;
+if ((c.copy.guides ?? []).length && !c.copy.guides.some((g) => size(g.sections?.map((x) => x.body).join(' ')) >= 250)) content.push('the longest buying guide has under 250 words. Answer one question completely, with numbers and an example');
+if ((c.copy.faq ?? []).some((f) => size(f.a) < 8)) content.push('an answer in copy.faq has under 8 words. Answer so that nobody has to write to the store');
+const goods = report('products'), bare = (goods.thin ?? []).length;
+if (goods.count && bare > goods.count * 0.2) content.push(`${bare} of ${goods.count} products have a text under 200 characters. Write them in products.fixes from what the photos and options prove (docs/copywriting.md)`);
+total += part('Content', 10, content.length * 2, content);
 total += part('SEO', 8, site.seo ? site.seo.length * 2 : 8, site.seo ?? [run(site, 'npm run verify')]);
 
 const d = ui.pages?.desktop, m = ui.pages?.phone, speed = [], look = [];
@@ -46,7 +55,14 @@ if (d && m) {
 }
 const sum = (a) => a.reduce((n, x) => n + x[0], 0);
 total += part('Speed', 7, d ? sum(speed) : 7, d ? speed.map((x) => x[1]) : [run(ui, 'npm run verify:ui')]);
-total += part('Design, measured', 15, d ? sum(look) : 15, d ? look.map((x) => x[1]) : [run(ui, 'npm run verify:ui')]);
+total += part('Design, measured', 13, d ? sum(look) : 13, d ? look.map((x) => x[1]) : [run(ui, 'npm run verify:ui')]);
+
+// Thirty rules from published research on how people shop. Each is checked on the finished pages.
+const asked = readJson('ux-rules.json'), walk = existsSync(`${root}ux-review.json`) ? readJson('ux-review.json') : {}, ux = [];
+let miss = 0;
+if (walk.build !== id) ux.push(`check the ${asked.length} rules in ux-rules.json on the pictures and in the browser, then write ux-review.json with "build": "${id}" (docs/ux-rules.md)`);
+else for (const { page, id: k, rule } of asked) { const a = walk.rules?.[`${page}.${k}`]; if (!a || (a.where ?? '').length < 15) { miss++; ux.push(`${page}.${k} is not answered with "ok" and "where" you saw it: ${rule}`); } else if (a.ok === false) { miss++; ux.push(`${page}.${k}: ${rule}. You saw: ${a.where}`); } }
+total += part('How it is to shop here', 10, walk.build !== id ? 10 : miss * 1.5, ux);
 
 const keys = ['firstScreen', 'photos', 'type', 'color', 'rhythm', 'buying'];
 const written = existsSync(`${root}design-review.json`) ? readJson('design-review.json').rounds ?? [] : [];
@@ -61,8 +77,9 @@ else {
   for (const p of last.pictures ?? []) if (!existsSync(`${root}${p}`) || statSync(`${root}${p}`).size < 5000) bad.push(`picture ${p} does not exist`);
   if (!(last.pictures?.length >= 4)) bad.push('list at least 4 pictures you looked at: home and product page, phone and desktop');
 }
+if (last && !bad.length && ((last.clientWouldAsk ?? []).length < 5 || last.clientWouldAsk.some((x) => String(x.answer ?? '').length < 15))) bad.push('add "clientWouldAsk": the five changes this client would ask for when he sees it, each with "ask" and "answer" (what you changed, or why it stays)');
 const points = bad.length ? 0 : keys.reduce((n, k) => n + last.scores[k].points, 0);
-total += part('Design, judged', 25, 25 - (points / 30) * 25, bad.length ? bad : keys.filter((k) => last.scores[k].points < 5).map((k) => `${k} ${last.scores[k].points}/5: ${last.scores[k].why}`));
+total += part('Design, judged', 20, 20 - (points / 30) * 20, bad.length ? bad : keys.filter((k) => last.scores[k].points < 5).map((k) => `${k} ${last.scores[k].points}/5: ${last.scores[k].why}`));
 total = Math.floor(total);
 
 lines.forEach(([n, g, x]) => console.log(`${String(g).padStart(5)} / ${String(x).padEnd(3)} ${n}`));

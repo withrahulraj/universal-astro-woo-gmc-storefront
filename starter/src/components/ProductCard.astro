@@ -5,7 +5,9 @@ import { splitName } from '../lib/parts';
 interface Props { product: WooProduct; eager?: boolean; sizes?: string; tall?: boolean; level?: 2 | 3 }
 const { product: p, eager = false, tall = false, level = 3, sizes = '(min-width: 1024px) 25vw, 50vw' } = Astro.props;
 const H = `h${level}` as 'h2' | 'h3';
-const [name, sub] = splitName(p.name);
+const [full, sub] = splitName(p.name);
+// "Store Name Men's Gloves" in the shop of Store Name: the card starts with the part that differs.
+const name = full.toLowerCase().startsWith(`${store.name.toLowerCase()} `) && full.length > store.name.length + 8 ? full.slice(store.name.length + 1) : full;
 const img = p.images[0];
 const alt2 = p.images[1];
 const range = (p.prices as unknown as { price_range?: { min_amount: string; max_amount: string } | null }).price_range;

@@ -1,5 +1,7 @@
 # Going live
 
+The order of the steps, and how the finished store waits closed on its real domain: `going-live.md`. This file explains the addresses and Cloudflare.
+
 Each step here changes something public. Get the owner's yes first.
 
 ## 1. Two addresses

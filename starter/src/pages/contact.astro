@@ -1,24 +1,49 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
-import { store, seoText } from '../lib/store';
-const c = store.contact;
+import { store, seoText, days } from '../lib/store';
+const c = store.contact, r = store.returns, s = store.shipping;
+// Most people who open this page have one of these questions. Answer it here, so that they need not write at all.
+const topics = [
+  { icon: 'truck', title: 'Where is my order?', body: s.transitDays ? `Delivery takes ${days(s.transitDays)}${s.handlingDays ? ` after ${days(s.handlingDays)} of handling` : ''}. Your tracking number is in the shipping email.` : 'Your tracking number is in the shipping email.', href: '/track', link: 'Track your order' },
+  r.accepted !== null && { icon: 'returns', title: 'Returns and refunds', body: r.accepted ? `Tell us within ${r.windowDays} days of delivery.${r.returnShippingPaidBy === 'store' ? ' We pay for return shipping.' : ''}` : 'See what we do about damaged, faulty or wrong items.', href: '/policies/returns', link: 'How to return an item' },
+  store.copy.faq.length > 0 && { icon: 'headset', title: 'Before you buy', body: `${store.copy.faq[0].q} ${store.copy.faq[1]?.q ?? ''}`.trim(), href: '/faq', link: 'Questions and answers' },
+].filter((x) => !!x);
 const rows = [
   c.email && { icon: 'mail', label: 'Email', text: c.email, href: `mailto:${c.email}` },
   c.phone && { icon: 'phone', label: 'Phone', text: c.phone, href: `tel:${c.phone.replace(/[^+\d]/g, '')}` },
-  c.address && { icon: 'pin', label: 'Address', text: c.address, href: null },
   c.hours && { icon: 'clock', label: 'Hours', text: c.hours, href: null },
+  c.address && { icon: 'pin', label: 'Address', text: c.address, href: null },
 ].filter((x) => !!x);
+const reasons = ['A question about a product', 'My order', 'A return or refund', 'A damaged or wrong item', 'Something else'];
 ---
 <BaseLayout title="Contact us" description={seoText(`Contact ${store.name}${c.email ? ` by email at ${c.email}` : ''}${c.phone ? ` or call ${c.phone}` : ''}`, [c.hours])}>
-  <section class="wrap band grid gap-12 lg:grid-cols-2"><div><h1 class="h-lg">Contact {store.name}</h1>
-    <dl class="mt-8 border-t border-line">{rows.map((r) => <div class="grid grid-cols-[2rem_6rem_1fr] items-center border-b border-line py-4"><Icon name={r.icon} /><dt class="text-muted">{r.label}</dt><dd>{r.href ? <a class="link inline-block py-1 wrap-anywhere" href={r.href}>{r.text}</a> : r.text}</dd></div>)}</dl>
-    <p class="mt-6 text-muted">For a question about an order, include your order number.</p></div>
-    {c.formEndpoint && <form method="post" action={c.formEndpoint} class="space-y-5">
-      <h2 class="h-md">Send a message</h2>
-      <label class="block">Your name<input class="field mt-1" name="name" autocomplete="name" required /></label>
-      <label class="block">Email<input class="field mt-1" type="email" name="email" autocomplete="email" required /></label>
-      <label class="block">Message<textarea class="field mt-1" name="message" rows="6" required></textarea></label>
-      <button type="submit" class="btn">Send message</button></form>}
+  <section class="wrap pt-12 pb-14 lg:pt-16 lg:pb-20"><h1 class="h-xl">How can we help?</h1>
+    <p class="mt-4 max-w-prose text-lg text-muted">{c.replyTime && `We answer within ${c.replyTime}. `}For a question about an order, have your order number ready.</p>
+    <ul class="mt-9 grid gap-4 md:grid-cols-3">{topics.map((t) => <li class="flex flex-col rounded-card border border-line p-6"><Icon name={t.icon} size={26} /><h2 class="h-md mt-4">{t.title}</h2><p class="mt-2 mb-4 text-muted">{t.body}</p><a class="link mt-auto inline-block self-start py-2" href={t.href}>{t.link}</a></li>)}</ul>
   </section>
+  <section class="bg-surface"><div class="wrap band grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:gap-20">
+    {(c.formEndpoint || c.email) && <form method="post" action={c.formEndpoint ?? undefined} data-mail={c.formEndpoint ? undefined : c.email} class="space-y-5">
+      <h2 class="h-lg">Write to us</h2>
+      <label class="block">What is it about?<select class="field mt-1" name="topic" required>{reasons.map((x) => <option>{x}</option>)}</select></label>
+      <div class="grid gap-5 sm:grid-cols-2"><label class="block">Your name<input class="field mt-1" name="name" autocomplete="name" required /></label>
+        <label class="block">Order number (optional)<input class="field mt-1" name="order" inputmode="numeric" /></label></div>
+      {c.formEndpoint && <label class="block">Email<input class="field mt-1" type="email" name="email" autocomplete="email" required /></label>}
+      <label class="block">Message<textarea class="field mt-1" name="message" rows="6" required></textarea></label>
+      <button type="submit" class="btn w-full sm:w-auto">{c.formEndpoint ? 'Send message' : 'Open in my email app'}</button>
+      {!c.formEndpoint && <p class="text-sm text-muted">Your email app opens with the message filled in. Nothing is sent until you press send there.</p>}
+    </form>}
+    <div><h2 class="h-lg">{c.phone ? 'Or call us' : 'Contact details'}</h2>
+      <dl class="mt-6 border-t border-line">{rows.map((x) => <div class="grid grid-cols-[2.25rem_1fr] border-b border-line py-4"><Icon name={x.icon} /><dt class="text-sm text-muted">{x.label}</dt><dd class="min-w-0 font-medium">{x.href ? <a class="link inline-block py-1 wrap-anywhere" href={x.href}>{x.text}</a> : x.text}</dd></div>)}</dl>
+      {c.address && <p class="mt-4 text-sm text-muted">Please do not send returns to this address before we have confirmed them.</p>}</div>
+  </div></section>
 </BaseLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('form[data-mail]');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(form), get = (k: string) => String(f.get(k) ?? '').trim();
+    const body = [get('message'), '', get('name'), get('order') && `Order number: ${get('order')}`].filter((x, i) => x || i === 1).join('\n');
+    location.href = `mailto:${form.dataset.mail}?subject=${encodeURIComponent(get('topic') + (get('order') ? `, order ${get('order')}` : ''))}&body=${encodeURIComponent(body)}`;
+  });
+</script>

@@ -1,4 +1,4 @@
-import { SHOPIFY, SITE, WOO, showPhoto, store } from './store';
+import { SHOPIFY, SITE, WOO, fixOf, showPhoto, store } from './store';
 import { UpstreamError } from './errors';
 import * as shopify from './shopify';
 export { UpstreamError };
@@ -38,7 +38,7 @@ export const safeHtml = (html: string) =>
       origin === SITE || origin === WOO ? `href=${q}/${cat ? 'collections' : 'products'}/${cat ? rest.split('/').pop() : rest}${q}` : m)
     .replace(/href=(["'])(https?:\/\/[^/"']+)(\/(?:products|collections)\/[^"']*)\1/gi, (m, q, origin, path) => (origin === SITE || origin === WOO ? `href=${q}${path}${q}` : m));
 
-async function api<T>(path: string): Promise<{ data: T; pages: number } | null> {
+async function api<T>(path: string): Promise<{ data: T; pages: number; total: number } | null> {
   let res: Response;
   try {
     // `cf` caches the upstream answer at Cloudflare's edge; other runtimes ignore it.
@@ -52,30 +52,35 @@ async function api<T>(path: string): Promise<{ data: T; pages: number } | null> 
   if (res.status === 404) return null;
   if (!res.ok) throw new UpstreamError(`WooCommerce answered ${res.status}: ${path}`);
   try {
-    return { data: (await res.json()) as T, pages: Number(res.headers.get('x-wp-totalpages') ?? 1) };
+    return { data: (await res.json()) as T, pages: Number(res.headers.get('x-wp-totalpages') ?? 1), total: Number(res.headers.get('x-wp-total') ?? 0) };
   } catch {
     throw new UpstreamError(`WooCommerce did not return JSON: ${path}`);
   }
 }
 
 const clean = (p: WooProduct): WooProduct => ({
-  ...p, name: decode(p.name),
+  ...p, name: decode(p.name), description: fixOf(p.slug)?.description ?? p.description,
   categories: (p.categories ?? []).map((c) => ({ ...c, name: decode(c.name) })),
-  images: (p.images ?? []).filter(showPhoto), variations: p.variations ?? [], attributes: p.attributes ?? [],
+  images: (p.images ?? []).filter(showPhoto).map((i, n) => ({ ...i, alt: fixOf(p.slug)?.alt?.[n] || i.alt })), variations: p.variations ?? [], attributes: p.attributes ?? [],
 });
 
-export interface ListOptions { page?: number; perPage?: number; category?: string; search?: string; sort?: string; ids?: number[] }
+export interface ListOptions { page?: number; perPage?: number; category?: string; search?: string; sort?: string; ids?: number[]; min?: number | null; max?: number | null; inStock?: boolean }
+let unit: number | null = null;
+/** Decimals the store uses for its prices. The price filter is sent in the smallest unit. */
+const minorUnit = async () => (unit ??= (await api<WooProduct[]>('/products?per_page=1'))?.data[0]?.prices.currency_minor_unit ?? 2);
 const sorts: Record<string, string> = {
   newest: 'orderby=date&order=desc', 'price-low': 'orderby=price&order=asc', 'price-high': 'orderby=price&order=desc', popular: 'orderby=popularity&order=desc',
 };
-export async function listProducts(o: ListOptions = {}): Promise<{ items: WooProduct[]; pages: number }> {
+export async function listProducts(o: ListOptions = {}): Promise<{ items: WooProduct[]; pages: number; total: number }> {
   if (SHOPIFY) return shopify.listProducts(o);
   const q = new URLSearchParams({ per_page: String(o.perPage ?? 24), page: String(o.page ?? 1) });
   if (o.category) q.set('category', o.category);
   if (o.search) q.set('search', o.search);
   if (o.ids) q.set('include', o.ids.join(','));
+  if (o.min || o.max) { const f = 10 ** (await minorUnit()); if (o.min) q.set('min_price', String(Math.round(o.min * f))); if (o.max) q.set('max_price', String(Math.round(o.max * f))); }
+  if (o.inStock) q.set('stock_status[]', 'instock');
   const r = await api<WooProduct[]>(`/products?${q}${o.sort && sorts[o.sort] ? `&${sorts[o.sort]}` : ''}`);
-  return { items: (r?.data ?? []).filter((p) => !p.is_password_protected).map(clean), pages: r?.pages ?? 0 };
+  return { items: (r?.data ?? []).filter((p) => !p.is_password_protected).map(clean), pages: r?.pages ?? 0, total: r?.total ?? 0 };
 }
 export async function getCategories(): Promise<WooCategory[]> {
   if (SHOPIFY) return shopify.getCategories();

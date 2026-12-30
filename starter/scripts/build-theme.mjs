@@ -93,6 +93,8 @@ const toLink = (h) => (!h ? '' : ({ '/shop': links.shop, '/about': links.about, 
 const footerLinks = [[words.store, [['Shop all', links.shop], ['About us', links.about], ['Contact', links.contact], ['Track your order', links.track], ['Questions and answers', links.faq]]], [words.policies, Object.values(site.policies).map((p) => [p.title, links[p.key]])]];
 const address = [c.legalName, k.address].filter(Boolean).map(esc).concat(k.phone ? `<a href="tel:${k.phone.replace(/[^+\d]/g, '')}">${esc(k.phone)}</a>` : [], k.email ? `<a href="mailto:${esc(k.email)}">${esc(k.email)}</a>` : [], k.hours ? esc(k.hours) : []).join('<br>');
 
+const ask = [k.phone && `<a href="tel:${k.phone.replace(/[^+\d]/g, '')}">${esc(k.phone)}</a>`, k.email && `<a href="mailto:${esc(k.email)}">${esc(k.email)}</a>`].filter(Boolean).join(' &nbsp; ');
+
 if (target === 'shopify') {
   let dawn = from;
   if (!dawn) { dawn = `${root}.dawn`; if (!existsSync(dawn)) execFileSync('git', ['clone', '--depth', '1', 'https://github.com/Shopify/dawn.git', dawn], { stdio: 'inherit' }); }
@@ -141,10 +143,10 @@ if (target === 'shopify') {
   const head = parse('sections/header-group.json');
   for (const x of Object.values(head.sections)) {
     if (x.type === 'announcement-bar') { x.settings = { ...x.settings, color_scheme: 'scheme-3', show_line_separator: false }; if (c.announcement) for (const b of Object.values(x.blocks ?? {})) b.settings.text = c.announcement; else x.disabled = true; }
-    if (x.type === 'header') x.settings = { ...x.settings, color_scheme: 'scheme-1', menu_color_scheme: 'scheme-1', logo_position: d.header === 'center' ? 'top-center' : 'middle-left', sticky_header_type: 'always', show_line_separator: true, padding_top: 12, padding_bottom: 12, margin_bottom: 0 };
+    if (x.type === 'header') x.settings = { ...x.settings, color_scheme: d.header === 'bar' ? 'scheme-3' : 'scheme-1', menu_color_scheme: 'scheme-1', logo_position: { center: 'middle-center', stacked: 'top-center' }[d.header] ?? 'middle-left', sticky_header_type: 'always', show_line_separator: true, padding_top: 12, padding_bottom: 12, margin_bottom: 0 };
   }
   put('sections/header-group.json', JSON.stringify(head, null, 2));
-  put('sections/footer-group.json', JSON.stringify({ name: 't:sections.footer.name', type: 'footer', sections: { footer: sec('st-footer', { address, owner: c.legalName ?? '', light: d.footer !== 'statement' }, footerLinks.map(([heading, l]) => ({ type: 'links', settings: { heading, links: l.map(([t, h]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('') } }))) }, order: ['footer'] }, null, 2));
+  put('sections/footer-group.json', JSON.stringify({ name: 't:sections.footer.name', type: 'footer', sections: { footer: sec('st-footer', { address, owner: c.legalName ?? '', light: d.footer !== 'statement', style: d.footer, ask }, footerLinks.map(([heading, l]) => ({ type: 'links', settings: { heading, links: l.map(([t, h]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('') } }))) }, order: ['footer'] }, null, 2));
   const files = walk(out); zip(`${root}theme/store-design-shopify.zip`, files.map((f) => [f, readFileSync(`${out}/${f}`)]));
   for (const p of pages) { mkdirSync(`${root}theme/pages`, { recursive: true }); writeFileSync(`${root}theme/pages/${p.slug}.html`, p.html); }
   console.log(`BUILT ${code}  theme/store-design-shopify.zip (${files.length} files) and theme/pages (${pages.length} pages). Next: docs/shopify-dawn.md`);
@@ -161,7 +163,7 @@ if (target === 'shopify') {
     dark, styles: { categories: d.categories, products: d.featured, card: d.card, inset }, lookbook: c.copy.lookbook.slice(0, 3), colorLinks: c.copy.colors.length > 2 ? c.copy.colors.map((x) => ({ ...x, href: toLink(x.href) })) : [], colorsHeading: c.copy.colorsHeading ?? '', values: valuesHtml,
     home: order, hero: { style: heroStyle, heading: c.copy.heroHeading, text: c.copy.heroBody ?? '', label: c.copy.heroCta ?? '', link: links.shop, products: heroProducts, asset: heroAsset.length ? 'st-hero.webp' : '', assetAlt: c.copy.heroImageAlt ?? '' },
     categories: cats.map((x) => ({ slug: x.slug, name: c.copy.categoryNames[x.slug] ?? '' })), stories: stories.map((x) => ({ ...x, link: toLink(x.link) })), faq: c.copy.faq.slice(0, 6), featured: c.copy.featuredProducts ?? [],
-    footer: { light: d.footer !== 'statement', address, owner: c.legalName ?? c.name, links: footerLinks }, pages,
+    footer: { style: d.footer, ask: d.footer === 'help' ? ask : '', light: d.footer !== 'statement', address, owner: c.legalName ?? c.name, links: footerLinks }, pages,
   }, null, 2));
   cpSync(`${root}kit/icons`, `${out}/${P}/icons`, { recursive: true, filter: (f) => !/icons.niche/.test(f) }); cpSync(`${root}public/payments`, `${out}/${P}/payments`, { recursive: true });
   zip(`${root}theme/store-design-wordpress.zip`, walk(`${out}/${P}`).map((f) => [`${P}/${f}`, readFileSync(`${out}/${P}/${f}`)]));

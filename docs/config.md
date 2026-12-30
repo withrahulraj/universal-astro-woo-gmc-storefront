@@ -13,7 +13,7 @@ One file holds the whole store. `null` means unknown: the site leaves that line 
 | `logo` | Path in `public/`, such as `/logo.svg`, or `null` for the name in type |
 | `locale` | Number and date style, such as `en-US` or `en-GB` |
 | `announcement` | Bar above the header. Only true, current information |
-| `contact.*` | `email`, `phone`, `address`, `hours`. `formEndpoint` is the address of a working form service. Without it the site shows no form |
+| `contact.*` | `email`, `phone`, `address`, `hours`. `formEndpoint` is the address of a working form service. Without it the form opens the buyer's own email app. `replyTime`, such as `"one business day"`, only if the owner said it |
 | `social` | `[{ "label": "Instagram", "url": "https://..." }]`. Only profiles that exist |
 | `shipping.countries` | Two-letter codes: `["US", "CA"]` |
 | `shipping.shipsFrom` | Where orders really leave from, such as `"China and the United States"` |
@@ -40,7 +40,11 @@ One file holds the whole store. `null` means unknown: the site leaves that line 
 | `products.vendorIsBrand` | Shopify only. `true` when "Vendor" holds the real product brand, not your store or supplier |
 | `products.hidePhotos` | Parts of photo file names that do not belong to the product, such as `Cat_Ball_Logo`. They leave the pages and the feed. Astro only |
 | `products.keptPhotos` | Doubtful file names that you looked at and found right |
+| `products.fixes` | `{ "product-address": { "description": "<p>...</p>", "alt": ["..."] } }`. Your own text instead of a thin or draft one: `copywriting.md`. Astro only |
 | `products.provenClaims` | Claims the owner proved, such as `handwoven` |
+| `business.pending` | Real name and contact that wait for the yes. `npm run confirm` puts them in place |
+| `locked` | Set by `npm run lock`. Visitors see "Opening soon" |
+| `business.listing` | Phone, email and page from the shop's **public listing**, for `npm run confirm` |
 | `business` | What the web search found about the name, `sameTrade` when the shop sells the same kind of products, and the proof if one is needed: `identity.md` |
 | `products.feedIdPrefix` | Text before each feed id. Match an existing feed's ids, so products keep their history |
 | `copy.*` | Text for the home and About pages. See `docs/design.md` |
@@ -54,17 +58,17 @@ One file holds the whole store. `null` means unknown: the site leaves that line 
 | `copy.featuredProducts` | Up to eight product addresses for the featured row. Empty means the most popular |
 | `copy.categoryNames` | Short menu labels: `{ "colorful-knitwear-cardigans": "Knitwear" }` |
 | `copy.spotlight` | `{ "slug": "product-address", "heading": "...", "body": "..." }` or `null` |
-| `copy.lookbook` | Three of `{ "slug": "product-address", "caption": "..." }` |
-| `copy.colors` | Three or more of `{ "name": "Rust", "hex": "#b4532a", "href": "/search?q=rust" }`. Open each link and check that it shows products |
+| `copy.lookbook` | Three of `{ "slug": "product-address", "caption": "...", "photo": 2 }`. `photo` is optional: which photo of the product |
+| `copy.colors` | Three or more of `{ "name": "Rust", "hex": "#b4532a", "href": "/search?q=rust", "slug": "product in this color" }`. The product photo is shown with the color dot. Open each link and check that it shows products |
 | `design.sections` | Order of home sections: `hero`, `trust` (built from your real shipping, returns, payment and contact facts), `info`, `colors`, `featured`, `lookbook`, `spotlight`, `categories`, `products`, `story`, `values`, `reviews`, `faq` |
 | `design.hero` | `split`, `editorial`, `mosaic`, `cover` or `collage` |
 | `design.photos` | `cover` or `blend` (photos on white take the page's soft colour) |
 | `design.featured` | `grid`, `rail` or `feature` |
 | `design.categories` | `tiles`, `index` or `banner` |
-| `design.footer` | `plain` or `statement` |
+| `design.footer` | `plain` (columns), `statement` (large name on dark), `help` (question and phone first), `center` (one quiet column), `split` (colored block beside the links) |
 | `design.card` | `plain`, `framed` or `overlay` |
-| `design.product` | Product page: `{ "gallery": "stage", "buy": "plain", "details": "index", "highlights": true, "related": true }`. Choices in `docs/product-page.md` |
-| `design.header` | `left` or `center` |
+| `design.product` | Product page: `{ "gallery": "stage", "buy": "plain", "details": "index", "highlights": true, "related": true }`. Also `side` (`right`, `left`), `facts` (`list`, `row`), `story` (`tint`, `plain`, `strong`). Choices in `docs/product-page.md` |
+| `design.header` | `left`, `center` (name in the middle), `stacked` (name in the middle, menu below), `bar` (dark), `search` (large search field, for many products). `npm run design` chooses one for this store |
 | `design.colors` | Seven 6-digit hex values |
 
 The privacy policy and terms are plain starting texts. If the store adds analytics, ads or email marketing, the privacy policy must say so. The owner should have both checked against the law where they sell.

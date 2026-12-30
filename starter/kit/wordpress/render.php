@@ -93,7 +93,7 @@ function pp_open( $layout, $half, $title, $images ) {
 	if ( $rgb && 0.2126 * ( $rgb[0] / 255 ) ** 2.2 + 0.7152 * ( $rgb[1] / 255 ) ** 2.2 + 0.0722 * ( $rgb[2] / 255 ) ** 2.2 <= 0.5 ) {
 		$rgb = null; // Too dark to put text on.
 	}
-	printf( '<div class="pp pp-half-%s" data-name="%s" %s data-gallery="%s" data-buy="%s" data-details="%s" data-choose="%s">', esc_attr( $half ), esc_attr( $title ), $rgb ? 'data-tint style="--pp-tint:' . esc_attr( $tone ) . '"' : '', esc_attr( $layout['gallery'] ), esc_attr( $layout['buy'] ), esc_attr( $layout['details'] ), esc_attr__( 'Choose an option first:', 'pp-product-page' ) );
+	printf( '<div class="pp pp-half-%s" data-name="%s" %s data-gallery="%s" data-buy="%s" data-details="%s" data-side="%s" data-facts="%s" data-story="%s" data-choose="%s">', esc_attr( $half ), esc_attr( $title ), $rgb ? 'data-tint style="--pp-tint:' . esc_attr( $tone ) . '"' : '', esc_attr( $layout['gallery'] ), esc_attr( $layout['buy'] ), esc_attr( $layout['details'] ), esc_attr( $layout['side'] ?? 'right' ), esc_attr( $layout['facts'] ?? 'list' ), esc_attr( $layout['story'] ?? 'tint' ), esc_attr__( 'Choose an option first:', 'pp-product-page' ) );
 }
 
 /** Photos, buying column, highlights, size guide and phone bar. */
@@ -145,7 +145,7 @@ function pp_render_top( $product, $over = array() ) {
 	$high = $layout['highlights'] ? $desc['high'] : null;
 	if ( $high || $lead ) :
 		?>
-		<section class="pp-high<?php echo $high ? '' : ' is-alone'; ?>"><div class="pp-in"><div><?php if ( $high ) : ?><h2><?php echo esc_html( $high['title'] ); ?></h2><?php endif; ?><?php if ( $lead ) : ?><div class="pp-lead"><?php echo wp_kses_post( $lead ); ?></div><?php endif; ?></div><?php echo $high ? wp_kses_post( $high['html'] ) : ''; ?></div></section>
+		<section class="pp-high<?php echo $high ? '' : ' is-alone'; ?>"><div class="pp-in"><div><?php if ( $high ) : ?><h2><?php echo esc_html( $high['title'] ); ?></h2><?php endif; ?><?php if ( $lead ) : ?><div class="pp-lead<?php echo mb_strlen( wp_strip_all_tags( $lead ) ) > 170 ? ' is-text' : ''; ?>"><?php echo wp_kses_post( $lead ); ?></div><?php endif; ?></div><?php echo $high ? wp_kses_post( $high['html'] ) : ''; ?></div></section>
 	<?php endif; ?>
 
 	<?php if ( $guide ) : ?><dialog class="pp-dialog" data-pp-dialog aria-label="<?php echo esc_attr( $guide['title'] ); ?>"><header><h2><?php echo esc_html( $guide['title'] ); ?></h2><button type="button" class="pp-close" data-pp-close aria-label="<?php echo esc_attr( pp_word( 'close' ) ); ?>">&times;</button></header><div class="pp-scroll"><?php echo wp_kses_post( $guide['html'] ); ?></div></dialog><?php endif; ?>

@@ -9,7 +9,7 @@ export default defineConfig({
   adapter: cloudflare({ imageService: 'passthrough' }),
   session: false,
   // With one domain, payment services post their confirmations through this site to WordPress, which checks them itself.
-  security: { checkOrigin: store.siteUrl !== store.wooUrl },
+  security: { checkOrigin: store.siteUrl.replace('://www.', '://') !== store.wooUrl.replace('://www.', '://') },
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' }, // the next page starts loading when a link is pointed at
   trailingSlash: 'ignore',
   // Usual WooCommerce and Shopify addresses that customers and Google may still have.

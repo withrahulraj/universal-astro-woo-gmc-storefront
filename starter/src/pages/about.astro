@@ -1,11 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { store, seoText } from '../lib/store';
-const paras = store.copy.about.length ? store.copy.about : [store.description].filter(Boolean);
+import { store, seoText, shippingLine, returnsLine, days } from '../lib/store';
+import { getProductBySlug, listProducts } from '../lib/woocommerce';
+const paras = store.copy.about.length ? store.copy.about : [store.description].filter(Boolean), s = store.shipping;
+// A real product photo makes the page look like this store. Without one the text stands alone.
+const picks = await Promise.all((store.copy.heroProducts ?? []).slice(0, 2).map((x) => getProductBySlug(x))).catch(() => []);
+const some = picks.some((p) => p?.images[0]) ? picks : await listProducts({ perPage: 4, sort: 'popular' }).then((r) => r.items).catch(() => []);
+const photos = some.flatMap((p) => (p?.images[0] ? [{ ...p.images[0], name: p.name, href: `/products/${p.slug}` }] : [])).filter((x, i, all) => all.findIndex((y) => y.src === x.src) === i).slice(0, 2);
+const glance = [
+  s.shipsFrom && ['Ships from', s.shipsFrom], s.transitDays && ['Delivery', `${days(s.transitDays)}${s.handlingDays ? `, after ${days(s.handlingDays)} of handling` : ''}`],
+  shippingLine() && ['Shipping cost', shippingLine()!], returnsLine() && ['Returns', returnsLine()!], store.contact.address && ['Business address', `${store.legalName ?? store.name}, ${store.contact.address}`],
+].filter((x): x is string[] => !!x);
 ---
 <BaseLayout title={`About ${store.name}`} description={seoText(paras[0], [`Who runs ${store.name}, what we sell and where we are`])}>
-  <section class="wrap band"><h1 class="h-lg">About {store.name}</h1><div class="prose mt-8 text-lg">{paras.map((p) => <p>{p}</p>)}
-    {store.shipping.shipsFrom && <p>Orders ship from {store.shipping.shipsFrom}.</p>}
-    {store.contact.address && <p>{store.legalName ?? store.name} is based at {store.contact.address}.</p>}</div>
-    <div class="mt-10 flex flex-wrap gap-3"><a class="btn" href="/shop">See all products</a><a class="btn btn-line" href="/contact">Contact us</a></div></section>
+  <section class="wrap band grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+    <div><h1 class="h-xl">About {store.name}</h1><div class="prose mt-7 text-lg">{paras.map((p) => <p>{p}</p>)}</div>
+      <div class="mt-9 flex flex-wrap gap-3"><a class="btn" href="/shop">See all products</a><a class="btn btn-line" href="/contact">Contact us</a></div></div>
+    {photos.length > 0 && <div class:list={['grid gap-4', photos.length > 1 && 'grid-cols-[1.4fr_1fr] items-end']}>{photos.map((x, i) => <a href={x.href} class:list={['frame block', i ? 'aspect-square' : 'aspect-[4/5]']}><img src={x.src} srcset={x.srcset || undefined} sizes="(min-width:1024px) 30vw, 60vw" alt={x.name} class="pic photo" width="900" height="1100" /></a>)}</div>}
+  </section>
+  {glance.length > 2 && <section class="bg-surface"><div class="wrap band"><h2 class="h-lg">How the store works</h2><dl class="mt-7 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">{glance.map(([k, v]) => <div class="border-t border-ink pt-4"><dt class="text-sm text-muted">{k}</dt><dd class="mt-1 text-lg font-medium">{v}</dd></div>)}</dl></div></section>}
 </BaseLayout>

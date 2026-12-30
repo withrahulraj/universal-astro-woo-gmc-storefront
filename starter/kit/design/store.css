@@ -136,6 +136,15 @@
 .st-pay { display: flex; flex-wrap: wrap; gap: .4rem; }
 .st-pay :is(img, svg) { width: 2.375rem !important; height: 1.5rem !important; }
 
+/* Footer: help (question first), center (one quiet column), split (colored block beside the links) */
+.st-ask { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 3rem; padding: 1.75rem clamp(1.25rem, 3vw, 2.5rem); background: var(--pp-accent); color: var(--pp-accent-ink); border-radius: var(--pp-radius); }
+.st-ask b { font-family: var(--pp-display); font-weight: var(--pp-display-weight); font-size: clamp(1.5rem, 2.6vw, 2.25rem); line-height: 1.15; }
+.st .st-foot .st-ask a, .st-ask a { color: inherit; font-size: 1.125rem; text-underline-offset: .25em; }
+.st-foot.is-center { background: var(--pp-bg); border-top: 1px solid var(--pp-line); }
+.st-foot.is-center .st-in { display: block; text-align: center; } .st-foot.is-center .st-in > * + * { margin-top: 1.5rem; }
+.st-foot.is-center h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.st-foot.is-center :is(nav ul, .st-foot-end) { display: flex; flex-wrap: wrap; justify-content: center; gap: .1rem 1.75rem; }
+
 /* Policy and information pages, on the theme's own page template */
 .st-page { max-width: 48rem; margin-inline: auto; font-family: var(--pp-body); color: var(--pp-ink); font-size: 1.0625rem; line-height: 1.65; }
 .st-page h2 { margin: 2.5rem 0 .75rem; font-family: var(--pp-display); font-weight: var(--pp-display-weight); letter-spacing: var(--pp-display-tracking); font-size: 1.5rem; line-height: 1.2; color: inherit; scroll-margin-top: 7rem; text-transform: none; }
@@ -180,6 +189,7 @@
   .st-faq .st-in { grid-template-columns: 1fr 1.7fr; gap: 4rem; }
   .st-foot .st-in { grid-template-columns: 1.6fr repeat(var(--n, 2), 1fr); gap: 3rem; }
   .st-foot-end { grid-column: 1 / -1; }
+  .st-foot.is-split { background: linear-gradient(to right, var(--pp-accent) 38%, var(--pp-surface) 38%); } .st-foot.is-split .st-in { grid-template-columns: 38fr repeat(var(--n, 2), 31fr); max-width: none; } .st-foot.is-split .st-in > div:first-child { color: var(--pp-accent-ink); } .st-foot.is-split .st-foot-end { grid-column: 2 / -1; }
 }
 @media (min-width: 62rem) {
   .st-hero.is-stage { grid-template-columns: 1fr 1.1fr; min-height: min(46rem, calc(100vh - 6rem)); }

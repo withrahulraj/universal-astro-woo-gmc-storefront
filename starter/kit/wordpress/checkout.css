@@ -8,6 +8,10 @@
 .woocommerce-checkout #payment .payment_methods > li > label { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; font-weight: 600; }
 .woocommerce-checkout #payment .payment_methods > li > label img { height: 24px; width: auto; max-height: 24px; margin: 0; float: none; }
 .woocommerce :is(input.input-text, textarea, select, .select2-selection) { min-height: 3rem; width: 100%; font-size: 1rem !important; border-radius: min(VAR_RADIUS, 10px); }
+html body.woocommerce-checkout #place_order { background-color: VAR_ACCENT !important; color: VAR_ACCENTINK !important; border-color: VAR_ACCENT !important; border-radius: VAR_RADIUS; }
+.woocommerce-checkout :is(.woocommerce-privacy-policy-text, .woocommerce-terms-and-conditions-wrapper) p { font-size: .9375rem !important; line-height: 1.55 !important; margin: 0 0 1rem !important; }
+.woocommerce-checkout :is(.payment_box, .payment_box p) { font-size: 1rem !important; line-height: 1.55 !important; }
+.woocommerce-checkout .woocommerce-form-coupon-toggle .woocommerce-info { background: transparent !important; border: 0 !important; padding: 0 !important; font-size: .9375rem !important; color: VAR_INK !important; }
 .woocommerce-checkout #place_order { width: 100%; min-height: 3.25rem; font-size: 1.0625rem; margin: 1rem 0 0; float: none; }
 .woocommerce-checkout-review-order-table { border: 0 !important; width: 100%; }
 .woocommerce-checkout-review-order-table :is(th, td) { border: 0 !important; border-bottom: 1px solid VAR_LINE !important; padding: .75rem 0 !important; background: transparent !important; vertical-align: top; }
@@ -18,4 +22,20 @@
 @media (max-width: 849px) {
   .woocommerce-checkout :is(.col-1, .col-2, .form-row-first, .form-row-last) { float: none !important; width: 100% !important; }
   .woocommerce-checkout :is(#order_review, .checkout-sidebar, .col-inner, .is-well) { padding-left: 0 !important; padding-right: 0 !important; border: 0 !important; }
+}
+/* Messages: no icon on top of the words, and no "View cart" detour while paying. */
+.woocommerce-checkout :is(.woocommerce-message, .woocommerce-info, .woocommerce-error)::before { display: none !important; }
+.woocommerce-checkout :is(.woocommerce-message, .woocommerce-info, .woocommerce-error) { padding: .9rem 1rem !important; }
+.woocommerce-checkout .woocommerce-message:has(a.wc-forward) { display: none !important; }
+/* Address left, order and payment right. WooCommerce's invisible helper boxes would take a column of their own. */
+.woocommerce-checkout :is(#customer_details, .col2-set)::before, .woocommerce-checkout :is(#customer_details, .col2-set)::after { display: none !important; content: none !important; }
+@media (min-width: 850px) {
+  .woocommerce-checkout form.checkout:has(> #order_review) { display: grid !important; grid-template-columns: minmax(0, 1.25fr) minmax(330px, 1fr); column-gap: 3.5rem; align-items: start; width: 100% !important; max-width: none !important; }
+  .woocommerce-checkout form.checkout:has(> #order_review)::before, .woocommerce-checkout form.checkout:has(> #order_review)::after { display: none !important; }
+  .woocommerce-checkout form.checkout:has(> #order_review) > * { grid-column: 1 / -1; }
+  .woocommerce-checkout form.checkout:has(> #order_review) > #customer_details { grid-column: 1; grid-row: 2 / span 12; display: block !important; width: 100% !important; max-width: none !important; float: none !important; margin: 0 !important; }
+  .woocommerce-checkout form.checkout:has(> #order_review) > #customer_details > :is(.col-1, .col-2) { display: block !important; width: 100% !important; max-width: none !important; float: none !important; padding: 0 !important; margin: 0 0 1.5rem !important; }
+  .woocommerce-checkout form.checkout:has(> #order_review) > #order_review_heading { grid-column: 2; grid-row: 2; width: 100% !important; float: none !important; margin: 0 0 .75rem !important; }
+  .woocommerce-checkout form.checkout:has(> #order_review) > #order_review { grid-column: 2; grid-row: 3; width: 100% !important; float: none !important; margin: 0 !important; }
+  .woocommerce-checkout #customer_details :is(.form-row-first, .form-row-last) { width: calc(50% - .5rem) !important; }
 }

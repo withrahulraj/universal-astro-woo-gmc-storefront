@@ -1,30 +1,50 @@
 ---
 import ProductGrid from './ProductGrid.astro';
-import { SHOPIFY } from '../lib/store';
+import { SHOPIFY, store, money } from '../lib/store';
+import { listFilters } from '../lib/respond';
 import type { WooProduct } from '../lib/woocommerce';
-interface Props { products: WooProduct[]; page: number; pages: number; empty?: string }
-const { products, page, pages, empty = 'There are no products here yet.' } = Astro.props;
+interface Props { products: WooProduct[]; page: number; pages: number; total: number; empty?: string }
+const { products, page, pages, total, empty = 'There are no products here yet.' } = Astro.props;
 const url = (changes: Record<string, string | null>) => {
   const q = new URLSearchParams(Astro.url.search);
   for (const [k, v] of Object.entries(changes)) v === null ? q.delete(k) : q.set(k, v);
   return Astro.url.pathname + (q.size ? `?${q}` : '');
 };
 const sort = Astro.url.searchParams.get('sort') ?? 'newest';
-const hidden = [...Astro.url.searchParams].filter(([k]) => k !== 'sort' && k !== 'page');
+const f = listFilters(Astro.url), used = { min: f.min && `From ${money(f.min)}`, max: f.max && `Up to ${money(f.max)}`, stock: f.inStock && 'In stock only' };
+const chips = Object.entries(used).filter((x): x is [string, string] => !!x[1]);
+const hidden = [...Astro.url.searchParams].filter(([k]) => !['sort', 'page', 'min', 'max', 'stock'].includes(k));
+const sign = new Intl.NumberFormat(store.locale, { style: 'currency', currency: store.shipping.currency }).formatToParts(0).find((x) => x.type === 'currency')?.value;
 ---
-{products.length === 0 ? <div class="py-16"><p class="h-md">{empty}</p><a href="/shop" class="btn mt-6">See all products</a></div> : <>
-  <form method="get" class="mb-8 mt-6 flex items-end justify-end gap-2">
-    {hidden.map(([k, v]) => <input type="hidden" name={k} value={v} />)}
-    <label class="text-sm">Sort by
-      <select name="sort" class="field mt-1 block min-w-44">
-        {[['newest', 'Newest'], ...(SHOPIFY ? [] : [['popular', 'Most popular']]), ['price-low', 'Price, low to high'], ['price-high', 'Price, high to low']].map(([v, l]) => <option value={v} selected={v === sort}>{l}</option>)}
-      </select></label>
-    <button type="submit" class="btn btn-line">Sort</button>
-  </form>
-  <ProductGrid products={products} eager={4} level={2} />
+{products.length === 0 && !chips.length ? <div class="py-16"><p class="h-md">{empty}</p><a href="/shop" class="btn mt-6">See all products</a></div> : <>
+  <div class="mb-8 mt-6 border-y border-line py-3" data-filters>
+    <div class="flex items-center justify-between gap-4"><p class="tabular-nums" role="status">{total} {total === 1 ? 'product' : 'products'}</p>
+      <button type="button" class="link min-h-11 lg:hidden" data-filters-open aria-expanded="false" aria-controls="filters" hidden>Filter and sort</button></div>
+    <form id="filters" method="get" class="grid grid-cols-2 items-end gap-3 pb-2 pt-3 lg:flex lg:flex-wrap">
+      {hidden.map(([k, v]) => <input type="hidden" name={k} value={v} />)}
+      <label class="block text-sm">Price from ({sign})<input class="field mt-1 lg:!w-28" type="number" name="min" min="0" step="any" inputmode="decimal" value={f.min ?? ''} /></label>
+      <label class="block text-sm">Price up to ({sign})<input class="field mt-1 lg:!w-28" type="number" name="max" min="0" step="any" inputmode="decimal" value={f.max ?? ''} /></label>
+      <label class="col-span-2 flex min-h-12 items-center gap-3 lg:mr-auto lg:px-2"><input type="checkbox" name="stock" value="1" checked={f.inStock} class="size-5 accent-[var(--c-accent)]" />In stock only</label>
+      <label class="col-span-2 block text-sm">Sort by
+        <select name="sort" class="field mt-1 block min-w-44">
+          {[['newest', 'Newest'], ...(SHOPIFY ? [] : [['popular', 'Most popular']]), ['price-low', 'Price, low to high'], ['price-high', 'Price, high to low']].map(([v, l]) => <option value={v} selected={v === sort}>{l}</option>)}
+        </select></label>
+      <button type="submit" class="btn btn-line col-span-2">Show products</button>
+    </form>
+    {chips.length > 0 && <ul class="flex flex-wrap gap-2 pb-2 pt-1">{chips.map(([k, l]) => <li><a class="inline-flex min-h-11 items-center gap-2 rounded-card border border-ink px-4" href={url({ [k]: null, page: null })}><span class="sr-only">Remove filter: </span>{l}<span aria-hidden="true">×</span></a></li>)}<li><a class="link inline-flex min-h-11 items-center px-2" href={url({ min: null, max: null, stock: null, page: null })}>Clear all</a></li></ul>}
+  </div>
+  {products.length === 0 ? <div class="py-12"><p class="h-md">No product fits these filters.</p><a href={url({ min: null, max: null, stock: null, page: null })} class="btn mt-6">Remove the filters</a></div> :
+  <ProductGrid products={products} eager={4} level={2} />}
   {pages > 1 && <nav aria-label="Pages" class="mt-14 flex items-center justify-center gap-4">
     {page > 1 && <a class="btn btn-line" rel="prev" href={url({ page: page === 2 ? null : String(page - 1) })}>Previous</a>}
     <span class="tabular-nums">Page {page} of {pages}</span>
     {page < pages && <a class="btn btn-line" rel="next" href={url({ page: String(page + 1) })}>Next</a>}
   </nav>}
 </>}
+<script>
+  const b = document.querySelector<HTMLButtonElement>('[data-filters-open]'), f = document.querySelector<HTMLElement>('#filters');
+  if (b && f) {
+    const show = (on: boolean) => { f.classList.toggle('max-lg:hidden', !on); b.setAttribute('aria-expanded', String(on)); b.textContent = on ? 'Close' : 'Filter and sort'; };
+    b.hidden = false; show(false); b.addEventListener('click', () => show(b.getAttribute('aria-expanded') !== 'true'));
+  }
+</script>

@@ -1,5 +1,5 @@
 // Reads a public Shopify store and returns it in the same shape as WooCommerce, so pages do not care which one is behind them.
-import { WOO, showPhoto, store } from './store';
+import { WOO, fixOf, showPhoto, store } from './store';
 import { UpstreamError } from './errors';
 import gtins from '../data/gtins.json';
 import type { ListOptions, WooCategory, WooImage, WooProduct } from './woocommerce';
@@ -33,7 +33,7 @@ const prices = (v: FeedVariant) => {
   return { price: String(now), regular_price: String(was > now ? was : now), sale_price: String(now), currency_code: store.shipping.currency, currency_minor_unit: 2 };
 };
 const base = (p: FeedProduct) => ({
-  name: p.title, slug: p.handle, permalink: `${WOO}/products/${p.handle}`, short_description: '', description: p.body_html ?? p.description ?? '',
+  name: p.title, slug: p.handle, permalink: `${WOO}/products/${p.handle}`, short_description: '', description: fixOf(p.handle)?.description ?? p.body_html ?? p.description ?? '',
   average_rating: '0', review_count: 0, is_purchasable: true, categories: [], product_type: p.product_type || p.type || '',
   brands: store.products.vendorIsBrand && p.vendor ? [{ name: p.vendor }] : [],
 });
@@ -90,11 +90,12 @@ export async function listProducts(o: ListOptions) {
     const words = o.search.toLowerCase().split(/\s+/).filter(Boolean);
     list = list.filter((p) => { const t = [p.title, p.product_type, p.vendor, ...[p.tags].flat()].join(' ').toLowerCase(); return words.every((w) => t.includes(w)); });
   }
+  if (o.min || o.max || o.inStock) list = list.filter((p) => p.variants.some((v) => (!o.min || cents(v.price) >= o.min * 100) && (!o.max || cents(v.price) <= o.max * 100) && (!o.inStock || v.available)));
   if (o.sort === 'price-low' || o.sort === 'price-high') {
     const low = (p: FeedProduct) => Math.min(...p.variants.map((v) => cents(v.price)));
     list = [...list].sort((a, b) => (o.sort === 'price-low' ? 1 : -1) * (low(a) - low(b)));
   }
-  return { items: list.slice((page - 1) * per, page * per).map(toProduct), pages: Math.ceil(list.length / per) };
+  return { items: list.slice((page - 1) * per, page * per).map(toProduct), pages: Math.ceil(list.length / per), total: list.length };
 }
 export async function getCategories(): Promise<WooCategory[]> {
   const r = await get<{ collections: { id: number; title: string; handle: string; description: string | null; products_count: number; image: { src: string } | null }[] }>('/collections.json?limit=250');

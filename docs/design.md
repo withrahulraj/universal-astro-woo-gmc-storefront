@@ -12,6 +12,8 @@ Clean, open, easy and trustworthy. That is a standard, not a style:
 
 ## No two stores alike
 
+**The frame decides, not the color.** Two stores with the same header, the same giant name in the footer and the same framed buying column look like one store in two colors. `npm run design -- PRESET` therefore gives each store its own frame. Do not change it back to the one you know.
+
 Start with `npm run designs`. It lists the looks of the stores you built before. Choose something visibly different: another hero, another heading font, another color family, another order of sections. The score compares them and does not stop while a new store looks like an earlier one.
 
 - Do not take the same preset twice in a row, even for a similar product. Any preset can be retuned: `workshop` with a serif and a photo hero is a different store.
@@ -60,7 +62,7 @@ A preset that ships unchanged is unfinished. Change the accent colour, the hero 
 **Hero:** `cover` for one strong wide photo, `collage` for three good photos, `split` for one square photo, `editorial` for a wide detail, `mosaic` for four even square photos.
 
 **Sections that give a store its character** (turn on in `design.sections`, fill in `copy`):
-- `colors`: tall colour stripes that open a matching page. Take the values from the product photos. Best for textiles, paint, flooring and fashion.
+- `colors`: a product photo for each color that opens a matching page. Take the values from the product photos. Best for textiles, paint, flooring and fashion.
 - `lookbook`: three large photos at different sizes, each with a short caption.
 - `spotlight`: one product across the full width, with one true thing worth knowing about it.
 
@@ -77,7 +79,7 @@ A preset that ships unchanged is unfinished. Change the accent colour, the hero 
 
 **Menu:** give long category names a short label in `copy.categoryNames`. "Colorful Knitwear & Cardigans" becomes "Knitwear".
 
-**Cards:** `framed` for cut-outs on white, `plain` for full photos, `overlay` only when the bottom of the photos is empty. **Corners:** `0px` to `3px` precise, `8px` to `12px` friendly, `16px` and up playful. **Footer:** `statement` shows the name large on a dark ground.
+**Cards:** `framed` for cut-outs on white, `plain` for full photos, `overlay` only when the bottom of the photos is empty. **Corners:** `0px` to `3px` precise, `8px` to `12px` friendly, `16px` and up playful. **Header and footer:** five of each, see `config.md`.
 
 `npm run design` and the tests check text contrast. Fix every line they print.
 

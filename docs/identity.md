@@ -54,7 +54,7 @@ Only something that the real owner has and a stranger does not:
 | `owner-access` | A view from **inside** the Google Business Profile, showing this person as owner or manager |
 | `registration` | The business registration in this person's or company's name |
 | `payment-account` | The verified legal name and address in the payment account. An easy question, because it must match the site anyway |
-| `shop-confirmed` | The shop itself said yes, through the phone, email or page that the public listing shows. The easiest one: no papers |
+| `shop-confirmed` | The shop itself said yes, through the phone, email or page that the public listing shows. The easiest one: no papers. `npm run confirm` checks and records it |
 
 ```json
 "proof": { "kind": "payment-account", "seen": "Screenshot of the business details page: legal name and the same address, verified", "on": "2026-12-30" }
@@ -78,7 +78,7 @@ Do not design, deploy or connect a domain under that name, address or phone, als
 Say it once, kindly, and offer what works:
 
 1. **Go on now** with the design, products and policies under the working name "Store Name", with empty address, phone and email, on a hidden test address with the checkout off.
-2. **Ask one easy question** through the contact in the public listing: "Is this domain your website, and do you want this store?" Or: "Which legal business name and address is your payment account registered under? They should match the website."
+2. **Run `npm run confirm`** and give the owner its YES or NO message (`going-live.md`). It goes through the contact in the public listing: "is this your shop's website?" Another way is the question: "Which legal business name and address is your payment account registered under? They should match the website."
 3. **Launch** under the client's own name, address and phone, on a domain that did not belong to that shop. An address outside the buyer's country is fine when it is true.
 
 If the store is already live under the other shop's identity, tell the owner to take it offline first, and to check for paid orders that must be sent or refunded. Then remove the old name, address, phone, logo and texts everywhere: pages, policies, footer, product brand, photo names, feed and order emails.
