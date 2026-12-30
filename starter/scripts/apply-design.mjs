@@ -1,5 +1,6 @@
 // npm run design -- <preset>   copy a preset into store.config.json, then install and import its fonts
 // npm run design -- suggest    which presets fit these products and differ from the stores you built before
+// npm run design -- <preset> --new   start again: another header, footer and gallery than this store has now
 // npm run design               keep the current design and just install and import the fonts it names
 import { execFileSync } from 'node:child_process';
 import { existsSync, writeFileSync } from 'node:fs';
@@ -42,7 +43,11 @@ if (name && !Object.hasOwn(presets, name)) {
 }
 if (name) {
   // The preset gives colors, type and sections. The frame (header, footer, product page) belongs to this store alone.
-  const { ownFrame } = await import('./design-log.mjs'), base = presets[name].design, f = ownFrame(config);
+  const { before, ownFrame } = await import('./design-log.mjs'), base = presets[name].design, again = process.argv.includes('--new');
+  const d = config.design ?? {}, old = again ? (before(config) ?? (d.header && d.product ? { header: d.header, footer: d.footer, product: `${d.product.gallery} ` } : null)) : null;
+  if (again && !old) console.log('No earlier design of this store is known here. Look at the store and choose another header, footer and gallery than you see there.');
+  if (old) console.log(`Before: header ${old.header}, footer ${old.footer}, product page ${old.product}${old.displayFont ? `, ${old.displayFont}, hero ${old.hero}` : ''}. The new design takes none of them.`);
+  const f = ownFrame(config, old);
   config.design = { preset: name, ...base, header: f.header, footer: f.footer, product: { ...base.product, ...f.product } };
   writeJson('store.config.json', config);
   console.log(`This store's own frame: header ${f.header}, footer ${f.footer}, product page ${Object.values(f.product).join(', ')}`);

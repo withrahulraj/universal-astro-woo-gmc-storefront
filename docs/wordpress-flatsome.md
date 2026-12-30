@@ -16,6 +16,18 @@ After a design change: build again, upload the new zip, choose "Replace current 
 
 **A text became much shorter?** The plugin keeps the longer one, whoever changed it, and shows it in red on this screen: "Bring the longer texts back". It works from the moment the plugin is installed, so install it before anybody edits texts.
 
+## Start again from the beginning
+
+The owner does not like the design and wants a new one. The products, orders and facts stay, the look goes.
+
+1. **Work on a copy of the store** (staging, most hosts make one with a click). When the old design is live, a new plugin zip changes what visitors see the moment it is uploaded. Without a copy: finish everything outside the store first, then ask the owner before you press **Take back**, because the look from before the first design returns until the new one is ready.
+2. Lost texts come back **before** the new design (`copywriting.md`). A new design does not repair an empty product.
+3. A new copy of `starter/`, so that no old decision, score or `WORK.json` comes along. Take only the proven facts from the old `store.config.json`: contact, shipping, returns, payments, policies.
+4. Look at the old design and write down why it failed. Then three new directions.
+5. `npm run design -- PRESET --new` takes another header, footer and gallery than the store has now. Choose another hero, heading font and accent color yourself.
+6. In the copy: upload, delete the old "Store design: footer" and "Store design: product page" blocks when nobody edited them by hand, and press Prepare. Menus and pages that the owner edited stay.
+7. Compare old and new side by side at home, shop, product and footer. If somebody could take them for the same store, go back to step 4.
+
 ## Go live
 
 Only after a clear yes. The plugin knows the state of the checks: while it is not clear whose store it is, or product texts still contain notes to the shop, **Make the new design live** refuses and says why. Solve the reason, build again, upload again. Do not publish the pages, the menu or the home page by hand to get around it.

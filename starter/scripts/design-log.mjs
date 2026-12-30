@@ -32,10 +32,13 @@ const frames = [
   ['bar', 'help', 'stack', 'left', 'card', 'list', 'tint', 'accordion'], ['left', 'split', 'mosaic', 'left', 'plain', 'row', 'strong', 'open'], ['center', 'help', 'stage', 'right', 'card', 'list', 'plain', 'accordion'], ['search', 'center', 'mosaic', 'right', 'tint', 'list', 'tint', 'index'],
 ].map(([header, footer, gallery, side, buy, facts, story, details]) => ({ header, footer, product: { gallery, side, buy, facts, story, details } }));
 export const seed = (c) => [...store(c)].reduce((n, x) => (n * 31 + x.charCodeAt(0)) >>> 0, 7);
-export const ownFrame = (c) => {
+/** The look this store had before, for a start from the beginning. */
+export const before = (c) => past().find((p) => p.store === store(c)) ?? null;
+export const ownFrame = (c, old = null) => {
   const others = past().filter((p) => p.store !== store(c)).slice(-9), start = seed(c) % frames.length;
   const shared = (f) => Math.max(0, ...others.map((p) => (p.header === f.header) + (p.footer === f.footer) + ((p.product ?? '').startsWith(f.product.gallery + ' '))));
-  return frames.map((f, i) => ({ f: frames[(start + i * 3) % frames.length], i })).sort((a, b) => shared(a.f) - shared(b.f) || a.i - b.i)[0].f;
+  const free = (f) => !old || (f.header !== old.header && f.footer !== old.footer && !(old.product ?? '').startsWith(f.product.gallery + ' '));
+  return frames.map((f, i) => ({ f: frames[(start + i * 3) % frames.length], i })).filter((x) => free(x.f)).sort((a, b) => shared(a.f) - shared(b.f) || a.i - b.i)[0].f;
 };
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const all = past();
