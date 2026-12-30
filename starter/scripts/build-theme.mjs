@@ -3,8 +3,8 @@
 //   npm run theme -- wordpress               writes theme/wordpress/store-design.zip: a plugin for Flatsome (UX Builder) and other themes
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { buildId, contrast, fontPackage, paletteProblems, readConfig, root } from './lib.mjs';
-import { LINKS, buildPages, policyHtml, days } from '../src/lib/pages.mjs';
+import { buildId, contrast, fontPackage, identityProblem, paletteProblems, readConfig, root } from './lib.mjs';
+import { LINKS, buildPages, policyHtml, days, hourLines } from '../src/lib/pages.mjs';
 import { zip } from '../kit/zip.mjs';
 
 const target = process.argv[2], from = process.argv[3];
@@ -15,6 +15,7 @@ const problems = paletteProblems(d.colors);
 if (c.target !== target) problems.push(`"target" in store.config.json is "${c.target ?? 'astro'}": set it to "${target}", so the tests check the right thing`);
 if (!d.preset) problems.push('no design chosen: run npm run design -- PRESET first');
 if (!c.copy.heroHeading) problems.push('copy.heroHeading is empty');
+if (d.product?.gallery === 'strip') problems.push('design.product.gallery "strip" is gone: it cut the products and pushed price and button below the first screen. Take stage, mosaic, thumbs or stack');
 if (!d.product) problems.push('design.product is missing: see docs/product-page.md');
 if (problems.length) { problems.forEach((p) => console.error(`FIX  ${p}`)); process.exit(1); }
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -26,7 +27,7 @@ const shippingText = s.freeOver === 0 || s.flatRate === 0 ? 'Free shipping on ev
 const facts = [
   shippingText && { icon: 'truck', text: shippingText, detail: s.transitDays ? `Delivery takes ${days(s.transitDays)}${s.handlingDays ? ` after ${days(s.handlingDays)} of handling` : ''}` : '', href: links.shipping },
   r.accepted === false ? { icon: 'undo-2', text: 'All sales are final', detail: 'Except for damaged, faulty or wrong items', href: links.returns } : r.accepted && r.windowDays && { icon: 'undo-2', text: `${r.windowDays}-day returns`, detail: r.returnShippingPaidBy ? `${r.returnShippingPaidBy === 'store' ? 'We' : 'You'} pay return shipping if you change your mind` : '', href: links.returns },
-  (k.email || k.phone) && { icon: 'headset', text: 'Questions before you order?', detail: [k.phone ?? k.email, k.hours].filter(Boolean).join(', '), href: links.contact },
+  (k.email || k.phone) && { icon: 'headset', text: 'Questions before you order?', detail: [k.phone ?? k.email, k.hours && k.hours.length <= 45 ? k.hours : null].filter(Boolean).join(', '), href: links.contact },
 ].filter(Boolean);
 const svg = (n) => read(`icons/${n}.svg`).replace(/<!--[\s\S]*?-->/g, '').replace('<svg', '<svg aria-hidden="true"').replace(/\s+/g, ' ').trim();
 const factItems = facts.map((f) => `<li>${svg(f.icon)}<div><b><a href="${f.href}">${esc(f.text)}</a></b>${f.detail ? `<span>${esc(f.detail)}</span>` : ''}</div></li>`).join('');
@@ -91,9 +92,23 @@ if (facts.length && !order.includes('facts')) order.splice(order.indexOf('hero')
 if (stories.length && !order.includes('story')) order.splice(order.includes('faq') ? order.indexOf('faq') : order.length, 0, 'story');
 const toLink = (h) => (!h ? '' : ({ '/shop': links.shop, '/about': links.about, '/contact': links.contact, '/faq': links.faq, '/track': links.track, '/policies/shipping': links.shipping, '/policies/returns': links.returns, '/policies/payment': links.payment }[h] ?? (target === 'wordpress' ? h.replace(/^\/collections\/([^/?]+)/, '/product-category/$1/').replace(/^\/products\/([^/?]+)/, '/product/$1/') : h)));
 const footerLinks = [[words.store, [['Shop all', links.shop], ['About us', links.about], ['Contact', links.contact], ['Track your order', links.track], ['Questions and answers', links.faq]]], [words.policies, Object.values(site.policies).map((p) => [p.title, links[p.key]])]];
-const address = [c.legalName, k.address].filter(Boolean).map(esc).concat(k.phone ? `<a href="tel:${k.phone.replace(/[^+\d]/g, '')}">${esc(k.phone)}</a>` : [], k.email ? `<a href="mailto:${esc(k.email)}">${esc(k.email)}</a>` : [], k.hours ? esc(k.hours) : []).join('<br>');
+// Name only when the legal name differs from the store's name above it. Phone and email once: the question row of the "help" footer already shows them.
+const same = (x, y) => String(x ?? '').toLowerCase().replace(/[^a-z0-9]/g, '') === String(y ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const tel = k.phone && `<a href="tel:${k.phone.replace(/[^+\d]/g, '')}">${esc(k.phone)}</a>`, mail = k.email && `<a href="mailto:${esc(k.email)}">${esc(k.email)}</a>`;
+const address = [
+  [c.legalName && !same(c.legalName, c.name) && esc(c.legalName), k.address && esc(k.address)], d.footer !== 'help' && [tel, mail], k.hours && [`<small>Hours</small>${hourLines(k.hours).map(esc).join('<br>')}`],
+].filter(Boolean).map((x) => x.filter(Boolean).join('<br>')).filter(Boolean).map((x) => `<p>${x}</p>`).join('');
 
-const ask = [k.phone && `<a href="tel:${k.phone.replace(/[^+\d]/g, '')}">${esc(k.phone)}</a>`, k.email && `<a href="mailto:${esc(k.email)}">${esc(k.email)}</a>`].filter(Boolean).join(' &nbsp; ');
+const ask = [tel, mail].filter(Boolean).join(' &nbsp; ');
+
+// Reasons why this design must not be shown to visitors yet. The plugin reads them and keeps "Make the new design live" closed.
+const hold = () => {
+  const why = [], who = identityProblem(c); if (who) why.push(`Whose store it is: ${who}`);
+  const f = `${root}.report/products.json`, seen = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null;
+  if (!seen) why.push('The product texts were not checked: run npm run products, then build again');
+  else if (seen.notes?.length) why.push(`${seen.notes.length} product texts still contain notes to the shop, such as "${seen.notes[0].text}" in ${seen.notes[0].product}`);
+  return why;
+};
 
 if (target === 'shopify') {
   let dawn = from;
@@ -152,20 +167,24 @@ if (target === 'shopify') {
   console.log(`BUILT ${code}  theme/store-design-shopify.zip (${files.length} files) and theme/pages (${pages.length} pages). Next: docs/shopify-dawn.md`);
 } else {
   const P = 'store-design', paymentFiles = {};
+  // One change under "Store design" reaches every page: the pages hold the detail as a shortcode, not as text.
+  const live = (html) => [[tel, '[st_phone]'], [mail, '[st_email]'], [k.address && esc(k.address), '[st_address]'], [k.hours && hourLines(k.hours).map(esc).join('<br>'), '[st_hours]']].reduce((t, [from, to]) => (from ? t.replaceAll(from, to) : t), html);
+  const width = (t) => t.replaceAll('1376px', 'var(--st-width, 1376px)');
   const map = Object.fromEntries([...readFileSync(`${root}src/lib/payments.ts`, 'utf8').matchAll(/(?:'([^']+)'|(\w+)): '(\w+)'/g)].map((m) => [m[1] ?? m[2], m[3]]));
   for (const p of c.payments) if (map[p.toLowerCase()]) paymentFiles[p] = `${map[p.toLowerCase()]}.svg`;
   for (const f of readdirSync(`${root}kit/wordpress`)) if (/\.(php|js)$/.test(f)) put(`${P}/${f}`, read(`wordpress/${f}`));
-  put(`${P}/page.css`, css('design/page.css', 'design/breakout.css', 'wordpress/woo.css')); put(`${P}/page.js`, `${read('design/page.js')}\n${read('design/care.js')}`); put(`${P}/tone.js`, read('design/tone.js'));
-  put(`${P}/store.css`, `${fontCss.join('\n')}\n${`${read('wordpress/theme.css')}\n${read('wordpress/checkout.css')}`.replace(/VAR_(\w+)/g, (m, x) => ({ BODY: fam(d.fonts.body), DISPLAY: fam(d.fonts.display), WEIGHT: d.displayWeight, TRACKING: d.displayTracking, CASE: d.displayCase, LINE: v.line, INK: v.ink, BG: v.bg, SURFACE: v.surface, ACCENT: v.accent, ACCENTINK: v.accentInk, MUTED: v.muted, RADIUS: d.radius })[x] ?? m)}\n${css('design/store.css', 'design/breakout.css')}`);
+  put(`${P}/page.css`, width(css('design/page.css', 'design/breakout.css', 'wordpress/woo.css'))); put(`${P}/page.js`, `${read('design/page.js')}\n${read('design/care.js')}`); put(`${P}/tone.js`, read('design/tone.js'));
+  put(`${P}/store.css`, `${fontCss.join('\n')}\n${`${read('wordpress/theme.css').replaceAll('86rem', 'var(--st-width, 1376px)')}\n${read('wordpress/checkout.css')}`.replace(/VAR_([A-Z]+)/g, (m, x) => { const now = { BODY: fam(d.fonts.body), DISPLAY: fam(d.fonts.display), WEIGHT: d.displayWeight, TRACKING: d.displayTracking, CASE: d.displayCase, LINE: v.line, INK: v.ink, BG: v.bg, SURFACE: v.surface, ACCENT: v.accent, ACCENTINK: v.accentInk, HEAD: d.header === 'bar' ? v.ink : v.bg, HEADINK: d.header === 'bar' ? v.bg : v.ink, MUTED: v.muted, RADIUS: d.radius }[x], name = { BODY: 'body', DISPLAY: 'display', LINE: 'line', INK: 'ink', BG: 'bg', SURFACE: 'surface', ACCENT: 'accent', ACCENTINK: 'accent-ink', HEAD: 'head', HEADINK: 'head-ink', MUTED: 'muted', RADIUS: 'radius' }[x]; return now === undefined ? m : name ? `var(--st-${name}, ${now})` : now; })}\n${width(css('design/store.css', 'design/breakout.css'))}`);
   for (const [f, src] of [...fontFiles, ...heroAsset]) cpSync(src, `${out}/${P}/${f}`);
   put(`${P}/design.json`, JSON.stringify({
-    build: code, name: c.name, description: c.description ?? c.copy.heroBody ?? '', categoryIntros: c.copy.categoryIntros ?? {}, layout: d.product, facts, words, sizeGuideHeadings, paymentFiles, colors: v, radius: d.radius, announcement: c.announcement, headerCenter: d.header === 'center',
-    dark, styles: { categories: d.categories, products: d.featured, card: d.card, inset }, lookbook: c.copy.lookbook.slice(0, 3), colorLinks: c.copy.colors.length > 2 ? c.copy.colors.map((x) => ({ ...x, href: toLink(x.href) })) : [], colorsHeading: c.copy.colorsHeading ?? '', values: valuesHtml,
+    build: code, hold: hold(), name: c.name, description: c.description ?? c.copy.heroBody ?? '', categoryIntros: c.copy.categoryIntros ?? {}, layout: d.product, facts, contact: { phone: k.phone ?? '', email: k.email ?? '', address: k.address ?? '', hours: hourLines(k.hours).join('\n'), legal: c.legalName ?? '' }, words, sizeGuideHeadings, paymentFiles, colors: v, radius: d.radius, announcement: c.announcement, bar: d.header === 'bar',
+    dark, styles: { categories: d.categories, products: d.featured, card: d.card, inset }, lookbook: c.copy.lookbook.slice(0, 3), colorLinks: c.copy.colors.length > 2 ? c.copy.colors.map((x) => ({ ...x, href: toLink(x.href) })) : [], colorsHeading: c.copy.colorsHeading ?? '', valuesList: c.copy.values.slice(0, 4).map((x) => ({ title: x.title, body: x.body, svg: lucide(x.icon) })),
     home: order, hero: { style: heroStyle, heading: c.copy.heroHeading, text: c.copy.heroBody ?? '', label: c.copy.heroCta ?? '', link: links.shop, products: heroProducts, asset: heroAsset.length ? 'st-hero.webp' : '', assetAlt: c.copy.heroImageAlt ?? '' },
     categories: cats.map((x) => ({ slug: x.slug, name: c.copy.categoryNames[x.slug] ?? '' })), stories: stories.map((x) => ({ ...x, link: toLink(x.link) })), faq: c.copy.faq.slice(0, 6), featured: c.copy.featuredProducts ?? [],
-    footer: { style: d.footer, ask: d.footer === 'help' ? ask : '', light: d.footer !== 'statement', address, owner: c.legalName ?? c.name, links: footerLinks }, pages,
+    footer: { style: d.footer, ask: d.footer === 'help' ? ask : '', light: d.footer !== 'statement', address, owner: c.legalName ?? c.name, links: footerLinks }, pages: pages.map((p) => ({ ...p, html: live(p.html) })),
   }, null, 2));
   cpSync(`${root}kit/icons`, `${out}/${P}/icons`, { recursive: true, filter: (f) => !/icons.niche/.test(f) }); cpSync(`${root}public/payments`, `${out}/${P}/payments`, { recursive: true });
   zip(`${root}theme/store-design-wordpress.zip`, walk(`${out}/${P}`).map((f) => [`${P}/${f}`, readFileSync(`${out}/${P}/${f}`)]));
+  hold().forEach((x) => console.log(`NOT TO BE PUBLISHED YET  ${x}`));
   console.log(`BUILT ${code}  theme/store-design-wordpress.zip. Next: docs/wordpress-flatsome.md`);
 }

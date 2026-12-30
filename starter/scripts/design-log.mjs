@@ -28,8 +28,8 @@ export const remember = () => { const me = { ...look(), at: new Date().toISOStri
 /** Ten frames that fit together. Every store gets its own one from its address, also on a new computer without a log, and never one that an earlier store in the log has. */
 const frames = [
   ['left', 'plain', 'stage', 'right', 'plain', 'list', 'tint', 'index'], ['stacked', 'help', 'mosaic', 'right', 'plain', 'row', 'plain', 'accordion'], ['bar', 'split', 'thumbs', 'right', 'tint', 'list', 'strong', 'open'],
-  ['center', 'center', 'strip', 'right', 'plain', 'row', 'tint', 'index'], ['search', 'plain', 'thumbs', 'left', 'card', 'row', 'plain', 'accordion'], ['stacked', 'statement', 'stage', 'left', 'tint', 'row', 'strong', 'index'],
-  ['bar', 'help', 'strip', 'right', 'card', 'list', 'tint', 'accordion'], ['left', 'split', 'mosaic', 'left', 'plain', 'row', 'strong', 'open'], ['center', 'help', 'stage', 'right', 'card', 'list', 'plain', 'accordion'], ['search', 'center', 'mosaic', 'right', 'tint', 'list', 'tint', 'index'],
+  ['center', 'center', 'thumbs', 'right', 'plain', 'row', 'tint', 'index'], ['search', 'plain', 'thumbs', 'left', 'card', 'row', 'plain', 'accordion'], ['stacked', 'statement', 'stage', 'left', 'tint', 'row', 'strong', 'index'],
+  ['bar', 'help', 'stack', 'left', 'card', 'list', 'tint', 'accordion'], ['left', 'split', 'mosaic', 'left', 'plain', 'row', 'strong', 'open'], ['center', 'help', 'stage', 'right', 'card', 'list', 'plain', 'accordion'], ['search', 'center', 'mosaic', 'right', 'tint', 'list', 'tint', 'index'],
 ].map(([header, footer, gallery, side, buy, facts, story, details]) => ({ header, footer, product: { gallery, side, buy, facts, story, details } }));
 export const seed = (c) => [...store(c)].reduce((n, x) => (n * 31 + x.charCodeAt(0)) >>> 0, 7);
 export const ownFrame = (c) => {

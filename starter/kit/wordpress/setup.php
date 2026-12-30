@@ -9,13 +9,50 @@ function st_flatsome_options( $footer_block ) {
 	$dark = ! empty( $d['dark'] ); // Flatsome calls light text on a dark ground "dark"
 	return array(
 		'color_primary' => $c['accent'], 'color_secondary' => $c['accent'], 'color_checkout' => $c['accent'], 'color_texts' => $c['ink'], 'type_headings_color' => $c['ink'], 'color_links' => $c['ink'], 'color_links_hover' => $c['muted'], 'color_divider' => $c['line'],
-		'disable_fonts' => 1, 'button_radius' => $d['radius'], 'text_transform_section_titles' => 'none', 'text_transform_widget_titles' => 'none', 'text_transform_navigation' => 'none', 'text_transform_buttons' => 'none',
-		'header_bg' => $c['bg'], 'header_color' => $dark ? 'dark' : 'light', 'header_height' => 84, 'header_divider' => 0, 'nav_uppercase' => 0, 'type_nav_color' => $c['ink'], 'type_nav_color_hover' => $c['muted'], 'header_icons_color' => $c['ink'],
-		'product_next_prev_nav' => 0, 'product_info_share' => 0, 'footer_block' => $footer_block, 'back_to_top' => 0,
+		'disable_fonts' => 1, 'site_width' => 1376, 'content_bg' => $c['bg'], 'button_radius' => $d['radius'], 'text_transform_section_titles' => 'none', 'text_transform_widget_titles' => 'none', 'text_transform_navigation' => 'none', 'text_transform_buttons' => 'none',
+		'header_bg' => empty( $d['bar'] ) ? $c['bg'] : $c['ink'], 'header_color' => $dark || ! empty( $d['bar'] ) ? 'dark' : 'light', 'header_height' => 84, 'header_divider' => 0, 'nav_uppercase' => 0, 'type_nav_color' => empty( $d['bar'] ) ? $c['ink'] : $c['bg'], 'type_nav_color_hover' => $c['muted'], 'header_icons_color' => empty( $d['bar'] ) ? $c['ink'] : $c['bg'],
+		'product_next_prev_nav' => 0, 'product_sticky_cart' => 0, 'product_info_share' => 0, 'footer_block' => $footer_block, 'back_to_top' => 0,
 	);
 }
 
-/** Creates what is missing as drafts. Pages that already exist are never touched. */
+/** The home page as elements with their real words inside. */
+function st_home_content() {
+	$d   = pp_design();
+	$el  = st_elements();
+	$out = '';
+	foreach ( $d['home'] as $s ) {
+		$tag = 'st_' . $s;
+		if ( 'story' === $s ) {
+			foreach ( $d['stories'] as $i => $x ) {
+				$out .= st_tag( $tag, array( 'number' => $i + 1, 'heading' => $x['heading'], 'text' => $x['text'], 'points' => implode( ' || ', $x['points'] ), 'label' => $x['label'], 'link' => $x['link'], 'product' => $x['product'], 'side' => $i % 2 ? 'right' : 'left', 'strong' => empty( $x['strong'] ) ? 'no' : 'yes' ) ) . "\n\n";
+			}
+		} elseif ( isset( $el[ $tag ] ) ) {
+			$out .= st_tag( $tag, array_map( function ( $o ) { return $o[1]; }, $el[ $tag ]['options'] ) ) . "\n\n";
+		}
+	}
+	return $out;
+}
+/** An information page: in Flatsome a section with a text element, which UX Builder can edit. Elsewhere plain HTML. */
+function st_page_content( $p ) {
+	if ( 'flatsome' !== get_template() || ! shortcode_exists( 'section' ) || ! shortcode_exists( 'col' ) ) {
+		return "<!-- wp:html -->\n" . $p['html'] . "\n<!-- /wp:html -->";
+	}
+	$h1   = '<h1 class="st-title">' . esc_html( $p['title'] ) . '</h1>';
+	$text = 0 === strpos( $p['html'], '<div class="st-page">' ) ? preg_replace( '/^<div class="st-page">/', '$0' . "\n" . $h1, $p['html'], 1 ) : $h1 . "\n" . $p['html'];
+	return "[section]\n\n[row h_align=\"center\"]\n\n[col span=\"8\" span__sm=\"12\"]\n\n" . ( shortcode_exists( 'ux_text' ) ? "[ux_text]\n\n" . $text . "\n\n[/ux_text]" : $text ) . "\n\n[/col]\n\n[/row]\n\n[/section]";
+}
+/** Did somebody change this page after the plugin wrote it? Then it belongs to them. */
+function st_is_edited( $id ) {
+	$mark = get_post_meta( $id, '_st_written', true );
+	return $mark && md5( trim( (string) get_post_field( 'post_content', $id, 'raw' ) ) ) !== $mark;
+}
+function st_write( $post ) {
+	$id = wp_insert_post( wp_slash( $post ) );
+	update_post_meta( $id, '_st_written', md5( trim( (string) get_post_field( 'post_content', $id, 'raw' ) ) ) );
+	return $id;
+}
+
+/** Creates what is missing as drafts. Pages that already exist, and pages you edited, are never touched. */
 function st_prepare() {
 	$d    = pp_design();
 	$log  = array();
@@ -27,28 +64,38 @@ function st_prepare() {
 			$log[] = array( 'kept', $p['title'], 'publish' === $old->post_status ? 'A page with this address exists and was left alone. Compare it with the new text below.' : 'An unpublished page with this address exists, so the footer link would fail. Finish and publish it, or delete it and press Prepare again.', $old->ID );
 			continue;
 		}
-		$id                  = wp_insert_post( array( 'ID' => $old ? $old->ID : 0, 'post_type' => 'page', 'post_status' => $old ? $old->post_status : 'draft', 'post_name' => $p['slug'], 'post_title' => $p['title'], 'post_excerpt' => $p['description'], 'post_content' => "<!-- wp:html -->\n" . $p['html'] . "\n<!-- /wp:html -->" ) );
+		if ( $old && ! $sample && st_is_edited( $old->ID ) ) {
+			$log[] = array( 'yours', $p['title'], 'You edited this page, so it was left alone.', $old->ID );
+			continue;
+		}
+		$id                  = st_write( array( 'ID' => $old ? $old->ID : 0, 'post_type' => 'page', 'post_status' => $old ? $old->post_status : 'draft', 'post_name' => $p['slug'], 'post_title' => $p['title'], 'post_excerpt' => $p['description'], 'post_content' => st_page_content( $p ) ) );
 		$made[ $p['slug'] ] = $id;
 		$log[]               = array( 'ready', $p['title'], '', $id );
 	}
-	$content = '';
-	foreach ( $d['home'] as $s ) {
-		if ( 'story' === $s ) {
-			foreach ( array_keys( $d['stories'] ) as $i ) {
-				$content .= '[st_story number="' . ( $i + 1 ) . "\"]\n";
+	// Two pages about the same subject say two different things sooner or later. The old one is named, never touched.
+	$kinds = array( 'returns' => '/refund|return/i', 'shipping' => '/shipping|delivery/i', 'track' => '/track/i', 'privacy' => '/privacy/i', 'terms' => '/terms/i', 'contact' => '/contact/i', 'about' => '/about/i', 'faq' => '/faq|questions/i' );
+	$ours  = array_column( $d['pages'], 'slug' );
+	foreach ( get_pages( array( 'post_status' => 'publish' ) ) as $page ) {
+		foreach ( $kinds as $kind => $re ) {
+			if ( ! in_array( $page->post_name, $ours, true ) && preg_match( $re, $page->post_name ) && in_array( $kind, array_column( $d['pages'], 'key' ), true ) ) {
+				$log[] = array( 'double', $page->post_title, 'A second page about "' . $kind . '". Choose one with the owner, redirect the other, and correct the links in header, checkout and menus.', $page->ID );
+				break;
 			}
-		} else {
-			$content .= '[st_' . $s . "]\n";
 		}
 	}
 	$home = $made['_home'] ?? 0;
 	$home = $home && get_post( $home ) ? $home : 0;
-	$id   = wp_insert_post( array( 'ID' => $home, 'post_type' => 'page', 'post_status' => $home ? get_post_status( $home ) : 'draft', 'post_title' => $d['name'], 'post_name' => 'home-new-design', 'post_content' => $content ) );
-	update_post_meta( $id, '_wp_page_template', 'st-full.php' );
-	$made['_home'] = $id;
-	$log[]         = array( 'ready', 'Home page', '', $id );
+	if ( $home && st_is_edited( $home ) ) {
+		$log[] = array( 'yours', 'Home page', 'You edited this page, so it was left alone.', $home );
+	} else {
+		$id = st_write( array( 'ID' => $home, 'post_type' => 'page', 'post_status' => $home ? get_post_status( $home ) : 'draft', 'post_title' => $d['name'], 'post_name' => 'home-new-design', 'post_content' => st_home_content() ) );
+		// Flatsome's own full-width template, because UX Builder is made for it.
+		update_post_meta( $id, '_wp_page_template', 'flatsome' === get_template() && locate_template( 'page-blank.php' ) ? 'page-blank.php' : 'st-full.php' );
+		$made['_home'] = $id;
+		$log[]         = array( 'ready', 'Home page', 'flatsome' === get_template() ? 'Edit it with UX Builder' : '', $id );
+	}
 	if ( 'flatsome' === get_template() ) {
-		foreach ( array( '_footer' => array( 'store-design-footer', 'Store design: footer', '[st_footer]' ), '_product' => array( 'store-design-product', 'Store design: product page', "[pp_product_top]\n[pp_product_details]" ) ) as $key => $b ) {
+		foreach ( array( '_footer' => array( 'store-design-footer', 'Store design: footer', st_tag( 'st_footer', array_map( function ( $o ) { return $o[1]; }, st_elements()['st_footer']['options'] ) ) ), '_product' => array( 'store-design-product', 'Store design: product page', "[pp_product_top]\n[pp_product_details]" ) ) as $key => $b ) {
 			if ( empty( $made[ $key ] ) || ! get_post( $made[ $key ] ) ) {
 				$made[ $key ] = wp_insert_post( array( 'post_type' => 'blocks', 'post_status' => 'publish', 'post_name' => $b[0], 'post_title' => $b[1], 'post_content' => $b[2] ) );
 			}
@@ -81,6 +128,9 @@ function st_menu() {
 
 /** Makes the prepared design visible. Everything it replaces is saved first. */
 function st_go_live() {
+	if ( ! empty( pp_design()['hold'] ) ) {
+		return 'Not made live. ' . implode( ' ', array_map( function ( $x ) { return rtrim( $x, '.' ) . '.'; }, pp_design()['hold'] ) ) . ' Solve this in the design files, build the plugin again and upload it.';
+	}
 	$made = (array) get_option( 'st_made', array() );
 	if ( empty( $made['_home'] ) ) {
 		return 'Press "Prepare" first.';
@@ -177,13 +227,25 @@ function st_admin_page() {
 		echo '<a class="button" href="' . esc_url( add_query_arg( 'pp_preview', 1, $product[0]->get_permalink() ) ) . '">Product page</a>';
 	}
 	echo '</p><h2>3. Show it to visitors</h2><p>Only after the owner has said yes. The old settings are saved first.</p>';
+	if ( ! empty( pp_design()['hold'] ) ) {
+		echo '<div class="notice notice-warning inline"><p><strong>Not to be published yet</strong></p><ul style="list-style:disc;padding-left:1.5rem"><li>' . implode( '</li><li>', array_map( 'esc_html', pp_design()['hold'] ) ) . '</li></ul></div>';
+	}
 	$button( 'live', 'Make the new design live', 'button-primary' );
 	$button( 'back', 'Take back' );
 	if ( 'flatsome' === get_template() ) {
 		echo '<h2>Optional: product page in UX Builder</h2><p>Use the elements "Product page" and "Store design" in your own product layout.</p>';
 		$button( 'builder', 'I place the product elements myself' );
 	}
-	echo '<h2>Texts of the information pages</h2>';
+	$edit = function ( $id, $label ) { $id = (int) $id; if ( $id && get_post( $id ) ) { echo '<a class="button" href="' . esc_url( (string) get_edit_post_link( $id ) ) . '">' . esc_html( $label ) . '</a> '; } };
+	echo '<h2>Edit later</h2><p>Your changes stay: a new version of the design never writes over a page that you edited.' . ( 'flatsome' === get_template() ? ' Open a page and press "Edit with UX Builder".' : '' ) . '</p><p>';
+	$edit( $made['_home'] ?? 0, 'Home page' );
+	$edit( $made['_footer'] ?? 0, 'Footer' );
+	$edit( $made['_product'] ?? 0, 'Product page' );
+	echo '<a class="button button-primary" href="' . esc_url( admin_url( 'customize.php?autofocus[section]=st_set' ) ) . '">Phone, address, hours, shipping line, layouts</a> ';
+	if ( 'flatsome' === get_template() ) {
+		echo '<a class="button" href="' . esc_url( admin_url( 'customize.php' ) ) . '">Colors, fonts, width, header</a>';
+	}
+	echo '</p><h2>Texts of the information pages</h2>';
 	foreach ( pp_design()['pages'] as $p ) {
 		echo '<details style="max-width:60rem;background:#fff;border:1px solid #ccd0d4;padding:.6rem 1rem;margin:.4rem 0"><summary>' . esc_html( $p['title'] ) . ' (/' . esc_html( $p['slug'] ) . '/)</summary><textarea readonly rows="8" style="width:100%">' . esc_textarea( $p['html'] ) . '</textarea></details>';
 	}

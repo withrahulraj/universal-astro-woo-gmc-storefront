@@ -23,6 +23,14 @@ From live stores built with this repository. Read the left column before you han
 | Six flat color fields, 300 pixels high, in place of products | Decoration instead of help | Every color shows a product | `check:launch` |
 | Billing fields 110 pixels wide in half of a column | The theme's columns were left on | Look at the checkout on a desktop too | `verify:checkout` |
 | A zoom button that covered the first small photo | Tested with one layout only | Open every kind of product | `verify:ui` |
+| Heads and collars cut off, price and button below the first screen, a grey scrollbar | A layout with photos across the screen, chosen because it was new | That layout is gone. New is no reason: product whole, button beside it | `verify:live` |
+| "Table of Contents" twice on a product page, with ten dead lines below | An SEO template copied into the product text | Taken out by itself in Astro and WordPress. On Shopify clean the text | `products` |
+| Phone and address in a column 36 pixels wide on the contact page, every test green | Nobody opened the picture after an edit | Open every picture after every change | `verify:ui`, `verify:live` |
+| Owner cannot change a color or the phone number alone | Values fixed in CSS and in page text | Global settings and UX Builder: `wordpress-flatsome.md` | You, step 5 there |
+| The same green jacket for four categories | Each category showed its first product, and one product stood in all four | Every category its own photo | `verify:live` |
+| Store name three times in the footer, hours broken in the middle of a time | Fields printed as they came | `structures.md`, Footer | You |
+| Two return policies and two tracking pages, linked from different places | Old pages stayed beside the new ones | Choose one, redirect the other | `verify:live`, Prepare |
+| Header narrower than the page, other ground color in the shop | Theme width left at 1080 | One width, one ground | `verify:live` |
 | **"Checkout works, status 200"**, while the owner said it does not | Only the page was opened. The address behind it still answered with the home page | `npm run verify:checkout -- URL --quick`, then without `--quick` | `verify:checkout` |
 | Went live although the final check had stopped halfway | "The network was slow" was taken as good enough | Run it again, it goes on where it stopped | `golive`, `final` |
 | A public Google Maps page was accepted as proof of ownership | It showed the same name, address, phone and even the domain | `identity.md`: what is proof | `golive`, `check:launch` |

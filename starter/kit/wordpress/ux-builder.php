@@ -8,7 +8,10 @@ defined( 'ABSPATH' ) || exit;
 function pp_element_options() {
 	return array(
 		'gallery'    => array( '' => 'From the design', 'stage' => 'Stage, to the edge of the screen', 'mosaic' => 'Mosaic', 'thumbs' => 'Thumbnails', 'stack' => 'One below the other' ),
-		'buy'        => array( '' => 'From the design', 'plain' => 'Plain', 'card' => 'Framed' ),
+		'side'       => array( '' => 'From the design', 'right' => 'Right', 'left' => 'Left' ),
+		'buy'        => array( '' => 'From the design', 'plain' => 'Plain', 'card' => 'Framed', 'tint' => 'Soft color' ),
+		'facts'      => array( '' => 'From the design', 'list' => 'List', 'row' => 'Row' ),
+		'story'      => array( '' => 'From the design', 'tint' => 'Soft color', 'plain' => 'Plain', 'strong' => 'Dark' ),
 		'details'    => array( '' => 'From the design', 'index' => 'Headings left, text right', 'accordion' => 'Closed, one tap to open', 'open' => 'All open' ),
 		'highlights' => array( '' => 'From the design', '1' => 'Show', '0' => 'Move into the details' ),
 		'related'    => array( '' => 'From the design', '1' => 'Show', '0' => 'Hide' ),
@@ -65,13 +68,13 @@ add_action(
 		}
 		$pick = function ( $keys ) {
 			$out   = array();
-			$names = array( 'gallery' => 'Photos', 'buy' => 'Buying column', 'details' => 'Details', 'highlights' => 'Highlights', 'related' => 'Related products' );
+			$names = array( 'gallery' => 'Photos', 'side' => 'Buying column', 'buy' => 'Ground of the buying column', 'facts' => 'Shipping and returns', 'story' => 'Ground of the reasons', 'details' => 'Details', 'highlights' => 'Highlights', 'related' => 'Related products' );
 			foreach ( $keys as $k ) {
 				$out[ $k ] = array( 'type' => 'select', 'heading' => $names[ $k ], 'default' => '', 'options' => pp_element_options()[ $k ] );
 			}
 			return $out;
 		};
-		add_ux_builder_shortcode( 'pp_product_top', array( 'name' => 'Product page: photos and buying', 'category' => 'Shop', 'priority' => 1, 'options' => $pick( array( 'gallery', 'buy', 'highlights' ) ) ) );
+		add_ux_builder_shortcode( 'pp_product_top', array( 'name' => 'Product page: photos and buying', 'category' => 'Shop', 'priority' => 1, 'options' => $pick( array( 'gallery', 'side', 'buy', 'facts', 'story', 'highlights' ) ) ) );
 		add_ux_builder_shortcode( 'pp_product_details', array( 'name' => 'Product page: details and reviews', 'category' => 'Shop', 'priority' => 1, 'options' => $pick( array( 'details', 'highlights', 'related' ) ) ) );
 	}
 );

@@ -87,14 +87,19 @@ const all = products.map((p) => p.name).join(' | '), mixed = [['Color', 'Colour'
 
 // Notes from the person or program that wrote the listing. A buyer must never read them, and they show that the facts were never checked.
 const inside = /\b(draft listing|(?:before|until|once) (?:the|this) (?:product|listing) (?:goes|is) live|supplier(?:'s|’s)? sample|(?:this|the) (?:product )?(?:listing|description|page) (?:focuses|is written|covers|highlights|aims)|(?:final|exact) (?:specifications?|details|size chart|measurements?) (?:is|are|will be) (?:confirmed|verified|provided)|confirm against the final|to be confirmed|without exaggerated claims|non[- ]branded (?:look|styling)|as an ai\b|language model|lorem ipsum|placeholder|insert [^.]{2,30} here|(?:refer to|check with) (?:the )?supplier)/i;
-const notes = products.filter((p) => !c.products.fixes?.[p.slug]?.description).flatMap((p) => { const m = p.body.match(inside); return m ? [{ product: p.name, slug: p.slug, text: m[0] }] : []; });
+// Words that a search-and-replace tore out: "in a-look finish", "made of with a zip". And a list of the page's own headings, copied as text.
+const torn = /\b(?:(?:a|an|the|in|of|with)-(?:look|style|feel|like|finish)|(?:a|an) (?:and|with|for|of)|(?:of|with) (?:and|with|for))\b/i;
+const index = /table of contents|(?:how to style it|choosing your size|please note|explore more|specifications)\s*(?:sizing guidance|choosing your size|everyday wear[^.]{0,20}|explore more|key details|specifications|frequently asked questions)\s*(?:key details|specifications|sizing guidance|frequently asked questions)/i;
+// Only the Astro store shows products.fixes. On Shopify and WordPress the text in the store itself has to be clean, because Google and the apps read it too.
+const own = !c.target || c.target === 'astro';
+const notes = products.filter((p) => !(own && c.products.fixes?.[p.slug]?.description)).flatMap((p) => { const m = p.body.match(inside) ?? p.body.match(torn) ?? p.body.match(index); return m ? [{ product: p.name, slug: p.slug, text: m[0] }] : []; });
 const lead = products.filter((p) => c.name && p.name.toLowerCase().startsWith(c.name.toLowerCase())).length;
 const photos = [...doubt.values()], open = [...claims].map(([k, v]) => ({ claim: k, where: [...v] }));
 saveReport('products', { store, count: products.length, photos, claims: open, notes, noMaterial, noSize, thin });
 console.log(`PRODUCTS ${products.length}, photos ${jobs.length}. Look at every picture: ${sheets.join(', ')}`);
 photos.forEach((x) => console.log(`PHOTO  ${x.product}: ${x.file}: ${x.reasons.join('; ')}`));
 open.forEach((x) => console.log(`CLAIM  "${x.claim}" needs proof from the owner. Used in: ${x.where.slice(0, 4).join('; ')}${x.where.length > 4 ? ` and ${x.where.length - 4} more` : ''}`));
-notes.forEach((x) => console.log(`TEXT   ${x.product}: buyers read "${x.text}". That is a note to the shop, not a product text. Write a clean text in products.fixes.${x.slug} from what is proven, and tell the owner that the facts of this product were never confirmed`));
+notes.forEach((x) => console.log(`TEXT   ${x.product}: buyers read "${x.text}". That is a note to the shop or a broken sentence. Write a clean text from what is proven (products.fixes.${x.slug}${own ? '' : ', and after the owner\'s yes in the store itself'}), and tell the owner that the facts of this product were never confirmed`));
 if (lead > products.length / 2) console.log(`TEXT   ${lead} product names start with the store name "${c.name}". Lists then show the same words everywhere and cut off the part that differs. Cards leave it out by themselves; propose shorter names to the owner`);
 const list = (label, a) => a.length && console.log(`FACT   ${label}: ${a.slice(0, 6).join('; ')}${a.length > 6 ? ` and ${a.length - 6} more` : ''}`);
 list('no material found', noMaterial); list('no size or measurement found', noSize); list('description under 200 characters', thin);

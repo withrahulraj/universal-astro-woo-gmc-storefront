@@ -6,7 +6,7 @@ defined( 'ABSPATH' ) || exit;
 function pp_data( $product, $over ) {
 	$d       = pp_design();
 	$layout  = array_merge( $d['layout'], $over );
-	$title   = $product->get_name();
+	$title   = pp_short( $product->get_name() );
 	$images  = array_values( array_unique( array_filter( array_merge( array( $product->get_image_id() ), $product->get_gallery_image_ids() ) ) ) );
 	$desc    = pp_parts( apply_filters( 'the_content', $product->get_description() ) ); // phpcs:ignore WordPress.NamingConventions
 	$short   = trim( (string) apply_filters( 'woocommerce_short_description', $product->get_short_description() ) );
@@ -32,6 +32,12 @@ function pp_data( $product, $over ) {
 	$terms     = wc_get_product_terms( $product->get_id(), 'product_cat', array( 'orderby' => 'parent', 'order' => 'DESC' ) );
 	$photo_alt = function ( $id, $n ) use ( $title ) { $alt = trim( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ); return $alt ? $alt : $title . ( $n ? ', photo ' . ( $n + 1 ) : '' ); };
 	return compact( 'd', 'layout', 'title', 'images', 'desc', 'hook', 'lead', 'guide', 'has_specs', 'terms', 'photo_alt' );
+}
+
+/** "Store Name Men's Gloves" in the shop of Store Name: the page starts with the part that differs. Product data for Google keeps the full name. */
+function pp_short( $title ) {
+	$own = pp_design()['name'] . ' ';
+	return 0 === stripos( $title, $own ) && mb_strlen( $title ) > mb_strlen( $own ) + 7 ? mb_substr( $title, mb_strlen( $own ) ) : $title;
 }
 
 /** "Wool Scarf – 76 x 27 inches" becomes a name and a quieter second line. The heading keeps the full name. */
@@ -145,7 +151,7 @@ function pp_render_top( $product, $over = array() ) {
 	$high = $layout['highlights'] ? $desc['high'] : null;
 	if ( $high || $lead ) :
 		?>
-		<section class="pp-high<?php echo $high ? '' : ' is-alone'; ?>"><div class="pp-in"><div><?php if ( $high ) : ?><h2><?php echo esc_html( $high['title'] ); ?></h2><?php endif; ?><?php if ( $lead ) : ?><div class="pp-lead<?php echo mb_strlen( wp_strip_all_tags( $lead ) ) > 170 ? ' is-text' : ''; ?>"><?php echo wp_kses_post( $lead ); ?></div><?php endif; ?></div><?php echo $high ? wp_kses_post( $high['html'] ) : ''; ?></div></section>
+		<section class="pp-high<?php echo $high ? ( preg_match( '/^(key |main |product )?(features|highlights|details)$/i', $high['title'] ) ? ' is-quiet' : '' ) : ' is-alone'; ?>"><div class="pp-in"><div><?php if ( $high ) : ?><h2><?php echo esc_html( $high['title'] ); ?></h2><?php endif; ?><?php if ( $lead ) : ?><div class="pp-lead<?php echo mb_strlen( wp_strip_all_tags( $lead ) ) > 170 ? ' is-text' : ''; ?>"><?php echo wp_kses_post( $lead ); ?></div><?php endif; ?></div><?php echo $high ? wp_kses_post( $high['html'] ) : ''; ?></div></section>
 	<?php endif; ?>
 
 	<?php if ( $guide ) : ?><dialog class="pp-dialog" data-pp-dialog aria-label="<?php echo esc_attr( $guide['title'] ); ?>"><header><h2><?php echo esc_html( $guide['title'] ); ?></h2><button type="button" class="pp-close" data-pp-close aria-label="<?php echo esc_attr( pp_word( 'close' ) ); ?>">&times;</button></header><div class="pp-scroll"><?php echo wp_kses_post( $guide['html'] ); ?></div></dialog><?php endif; ?>

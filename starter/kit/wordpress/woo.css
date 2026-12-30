@@ -63,3 +63,15 @@
 .pp-product { max-width: none !important; margin: 0 !important; padding: 0 !important; float: none !important; width: auto !important; }
 .pp .pp-hidden { position: absolute !important; left: 0; top: 0; width: 1px !important; min-width: 0; max-width: 1px; height: 1px !important; min-height: 0; padding: 0 !important; margin: 0; overflow: hidden; clip-path: inset(50%); }
 .pp :is(td, div):has(> .pp-hidden) { position: relative; }
+
+/* Flatsome and old custom styles color every submit button and give every button a margin */
+.pp :is(.pp-qty button, .pp-zoom, .pp-pill, .pp-btn, .single_add_to_cart_button) { margin: 0 !important; }
+.pp .pp-qty { height: 3.375rem; align-items: center; }
+.pp .pp-qty :is(button, input) { height: 100% !important; min-height: 0 !important; line-height: 1 !important; }
+.pp :is(button, a).single_add_to_cart_button.button:not(.wc-variation-is-unavailable) { background: var(--pp-accent) !important; color: var(--pp-accent-ink) !important; border-color: var(--pp-accent) !important; }
+.pp .pp-btn.is-line { background: transparent !important; color: var(--pp-ink) !important; border: 1px solid var(--pp-ink) !important; }
+.pp .pp-hook ul { padding-left: 1.2em; margin-left: 0; }
+/* Flatsome's own sticky bar pulls the form out of the page. The design has its own on phones. */
+.pp .sticky-add-to-cart { position: static !important; padding: 0 !important; background: none !important; box-shadow: none !important; }
+.pp .sticky-add-to-cart__product { display: none !important; }
+.pp #reviews, .pp #reviews .row, .pp #reviews .large-12 { max-width: none; width: auto; margin-inline: 0; padding-inline: 0; }

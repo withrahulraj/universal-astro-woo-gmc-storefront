@@ -13,6 +13,7 @@ Read https://github.com/withrahulraj/universal-astro-woo-gmc-storefront complete
 You may read my store admin in the browser. Ask before you change anything there.
 Do every role yourself, one after another, without waiting for me. When something is missing, write it or solve it, and ask me once only for facts that nobody else can know.
 Put the finished store on its real domain, closed for visitors, and send me the private link. Publish only after the YES that docs/going-live.md asks for, when I send you the screenshot.
+I must be able to edit everything later without you: global settings and UX Builder in Flatsome, theme settings in Shopify.
 Design this store: https://
 ```
 

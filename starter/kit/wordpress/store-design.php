@@ -11,17 +11,23 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/global.php';
 require_once __DIR__ . '/render.php';
 require_once __DIR__ . '/ux-builder.php';
 require_once __DIR__ . '/store.php';
 require_once __DIR__ . '/setup.php';
 
 function pp_design() {
-	static $design = null;
+	static $design = null, $with = null, $merged = null;
 	if ( null === $design ) {
 		$design = json_decode( file_get_contents( __DIR__ . '/design.json' ), true );
 	}
-	return $design;
+	$set = get_option( 'st_set', array() );
+	if ( null === $merged || $with !== $set ) {
+		$with   = $set;
+		$merged = st_merge( $design );
+	}
+	return $merged;
 }
 
 function pp_word( $key ) {
@@ -67,6 +73,8 @@ function pp_assets() {
 		wp_enqueue_style( 'st-store', plugins_url( 'store.css', __FILE__ ), array(), $v );
 		wp_enqueue_script( 'st-tone', plugins_url( 'tone.js', __FILE__ ), array(), $v, true );
 		wp_enqueue_style( 'pp-page', plugins_url( 'page.css', __FILE__ ), array(), $v );
+		static $said = false;
+		if ( ! $said && st_global_css() ) { $said = true; wp_add_inline_style( 'pp-page', st_global_css() ); }
 		wp_enqueue_script( 'pp-page', plugins_url( 'page.js', __FILE__ ), array( 'st-tone' ), $v, true );
 		wp_enqueue_script( 'pp-woo', plugins_url( 'woo.js', __FILE__ ), array( 'jquery', 'pp-page' ), $v, true );
 }
@@ -93,8 +101,31 @@ add_action(
 	}
 );
 
+/** Takes out a table of contents (its heading and the list that repeats the headings below) and wrappers without a purpose. A product page needs no index. */
+function pp_tidy( $html ) {
+	$key  = function ( $t ) { return trim( preg_replace( '/[^a-z0-9]+/', ' ', strtolower( html_entity_decode( wp_strip_all_tags( $t ), ENT_QUOTES, 'UTF-8' ) ) ) ); };
+	$html = preg_replace( '#<(h[1-6]|p|div|summary)\b[^>]*>(?:\s|<(?:strong|b|span|em)\b[^>]*>)*(?:table of contents|contents|on this page):?(?:\s|</(?:strong|b|span|em)>)*</\1>#i', '', (string) $html );
+	preg_match_all( '#<h[1-6][^>]*>(.*?)</h[1-6]>#is', $html, $m );
+	$heads = array_map( $key, $m[1] );
+	for ( $i = 0; $i < 2; $i++ ) {
+		$html = preg_replace_callback(
+			'#<(ul|ol)\b[^>]*>((?:(?!<(?:ul|ol)\b).)*?)</\1>#is',
+			function ( $x ) use ( $key, $heads ) {
+				preg_match_all( '#<li\b[^>]*>(.*?)</li>#is', $x[2], $li );
+				$n     = count( $li[1] );
+				$links = count( preg_grep( '#^\s*<a\b[^>]*href="[^"]*\#[^"]*"[^>]*>.*</a>\s*$#is', $li[1] ) );
+				$hits  = count( array_filter( $li[1], function ( $t ) use ( $key, $heads ) { foreach ( $heads as $h ) { if ( '' !== $key( $t ) && false !== strpos( " $h ", ' ' . $key( $t ) . ' ' ) ) { return true; } } return false; } ) );
+				return $n >= 3 && ( $links === $n || ( $n >= 4 && $hits >= $n * 0.6 ) ) ? '' : $x[0];
+			},
+			$html
+		);
+	}
+	return preg_match( '/<div[^>]*class="[^"]*\b(?:row|col|columns|elementor|wp-block-columns)/i', $html ) ? $html : preg_replace( '#</?(?:div|section|article|nav)\b[^>]*>#i', '', $html );
+}
+
 /** Splits a description into introduction, highlights (first list) and titled parts. */
 function pp_parts( $html ) {
+	$html = pp_tidy( $html );
 	$out = array( 'intro' => trim( $html ), 'high' => null, 'parts' => array() );
 	if ( ! preg_match( '/<h[23]\b/i', $html ) || preg_match( '/<(div|section|article|figure)\b/i', strstr( $html, '<h', true ) ?: '' ) ) {
 		return $out;

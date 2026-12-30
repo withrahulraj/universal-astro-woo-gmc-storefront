@@ -28,9 +28,10 @@ Read the part for your `target` before you build, and once more before you hand 
 - A password page hides everything from Google and from your tests.
 
 ## WordPress (Flatsome)
+- **Global settings and UX Builder come first.** Colors, fonts, width and contact details live in Theme Options, page content in UX Builder elements. Nothing fixed in CSS (`wordpress-flatsome.md`).
 - All of it goes in the plugin or a child theme. An update of the parent theme deletes changes there.
 - Empty **four** caches: plugin, server, Cloudflare, browser. Flatsome keeps generated styles too.
-- UX Builder needs the shortcode version of a page. The block checkout and the classic one take different styles; `checkout.css` is written for `[woocommerce_checkout]`. If the store uses the block checkout, look at every field yourself.
+- UX Builder needs the shortcode version of a page. The block checkout and the classic one take different styles; `checkout.css` covers `[woocommerce_checkout]` and the main parts of the block checkout. Look at every field yourself.
 - Header and mobile menu are set in **Flatsome, Theme Options, Header**, apart from the desktop menu. Check both. Match them to `design.header`: `center` and `stacked` need the logo in the middle, `bar` a dark ground, `search` a search field.
 - "My account", "Lost password" and "Order received" are pages of the store too.
 - Security plugins that block the REST API also block the checkout.

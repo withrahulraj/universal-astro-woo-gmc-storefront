@@ -11,13 +11,15 @@ From top to bottom. The starter builds these; your work is the right content, ph
 6. More products, then real reviews if there are three
 7. Who you are in two sentences, last questions
 
-Each part has another shape than the one before. `colors` needs a product photo for each color (`slug`).
+Each category shows another product. Each part has another shape than the one before. `colors` needs a product photo for each color (`slug`).
 
 ## Category
 Path, name, two or three sentences that help to choose, number of products with filter and sorting, products, pages. The first products are visible without scrolling on a desktop, and after one swipe on a phone.
 
 ## Product
 Photos and buying side by side: path, name, price, one or two sentences, options as buttons, stock, quantity, button, shipping and returns, payment icons. Then the reason to buy, facts in a table, size guide, care, questions, reviews, similar products. Details: `product-page.md`.
+
+**Photos.** The first one shows the whole product. A cut collar, sleeve or head is a fault: `contain` for a product on a plain ground, `cover` only for rooms and moods. Price, options and button are visible without scrolling on a desktop: never put a wide row of photos above them. A visible scrollbar in a gallery looks broken.
 
 ## Cart
 Photo, name, option, price, quantity, remove. Beside it: subtotal, shipping rule, one large button, payment icons, returns.
@@ -32,6 +34,9 @@ Contact, address, shipping method, payment, in one column, with the order beside
 4. Phone, email, hours, address, always visible. A note that returns need a confirmation first
 
 Four lines of address on an empty page are not a contact page. A map only when people can visit.
+
+## Footer
+Name once. If the legal name is the same, do not repeat it. Address, then the hours, **one line for each group of days**. Phone and email once: when the question row above shows them, the address block does not. Store links, policies, payment icons.
 
 ## About
 Who runs the store and what it sells, with two real product photos. Then a table: ships from, delivery, cost, returns, business address. No invented year, family story, team or workshop.

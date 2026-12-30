@@ -39,3 +39,14 @@ html body.woocommerce-checkout #place_order { background-color: VAR_ACCENT !impo
   .woocommerce-checkout form.checkout:has(> #order_review) > #order_review { grid-column: 2; grid-row: 3; width: 100% !important; float: none !important; margin: 0 !important; }
   .woocommerce-checkout #customer_details :is(.form-row-first, .form-row-last) { width: calc(50% - .5rem) !important; }
 }
+
+/* The newer cart and checkout made of blocks: same buttons, and the choice stands beside its button instead of in the middle of the box */
+html body :is(.wc-block-components-checkout-place-order-button, .wc-block-cart__submit-button).wc-block-components-button { background-color: VAR_ACCENT !important; color: VAR_ACCENTINK !important; border-color: VAR_ACCENT !important; border-radius: VAR_RADIUS !important; min-height: 3.375rem; font-weight: 650; }
+.wc-block-components-checkout-place-order-button { width: 100%; }
+.wc-block-components-radio-control__option-layout { width: 100%; }
+.wc-block-components-radio-control__option-layout > * { margin-inline: 0 !important; width: 100%; }
+.wc-block-components-radio-control__label-group { display: flex; justify-content: space-between; gap: 1rem; }
+.wc-block-components-radio-control__label-group > * { margin: 0 !important; }
+.wc-block-components-radio-control__label { flex: 1 1 auto; }
+.wc-block-components-order-summary-item__description :is(h3, .wc-block-components-product-name) { text-transform: none !important; letter-spacing: 0 !important; }
+.wc-block-components-text-input input, .wc-block-components-combobox input, .wc-blocks-components-select select { border-radius: min(VAR_RADIUS, 10px) !important; }

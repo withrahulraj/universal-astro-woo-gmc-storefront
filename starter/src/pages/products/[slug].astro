@@ -35,7 +35,7 @@ const s = store.shipping, r = store.returns, c = store.contact;
 const facts = [
   shippingLine() && { icon: 'truck', text: shippingLine()!, detail: s.transitDays ? `Delivery takes ${days(s.transitDays)}${s.handlingDays ? ` after ${days(s.handlingDays)} of handling` : ''}` : '', href: '/policies/shipping' },
   returnsLine() && { icon: 'returns', text: returnsLine()!, detail: r.accepted && r.returnShippingPaidBy ? `${r.returnShippingPaidBy === 'store' ? 'We' : 'You'} pay return shipping if you change your mind` : '', href: '/policies/returns' },
-  (c.email || c.phone) && { icon: 'headset', text: 'Questions before you order?', detail: [c.phone ?? c.email, c.hours].filter(Boolean).join(', '), href: '/contact' },
+  (c.email || c.phone) && { icon: 'headset', text: 'Questions before you order?', detail: [c.phone ?? c.email, c.hours && c.hours.length <= 45 ? c.hours : null].filter(Boolean).join(', '), href: '/contact' },
 ].filter((f) => !!f);
 const layout = store.design.product;
 const { hook, lead, high, parts, guide } = p ? toParts(p.description, p.short_description, p.name) : { hook: '', lead: '', high: null, parts: [], guide: null };
@@ -90,7 +90,7 @@ const forPage = variants.map((x) => ({ id: x.id, options: optionNames.map((n) =>
           <div class="mt-5"><Payments /></div>
         </div>
       </div></div>
-      {((layout.highlights && high) || lead) && <section class:list={['pp-high', !(layout.highlights && high) && 'is-alone']}><div class="pp-in"><div>{layout.highlights && high && <h2>{high.title}</h2>}{lead && <div class:list={['pp-lead', plain(lead).length > 170 && 'is-text']} set:html={lead} />}</div>{layout.highlights && high && <Fragment set:html={high.html} />}</div></section>}
+      {((layout.highlights && high) || lead) && <section class:list={['pp-high', !(layout.highlights && high) ? 'is-alone' : /^(key |main |product )?(features|highlights|details)$/i.test(high.title) && 'is-quiet']}><div class="pp-in"><div>{layout.highlights && high && <h2>{high.title}</h2>}{lead && <div class:list={['pp-lead', plain(lead).length > 170 && 'is-text']} set:html={lead} />}</div>{layout.highlights && high && <Fragment set:html={high.html} />}</div></section>}
       {(parts.length > 0 || specs.length > 0) && <section class="pp-more"><div class="pp-in">
         {[...(!layout.highlights && high ? [high] : []), ...parts].map((x, i) => <details class="pp-part" open={i === 0 || layout.details === 'open'}><summary><h2>{x.title}</h2></summary><div class="pp-text" set:html={x.html} /></details>)}
         {specs.length > 0 && <details class="pp-part" open={!parts.length || layout.details === 'open'}><summary><h2>Specifications</h2></summary><div class="pp-text"><table><tbody>{specs.map((a) => <tr><th scope="row">{a.name}</th><td>{a.terms.map((t) => t.name).join(', ')}</td></tr>)}</tbody></table></div></details>}

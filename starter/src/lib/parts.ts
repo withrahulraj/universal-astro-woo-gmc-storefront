@@ -2,9 +2,21 @@ import { safeHtml, plain } from './woocommerce';
 
 export interface Part { title: string; html: string }
 const GUIDE = /size guide|size chart|sizing|how to measure/i;
+/** Takes out a table of contents (its heading and the list that repeats the headings below) and wrappers without a purpose. A product page needs no index. */
+export function tidy(raw: string) {
+  const key = (t: string) => plain(t).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  let html = raw.replace(/<(h[1-6]|p|div|summary)\b[^>]*>(?:\s|<(?:strong|b|span|em)\b[^>]*>)*(?:table of contents|contents|on this page):?(?:\s|<\/(?:strong|b|span|em)>)*<\/\1>/gi, '');
+  const heads = [...html.matchAll(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/gi)].map((m) => key(m[1]));
+  for (let i = 0; i < 2; i++) html = html.replace(/<(ul|ol)\b[^>]*>((?:(?!<(?:ul|ol)\b)[\s\S])*?)<\/\1>/gi, (all, _tag, body: string) => {
+    const li = [...body.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => m[1]);
+    const links = li.filter((x) => /^\s*<a\b[^>]*href="[^"]*#[^"]*"[^>]*>[\s\S]*<\/a>\s*$/i.test(x)).length, hits = li.filter((x) => key(x) && heads.some((h) => ` ${h} `.includes(` ${key(x)} `))).length;
+    return li.length >= 3 && (links === li.length || (li.length >= 4 && hits >= li.length * 0.6)) ? '' : all;
+  });
+  return /<div[^>]*class="[^"]*\b(?:row|col|columns|elementor|wp-block-columns)/i.test(html) ? html : html.replace(/<\/?(?:div|section|article|nav)\b[^>]*>/gi, '');
+}
 /** Splits a product description by its headings: the hook next to the price, the lead and highlights as the story, the rest as parts. */
 export function toParts(raw: string, short: string, name: string) {
-  const html = safeHtml(raw).trim();
+  const html = safeHtml(tidy(raw)).trim();
   const same = (a: string, b: string) => plain(a).toLowerCase().replace(/\W+/g, '') === plain(b).toLowerCase().replace(/\W+/g, '');
   let intro = html, high: Part | null = null;
   const parts: Part[] = [];

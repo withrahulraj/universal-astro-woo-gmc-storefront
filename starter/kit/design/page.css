@@ -74,7 +74,7 @@
 .pp-stock.is-out::before { background: var(--pp-muted); }
 .pp-cta { display: grid; grid-template-columns: auto 1fr; gap: .75rem; }
 .pp-qty { display: inline-flex; align-items: stretch; border: 1px solid var(--pp-line); border-radius: var(--pp-radius-control); }
-.pp-qty button { width: 2.75rem; border: 0; background: none; color: inherit; font-size: 1.25rem; line-height: 1; cursor: pointer; padding: 0; }
+.pp-qty button { width: 2.75rem; margin: 0; min-height: 0; border: 0; background: none; color: inherit; font-size: 1.25rem; line-height: 1; cursor: pointer; padding: 0; }
 .pp .pp-qty input { width: 2.5rem; min-height: 3.25rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; box-shadow: none; }
 .pp-qty input::-webkit-inner-spin-button { appearance: none; }
 .pp-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 3.375rem; padding: .75rem 1.5rem; border: 1px solid var(--pp-accent); border-radius: var(--pp-radius-control); background: var(--pp-accent); color: var(--pp-accent-ink); font: inherit; font-size: 1.0625rem; font-weight: 650; line-height: 1.2; text-align: center; text-decoration: none; text-transform: none; letter-spacing: 0; cursor: pointer; transition: opacity .15s; }
@@ -101,6 +101,8 @@
 .pp-lead { margin-top: 1.25rem; font-size: clamp(1.0625rem, 1.3vw, 1.25rem); max-width: 34em; }
 .pp-lead > * + * { margin-top: .8rem !important; }
 .pp-high.is-alone .pp-lead { margin: 0; font-family: var(--pp-display); font-weight: var(--pp-display-weight); letter-spacing: var(--pp-display-tracking); font-size: clamp(1.5rem, 3vw, 2.625rem); line-height: 1.2; max-width: 24em; text-wrap: pretty; }
+/* "Key features" says nothing. It stays small, and the points speak. */
+.pp .pp-high.is-quiet h2 { font-size: 1.375rem; } .pp-high.is-quiet .pp-in { padding-block: clamp(2rem, 4.5vw, 3.75rem); }
 .pp-high ul { list-style: none; padding: 0; }
 .pp-high li { margin: 0; padding: 1.15rem 0; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); color: var(--pp-ink); }
 .pp-high li:last-child { border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
@@ -162,7 +164,8 @@
 
 .pp[data-gallery="stage"] .pp-photos { gap: 0; padding: 0; scroll-padding: 0; }
 .pp[data-gallery="stage"] .pp-photos .pp-photo { flex-basis: 100%; border-radius: 0; aspect-ratio: 4 / 5; }
-.pp[data-gallery="stage"] .pp-photo.is-flat img, .pp[data-gallery="stage"] .pp-photo.is-white img { object-fit: contain; }
+/* A product on a plain background is shown whole: no cut collar, sleeve or head. The background continues in its own color. */
+.pp .pp-photo:is(.is-flat, .is-white) img { object-fit: contain; }
 @media (min-width: 62rem) {
   .pp-zoom { top: 1rem; left: 1rem; bottom: auto; }
   .pp[data-details="index"] .pp-part:has(> .pp-scale) .pp-text { grid-row: 1 / span 2; grid-column: 2; }
@@ -203,7 +206,7 @@
   .pp[data-details="index"] .pp-part::details-content { display: contents; content-visibility: visible; }
 }
 .pp[data-buy="card"] .pp-buy { padding: clamp(1.1rem, 2vw, 2rem); border: 1px solid var(--pp-line); border-radius: var(--pp-radius); }
-/* Layouts that give stores a different skeleton: data-side, data-buy="tint", data-facts, data-story, data-gallery="strip" */
+/* Layouts that give stores a different skeleton: data-side, data-buy="tint", data-facts, data-story */
 .pp-lead.is-text { font-family: var(--pp-body) !important; font-weight: 400 !important; letter-spacing: 0 !important; font-size: clamp(1.0625rem, 1.3vw, 1.25rem) !important; line-height: 1.6 !important; max-width: 40em !important; }
 .pp[data-buy="tint"] .pp-buy { padding: clamp(1.1rem, 2.2vw, 2.25rem); background: var(--pp-surface); border-radius: var(--pp-radius); }
 .pp[data-story="plain"] .pp-high { background: var(--pp-bg); border-block: 1px solid var(--pp-line); }
@@ -215,31 +218,16 @@
 .pp[data-facts="row"] .pp-facts :is(b, span) { font-size: .9375rem; line-height: 1.45; }
 }
 @media (min-width: 62rem) {
-  /* One photo only: it grows with the buying column, so that no hole stays below it. */
-  .pp:not([data-gallery="stage"]) .pp-top:has(.pp-photos > .pp-photo:only-child) { align-items: stretch; }
-  .pp:not([data-gallery="stage"]) .pp-photos:has(> .pp-photo:only-child) { height: 100%; }
-  .pp:not([data-gallery="stage"]) .pp-photos > .pp-photo:only-child { height: 100%; aspect-ratio: auto; min-height: 32rem; }
-  .pp:not([data-gallery="stage"]) .pp-photos > .pp-photo:only-child:is(.is-white, .is-flat) img { object-fit: contain; }
-  .pp:not([data-gallery="stage"]):not([data-gallery="strip"]) .pp-top, .pp[data-gallery="strip"] .pp-top:has(.pp-photo:only-child) { padding-top: 2rem; }
-  .pp[data-side="left"]:not([data-gallery="strip"]) .pp-gallery { order: 2; }
-  .pp[data-side="left"]:not([data-gallery="strip"]) .pp-top { grid-template-columns: minmax(22rem, 1fr) minmax(0, 1.32fr); }
+  /* One photo only: whole, in its own shape, and it stays in view while the buying column scrolls. */
+  .pp:has(.pp-photos > .pp-photo:only-child) .pp-gallery { position: sticky; top: calc(var(--pp-header, 5rem) + 1rem); }
+  .pp:not([data-gallery="stage"]) .pp-photos > .pp-photo:only-child { aspect-ratio: auto; }
+  .pp:not([data-gallery="stage"]) .pp-photos > .pp-photo:only-child img { position: static; height: auto !important; max-height: calc(100vh - var(--pp-header, 5rem) - 2rem) !important; object-fit: contain; }
+  .pp:not([data-gallery="stage"]) .pp-top { padding-top: 2rem; }
+  .pp[data-side="left"] .pp-gallery { order: 2; }
+  .pp[data-side="left"] .pp-top { grid-template-columns: minmax(22rem, 1fr) minmax(0, 1.32fr); }
   .pp[data-side="left"][data-gallery="stage"] .pp-top { grid-template-columns: clamp(25rem, 39vw, 42rem) minmax(0, 1fr); }
-  .pp[data-gallery="stage"] .pp-top:has(.pp-photos > .pp-photo:only-child) { align-items: stretch; }
-  .pp[data-gallery="stage"] .pp-photos:has(> .pp-photo:only-child) { height: 100%; }
-  .pp[data-gallery="stage"] .pp-photos > .pp-photo:only-child { height: 100%; min-height: clamp(34rem, calc(100vh - var(--pp-header, 5rem)), 62rem); }
+  .pp[data-gallery="stage"]:has(.pp-photos > .pp-photo:only-child) .pp-gallery { top: var(--pp-header, 0px); }
   .pp[data-gallery="stage"]:is([data-buy="tint"], [data-buy="card"]) .pp-top { align-items: stretch; }
   .pp[data-gallery="stage"]:is([data-buy="tint"], [data-buy="card"]) .pp-buy { position: static; border-radius: 0; border-block: 0; }
-  /* Strip: the photos cross the screen, the words stand left and the choice right below them. */
-  .pp[data-gallery="strip"] .pp-in:has(> .pp-top .pp-photo:nth-child(2)) { max-width: none; padding: 0; }
-  .pp[data-gallery="strip"] .pp-top:has(.pp-photo:nth-child(2)) { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
-  .pp[data-gallery="strip"] .pp-photos:has(> :nth-child(2)) { gap: 3px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
-  .pp[data-gallery="strip"] .pp-photos:has(> :nth-child(2)) .pp-photo { flex: 0 0 auto; height: clamp(26rem, 66vh, 44rem); aspect-ratio: 1; border-radius: 0; }
-  .pp[data-gallery="strip"] .pp-photos:has(> :nth-child(2)) .pp-photo:first-child { aspect-ratio: 5 / 4; }
-  .pp[data-gallery="strip"] .pp-photo:nth-child(2):last-child { flex: 1 0 auto; }
-  .pp[data-gallery="strip"] .pp-gallery:has(.pp-photo:nth-child(2)) + .pp-buy { position: static; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: clamp(3rem, 7vw, 7rem); align-items: start; width: 100%; max-width: 86rem; margin-inline: auto; padding: 0 var(--pad); background: none; border: 0; }
-  .pp[data-gallery="strip"] .pp-gallery:has(.pp-photo:nth-child(2)) + .pp-buy > * { grid-column: 1; }
-  .pp[data-gallery="strip"] .pp-gallery:has(.pp-photo:nth-child(2)) + .pp-buy > :is(.pp-form, form, product-form, .pp-cart) { grid-column: 2; grid-row: 1 / span 12; margin-top: 0; padding: clamp(1.25rem, 2vw, 2rem); background: var(--pp-surface); border-radius: var(--pp-radius); }
-  .pp[data-gallery="strip"][data-buy="card"] .pp-gallery:has(.pp-photo:nth-child(2)) + .pp-buy > :is(.pp-form, form, product-form, .pp-cart) { background: var(--pp-bg); border: 1px solid var(--pp-line); }
-  .pp[data-gallery="strip"] .pp-title { font-size: clamp(2rem, 3.4vw, 3.25rem); }
 }
 @media (prefers-reduced-motion: reduce) { .pp * { transition: none !important; } }

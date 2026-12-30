@@ -2,6 +2,8 @@
 // One source for all three outputs: the Astro storefront, Shopify (Dawn) and WordPress (Flatsome). Format rules: docs/policy-format.md
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const slugify = (t) => t.toLowerCase().replace(/&\w+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+/** "Wednesday to Friday 11 AM to 7 PM, Saturday and Sunday 11 AM to 6 PM, closed Monday" as one line for each group of days. */
+export const hourLines = (h) => String(h ?? '').split(/[;,]\s*(?=(?:and\s+)?(?:mon|tue|wed|thu|fri|sat|sun|closed|open|daily|weekdays|weekends)\w*)/i).map((x) => x.replace(/^and\s+/i, '').trim()).filter(Boolean).map((x) => x[0].toUpperCase() + x.slice(1));
 export const days = (r) => (!r ? null : r.min === r.max ? `${r.min} business ${r.min === 1 ? 'day' : 'days'}` : `${r.min}–${r.max} business days`);
 
 /** Page addresses per platform. */
@@ -32,7 +34,7 @@ export function buildPages(store, links = LINKS.astro) {
   const total = s.handlingDays && s.transitDays ? days({ min: s.handlingDays.min + s.transitDays.min, max: s.handlingDays.max + s.transitDays.max }) : null;
   const cost = s.flatRate === null ? null : s.flatRate === 0 || s.freeOver === 0 ? 'Free on every order' : s.freeOver !== null ? `${money(s.flatRate)}, free from ${money(s.freeOver)}` : `${money(s.flatRate)} per order`;
   const pays = r.returnShippingPaidBy && (r.returnShippingPaidBy === 'store' ? 'We pay' : 'You pay');
-  const contact = ['Contact', table([[ 'Business', who ], c.address && ['Address', esc(c.address)], c.email && ['Email', write], c.phone && ['Phone', link(`tel:${c.phone.replace(/[^+\d]/g, '')}`, esc(c.phone))], c.hours && ['Hours', esc(c.hours)]]) + (c.email || c.phone ? '' : p(`Write to us through ${link(links.contact, 'our contact page')}.`))];
+  const contact = ['Contact', table([[ 'Business', who ], c.address && ['Address', esc(c.address)], c.email && ['Email', write], c.phone && ['Phone', link(`tel:${c.phone.replace(/[^+\d]/g, '')}`, esc(c.phone))], c.hours && ['Hours', hourLines(c.hours).map(esc).join('<br>')]]) + (c.email || c.phone ? '' : p(`Write to us through ${link(links.contact, 'our contact page')}.`))];
   const make = (key, title, description, intro, short, sections) => ({
     key, title, description, intro, short: short.filter(Boolean),
     sections: sections.filter(Boolean).filter(([, html]) => html).map(([h, html]) => ({ id: slugify(h), title: h, html })),

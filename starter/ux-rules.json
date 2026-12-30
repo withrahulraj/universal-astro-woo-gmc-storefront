@@ -92,7 +92,7 @@
  {
   "page": "product",
   "id": "hole",
-  "rule": "No empty area beside or below the photos, also with one photo and with long texts"
+  "rule": "The whole product is visible in the first photo, with collar, sleeves and head. Price and button stand beside it, and no empty area stays below"
  },
  {
   "page": "cart",
@@ -142,7 +142,7 @@
  {
   "page": "all",
   "id": "edges",
-  "rule": "Header, content and footer start on the same line on the left"
+  "rule": "Header, content, shop, checkout and footer start on the same line on the left, on the same ground color"
  },
  {
   "page": "all",

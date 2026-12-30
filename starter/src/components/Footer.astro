@@ -1,29 +1,32 @@
 ---
 import Payments from './Payments.astro';
 import { store, policies } from '../lib/store';
+import { hourLines } from '../lib/pages.mjs';
 const { contact: c } = store;
 // plain: columns on a light ground. statement: large name on dark. help: a question and the phone first. center: one quiet column. split: a colored block beside the links.
 const kind = store.design.footer, tel = c.phone && `tel:${c.phone.replace(/[^+\d]/g, '')}`;
 const pages = [['/shop', 'Shop all'], ['/about', 'About us'], ['/contact', 'Contact'], ['/track', 'Track your order'], ['/faq', 'Questions and answers'], ...(store.copy.guides.length ? [['/guides', 'Buying guides']] : [])];
 const rules = Object.entries(policies).map(([slug, label]) => [`/policies/${slug}`, label]);
 const row = kind === 'center';
+const plain = (x: string | null) => (x ?? '').toLowerCase().replace(/[^a-z0-9]/g, ''), other = plain(store.legalName) !== plain(store.name) ? store.legalName : null;
+// The question row already shows phone and email. Twice below each other looks like a mistake.
+const asked = kind === 'help' && !/^\/contact\/?$/.test(Astro.url.pathname) && !!(c.phone || c.email);
 ---
 <footer class:list={['mt-auto border-t', kind === 'statement' ? 'ground-dark' : kind === 'center' ? 'border-line bg-bg text-center' : 'border-line bg-surface']} data-footer={kind}>
   {kind === 'statement' && <div class="wrap pt-14 lg:pt-20"><p class="font-display h-xxl wrap-anywhere">{store.name}</p></div>}
-  {kind === 'help' && !/^\/contact\/?$/.test(Astro.url.pathname) && (c.phone || c.email) && <div class="ground-accent"><div class="wrap flex flex-wrap items-center justify-between gap-6 py-10 lg:py-12">
-    <div><p class="font-display h-lg">Not sure yet? Ask us.</p>{c.hours && <p class="mt-2">{c.hours}</p>}</div>
+  {asked && <div class="ground-accent"><div class="wrap flex flex-wrap items-center justify-between gap-6 py-10 lg:py-12">
+    <div><p class="font-display h-lg">Not sure yet? Ask us.</p>{c.hours && <p class="mt-2">{hourLines(c.hours).map((x: string, i: number) => <>{i > 0 && <br />}{x}</>)}</p>}</div>
     <p class="flex flex-wrap gap-x-8 gap-y-2 text-lg font-medium">{tel && <a class="link py-2" href={tel}>{c.phone}</a>}{c.email && <a class="link wrap-anywhere py-2" href={`mailto:${c.email}`}>{c.email}</a>}</p>
   </div></div>}
   <div class:list={[kind === 'split' ? 'lg:grid lg:grid-cols-[1fr_1.6fr]' : ['wrap grid gap-10 py-14', row ? 'justify-items-center' : 'sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]']]}>
     <div class:list={[kind === 'split' && 'ground-accent px-[clamp(1rem,4vw,3rem)] py-12 lg:py-16', row && 'max-w-xl']}>
       {kind !== 'statement' && <p class:list={['font-display font-bold', kind === 'split' || row ? 'h-lg' : 'text-xl']}>{store.name}</p>}
       {store.tagline && <p class:list={['mt-2 text-muted', !row && 'max-w-sm']}>{store.tagline}</p>}
-      <address class:list={['mt-5 not-italic', row ? 'flex flex-wrap justify-center gap-x-6 gap-y-1' : 'space-y-1']}>
-        {store.legalName && store.legalName !== store.name && <p>{store.legalName}</p>}
-        {c.address && <p>{c.address}</p>}
-        {tel && <p><a class="link" href={tel}>{c.phone}</a></p>}
-        {c.email && <p><a class="link wrap-anywhere" href={`mailto:${c.email}`}>{c.email}</a></p>}
-        {c.hours && <p class="text-muted">{c.hours}</p>}
+      <address class:list={['mt-5 not-italic', row ? 'flex flex-wrap justify-center gap-x-6 gap-y-1' : 'space-y-3']}>
+        {(other || c.address) && <p>{other && <>{other}<br /></>}{c.address}</p>}
+        {!asked && tel && <p><a class="link" href={tel}>{c.phone}</a></p>}
+        {!asked && c.email && <p><a class="link wrap-anywhere" href={`mailto:${c.email}`}>{c.email}</a></p>}
+        {c.hours && !asked && <p class="text-muted">{hourLines(c.hours).map((x: string, i: number) => <>{i > 0 && <br />}{x}</>)}</p>}
       </address>
     </div>
     <div class:list={[kind === 'split' ? 'grid gap-10 px-[clamp(1rem,4vw,3rem)] py-12 sm:grid-cols-2 lg:py-16' : row ? 'grid gap-4' : 'contents']}>

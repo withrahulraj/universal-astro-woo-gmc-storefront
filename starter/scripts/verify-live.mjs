@@ -39,6 +39,18 @@ for (const [device, viewport] of [['desktop', { width: 1440, height: 900 }], ['p
     const is = (re) => own.filter((p) => re.test(p));
     plan = [...new Set([...is(/\/(collections|product-category|shop)(\/|$)/).slice(0, 4), ...is(/\/products?\/[^/]+/).slice(0, 5), ...is(/\/(policies|pages)\/|\/[^/]+\/?$/).filter((p) => p !== '/')])].slice(0, 40);
     for (const [kind, re] of Object.entries(kinds)) if (!own.some((p) => re.test(p))) add(links, `the home page has no link to a ${kind} page (header or footer)`);
+    // Two pages about one subject: sooner or later they promise different things.
+    const found = [...own]; for (const x of ['refund-return-policy', 'refund_returns', 'refund-policy', 'return-policy', 'returns', 'shipping-delivery', 'shipping-returns', 'track-order', 'track-your-order', 'order-tracking', 'terms-and-conditions', 'terms-conditions', 'contact-us', 'about-us', 'faqs']) if (!found.some((p) => p.replace(/^\/pages/, '').replaceAll('/', '') === x)) { const r = await fetch(`${base}/${x}/`, { redirect: 'manual' }).catch(() => null); if (r?.status === 200) found.push(`/${x}/`); }
+    for (const [kind, re] of Object.entries(kinds)) { const twins = [...new Set(found.filter((p) => !/\/(products?|product-category|collections|guides|blogs?)\//.test(p) && re.test(p.split('/').filter(Boolean).pop() ?? '')).map((p) => p.replace(/\/$/, '')))]; if (twins.length > 1 && kind !== 'payment') add(links, `${twins.length} pages about ${kind}: ${twins.join(', ')}. Keep one, redirect the other, correct every link`); }
+    const look = await page.evaluate(() => {
+      const left = (e) => (e ? Math.round(e.getBoundingClientRect().left) : null), file = (i) => (i.currentSrc || i.src).split('?')[0].split('/').pop().replace(/-\d+x\d+(?=\.)/, '');
+      const cats = [...document.querySelectorAll('.st-cats li img')].map(file), logo = document.querySelector('header .logo a, header #logo a, header .header__heading-link, header a[href="/"], header a[rel=home]');
+      const rows = [...document.querySelectorAll('.st-head h2, .st-foot .st-name, .st-foot .st-ask')].filter((e) => e.checkVisibility?.() ?? true), t = document.title.split(/\s[-|–]\s/);
+      return { cats: cats.length, own: new Set(cats).size, logo: left(logo), text: rows.length ? Math.min(...rows.map(left)) : null, centered: !!document.querySelector('header.logo-center, header .logo-center, .show-logo-center'), twice: t.length > 1 && t[0].trim() === t[1].trim() };
+    });
+    if (look.cats > look.own) add(buttons, `/: ${look.cats} categories show only ${look.own} different photos. Every category needs its own`);
+    if (!look.centered && look.logo !== null && look.text !== null && Math.abs(look.logo - look.text) > 24) add(buttons, `desktop /: the name in the header starts at ${look.logo}px and the content at ${look.text}px. Give both the same width`);
+    if (look.twice) add(seo, `/: the page title says the store name twice. Write what is sold first`);
   } else plan = plan.filter((p, i) => /\/products?\//.test(p) || i % 3 === 0 || kinds.returns.test(p));
   const burger = page.locator('header :is(button, summary, a):is([aria-label*="menu" i], [aria-controls*="menu" i], [data-open*="menu" i], .header__icon--menu)').first();
   if (device === 'phone' && (await burger.count()) && (await burger.isVisible())) { await burger.click().catch(() => {}); await page.waitForTimeout(500); if (!(await page.locator('nav a:visible, .mobile-sidebar a:visible, .menu-drawer a:visible').count())) add(buttons, 'phone /: the menu button does not open the menu'); }
@@ -59,12 +71,18 @@ for (const [device, viewport] of [['desktop', { width: 1440, height: 900 }], ['p
     if (f.dead.length) add(links, `${p}: links that go nowhere: ${f.dead.join(', ')}`);
     const isProduct = /\/products?\/[^/]+/.test(p), kind = Object.entries(kinds).find(([, re]) => re.test(p.split('/').filter(Boolean).pop() ?? ''))?.[0];
     if (device === 'desktop') {
+      if (f.h1 === 0) add(links, `${p}: no heading. The page does not say what it is`);
       if (f.h1 !== 1) add(seo, `${p}: ${f.h1} main headings, needs exactly one`);
       if (f.title.length < 10 || f.title.length > 75) add(seo, `${p}: page title has ${f.title.length} characters`);
       if (f.desc.length < 50) add(seo, `${p}: search description is missing or short (set it in the page's SEO fields)`);
       if (f.noalt) add(seo, `${p}: ${f.noalt} photos without an alt text`);
       if (isProduct && !/"@type"\s*:\s*"Product/.test(f.ld)) add(seo, `${p}: no product data for Google`);
       if (kind && !isProduct) for (const x of formatProblems(kind, f.html)) add(links, `${p}: ${x}`);
+    }
+    if (isProduct && device === 'desktop') {
+      const g = await page.evaluate(() => { const b = document.querySelector('.pp-buy')?.getBoundingClientRect(), a = document.querySelector('.pp .single_add_to_cart_button, .pp [data-pp-add]'), n = document.querySelector('.pp .pp-btn.is-line'), pr = document.querySelector('[data-pp-price]')?.getBoundingClientRect(); const bg = (e) => (e ? getComputedStyle(e).backgroundColor : null); return { price: pr ? Math.round(pr.top + scrollY) : 0, same: !!a && !!n && bg(a) === bg(n) && bg(a) !== 'rgba(0, 0, 0, 0)' }; });
+      if (g.price > 900) add(buttons, `desktop ${p}: the price is ${g.price}px down the page. Price and button belong beside the photo`);
+      if (g.same) add(buttons, `${p}: "Add to cart" and "Buy now" look the same. Only one button may be filled`);
     }
     if (isProduct) {
       const main = page.locator('[data-pp-add], .single_add_to_cart_button').first();

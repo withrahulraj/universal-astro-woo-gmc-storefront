@@ -262,7 +262,8 @@
   </div>
 
   {%- if high_body != blank or lead != blank -%}
-    <section class="pp-high{% if high_body == blank %} is-alone{% endif %}">
+    {%- assign plain_title = high_title | strip | downcase | remove: 'key ' | remove: 'main ' | remove: 'product ' -%}
+    <section class="pp-high{% if high_body == blank %} is-alone{% elsif plain_title == 'features' or plain_title == 'highlights' or plain_title == 'details' %} is-quiet{% endif %}">
       <div class="pp-in">
         <div>
           {%- if high_body != blank -%}<h2>{{ high_title | escape }}</h2>{%- endif -%}
@@ -368,7 +369,7 @@
   "enabled_on": { "templates": ["product"] },
   "settings": [
     { "type": "select", "id": "gallery", "label": "Photos", "default": "__layout_gallery__", "options": [
-      { "value": "stage", "label": "To the edge of the screen" }, { "value": "mosaic", "label": "Mosaic" }, { "value": "thumbs", "label": "Thumbnails" }, { "value": "stack", "label": "One below the other" }, { "value": "strip", "label": "Across the screen" } ] },
+      { "value": "stage", "label": "To the edge of the screen" }, { "value": "mosaic", "label": "Mosaic" }, { "value": "thumbs", "label": "Thumbnails" }, { "value": "stack", "label": "One below the other" } ] },
     { "type": "select", "id": "buy", "label": "Buying column", "default": "__layout_buy__", "options": [
       { "value": "plain", "label": "Plain" }, { "value": "card", "label": "Framed" }, { "value": "tint", "label": "On a soft ground" } ] },
     { "type": "select", "id": "side", "label": "Buying column stands", "default": "__layout_side__", "options": [{ "value": "right", "label": "Right" }, { "value": "left", "label": "Left" }] },

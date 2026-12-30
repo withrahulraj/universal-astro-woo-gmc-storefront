@@ -27,7 +27,7 @@ npm run final -- https://store.com
 ```
 The tests know the key and see the open store. WordPress admin and payment confirmations keep working. The key is in `.preview-key`: do not publish it and do not commit it.
 
-- **WordPress design:** `lock` is not needed. Press Prepare; the pages stay drafts until you publish them.
+- **WordPress design:** `lock` is not needed. Press Prepare; the pages stay drafts until you publish them. The plugin refuses to go live while whose store it is, or a product text, is not clear.
 - **Shopify design:** the theme stays unpublished. Give the owner the theme's preview link.
 
 Do not connect Merchant Center or submit the sitemap before step 5.

@@ -24,9 +24,13 @@ You never change a price, stock, option or size. A photo shows color, shape, fas
   }
 } }
 ```
-In the Astro store this replaces the text on the page and in the feed, where it is marked as written with AI, as [Google asks](https://support.google.com/merchants/answer/14743464). For Shopify and WordPress, give the owner the finished texts and change the store after his yes.
+In the Astro store this replaces the text on the page and in the feed, where it is marked as written with AI, as [Google asks](https://support.google.com/merchants/answer/14743464). **On Shopify and WordPress the text in the store itself has to change**, after the owner's yes: Google's app and the feed plugins read it there. A clean page over a dirty text is not finished.
 
 **A text that calls itself a draft is an alarm.** "Final specifications are confirmed against the supplier sample" means that nobody has checked this product. `npm run products` finds such lines. Rewrite the text with what is proven, and tell the owner which products need his confirmation before they are advertised.
+
+**A word torn out leaves a hole.** "In a-look finish" was "in a leather-look finish" before somebody deleted "leather" everywhere. Never search and replace in product texts. Rewrite the sentence, and read it.
+
+**The text does not list its own headings.** "How to style it, Choosing your size, Key details, Specifications" as a bullet list is a table of contents for a robot. The page title for Google names the product, not "5 Perfect Features".
 
 ## How to write
 
@@ -38,7 +42,7 @@ In the Astro store this replaces the text on the page and in the feed, where it 
 - Say what it is **not**: cover only, runs small, needs a drill. It saves a return and earns trust.
 - Never write about the text itself: "this listing focuses on", "this page covers".
 - No: elevate, premium quality, must-have, perfect for any occasion, crafted with care, look no further, seamless, timeless.
-- Read it aloud. Then check grammar: singular and plural, one spelling (US or UK) in the whole store.
+- Read it aloud. Then check grammar: singular and plural, one spelling in the whole store: a US store writes color and gray, never colour and grey.
 
 ## Lengths
 

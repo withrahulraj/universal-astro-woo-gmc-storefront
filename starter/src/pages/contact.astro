@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
+import { hourLines } from '../lib/pages.mjs';
 import { store, seoText, days } from '../lib/store';
 const c = store.contact, r = store.returns, s = store.shipping;
 // Most people who open this page have one of these questions. Answer it here, so that they need not write at all.
@@ -34,7 +35,7 @@ const reasons = ['A question about a product', 'My order', 'A return or refund',
       {!c.formEndpoint && <p class="text-sm text-muted">Your email app opens with the message filled in. Nothing is sent until you press send there.</p>}
     </form>}
     <div><h2 class="h-lg">{c.phone ? 'Or call us' : 'Contact details'}</h2>
-      <dl class="mt-6 border-t border-line">{rows.map((x) => <div class="grid grid-cols-[2.25rem_1fr] border-b border-line py-4"><Icon name={x.icon} /><dt class="text-sm text-muted">{x.label}</dt><dd class="min-w-0 font-medium">{x.href ? <a class="link inline-block py-1 wrap-anywhere" href={x.href}>{x.text}</a> : x.text}</dd></div>)}</dl>
+      <dl class="mt-6 border-t border-line">{rows.map((x) => <div class="grid grid-cols-[2.25rem_1fr] border-b border-line py-4 [&>svg]:row-span-2 [&>svg]:mt-1"><Icon name={x.icon} /><dt class="text-sm text-muted">{x.label}</dt><dd class="min-w-0 font-medium">{x.label === 'Hours' ? hourLines(x.text).map((h: string, i: number) => <>{i > 0 && <br />}{h}</>) : x.href ? <a class="link inline-block py-1 wrap-anywhere" href={x.href}>{x.text}</a> : x.text}</dd></div>)}</dl>
       {c.address && <p class="mt-4 text-sm text-muted">Please do not send returns to this address before we have confirmed them.</p>}</div>
   </div></section>
 </BaseLayout>

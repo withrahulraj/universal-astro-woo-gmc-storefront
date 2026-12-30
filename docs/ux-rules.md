@@ -32,3 +32,6 @@ They stand in `starter/ux-rules.json`. Check each one on the finished pages, on 
 - Header, text and footer that start at three different distances from the edge.
 - Two photos in a gallery that show nearly the same thing.
 - The same giant name in every footer you build.
+- The store's name, phone or address twice below each other. Opening hours that break in the middle of a time.
+- A table of contents on a product page.
+- A cut head, collar or sleeve in the first photo.

@@ -1,4 +1,5 @@
 {%- assign count = section.blocks.size -%}
+{%- assign used = '|' -%}
 {%- if count > 4 -%}{%- assign count = 4 -%}{%- endif -%}
 <div class="st st-cats is-{{ section.settings.style }}">
   <div class="st-in">
@@ -6,7 +7,18 @@
     <ul style="--n: {{ count }}">
       {%- for block in section.blocks -%}
         {%- assign group = block.settings.collection -%}
-        {%- assign photo = group.image | default: group.products.first.featured_image -%}
+        {%- assign photo = group.image -%}
+        {%- if photo == blank -%}
+          {%- for item in group.products limit: 12 -%}
+            {%- assign mark = '|' | append: item.featured_image.id | append: '|' -%}
+            {%- unless item.featured_image == blank or used contains mark -%}
+              {%- assign photo = item.featured_image -%}
+              {%- assign used = used | append: item.featured_image.id | append: '|' -%}
+              {%- break -%}
+            {%- endunless -%}
+          {%- endfor -%}
+        {%- endif -%}
+        {%- if photo == blank -%}{%- assign photo = group.products.first.featured_image -%}{%- endif -%}
         {%- if group.url != blank -%}
           <li {{ block.shopify_attributes }}>
             <a href="{{ group.url }}">

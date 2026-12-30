@@ -44,7 +44,7 @@ A thin description gives a thin page, whatever the design. For each product, sta
 
 | Field | Choose |
 |---|---|
-| `gallery` | `stage` (photo to the edge of the screen), `strip` (photos across the whole screen, text and choice below), `mosaic` (large and small, with margins), `thumbs` (many similar photos), `stack` (few very good photos) |
+| `gallery` | `stage` (photo to the edge of the screen), `mosaic` (large and small, with margins), `thumbs` (many similar photos), `stack` (few very good photos) |
 | `buy` | `plain`, `card` with a frame, or `tint` on a soft ground |
 | `side` | Buying column `right` or `left` |
 | `facts` | Shipping, returns and contact as a `list` with lines, or in a `row` |

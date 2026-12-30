@@ -105,7 +105,7 @@ export const trustFacts = () => {
     shippingLine() && { icon: 'truck', title: shippingLine()!, body: s.transitDays ? `Delivery in ${days(s.transitDays)} after handling` : '', href: '/policies/shipping' },
     returnsLine() && { icon: 'returns', title: returnsLine()!, body: r.returnShippingPaidBy === 'store' ? 'We pay for return shipping' : r.refundDays ? `Refund within ${r.refundDays} business days of the return` : 'See how returns work', href: '/policies/returns' },
     store.payments.length > 0 && { icon: 'lock', title: 'Encrypted checkout', body: `${store.payments.slice(0, 3).join(', ')}${store.payments.length > 3 ? ' and more' : ''}`, href: '/policies/payment' },
-    (c.phone || c.email) && { icon: 'headset', title: 'Questions? Ask us', body: c.hours ?? c.phone ?? c.email!, href: '/contact' },
+    (c.phone || c.email) && { icon: 'headset', title: 'Questions? Ask us', body: (c.hours && c.hours.length <= 60 ? c.hours : null) ?? c.phone ?? c.email!, href: '/contact' },
   ].filter((x) => !!x);
 };
 

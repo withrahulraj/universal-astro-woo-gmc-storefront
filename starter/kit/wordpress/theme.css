@@ -21,3 +21,19 @@ html body :is(#pp, .site-main, .woocommerce) :is(input[type=text], input[type=em
 .woocommerce :is(a.button, button.button, input.button, .button.alt):not(.pp *, .st *) { background-color: VAR_ACCENT; color: VAR_ACCENTINK; border-radius: VAR_RADIUS; }
 html body :is(#pp, .woocommerce-loop-product__title, .woocommerce-breadcrumb a, .breadcrumbs a, .product-title a, .box-text a, .page-title):not(.st *, .pp *) { color: VAR_INK; }
 html body :is(#pp, .onsale, .badge-inner.on-sale):not(.pp *) { background-color: VAR_ACCENT; color: VAR_ACCENTINK; }
+
+/* Header, shop, cart, checkout and footer start on the same line as the design: the same width, the same distance to the edge. */
+.theme-flatsome :is(.container, .container-width) { max-width: 86rem !important; padding-inline: clamp(1rem, 4vw, 3rem) !important; }
+.theme-flatsome :is(#main, #content) .row:not(.container .row, .row .row, .st *, .pp *) { max-width: calc(86rem - 2 * clamp(1rem, 4vw, 3rem) + 30px) !important; }
+@media (max-width: 88rem) { .theme-flatsome :is(#main, #content) .row:not(.container .row, .row .row, .st *, .pp *) { width: calc(100% - 2 * clamp(1rem, 4vw, 3rem) + 30px) !important; } }
+/* One ground on every page, and a header that belongs to it */
+html body.theme-flatsome :is(#wrapper, #main, #content, .page-wrapper, .shop-container) { background-color: VAR_BG; }
+html body.theme-flatsome #header :is(.header-bg-color, .header-wrapper, .header-main) { background-color: VAR_HEAD; }
+html body.theme-flatsome #header .header-main :is(a, i, span, button):not(.button, .nav-dropdown *, .is-small.button *) { color: VAR_HEADINK; }
+html body.theme-flatsome #header .header-main .cart-icon strong { color: VAR_HEADINK; border-color: VAR_HEADINK; }
+html body.theme-flatsome #header .header-main .cart-icon strong::after { border-color: VAR_HEADINK; }
+#header #logo a { white-space: nowrap; }
+@media (max-width: 849px) { #header #logo a { font-size: clamp(1.1rem, 5.4vw, 1.6rem); } }
+.st-title { font-size: clamp(2.125rem, 4vw, 3.25rem); line-height: 1.1; margin: 0 0 1.25rem; }
+/* Products on a white photo background are shown whole */
+.product-small .box-image img { object-fit: contain !important; }
