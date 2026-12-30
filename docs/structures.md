@@ -2,6 +2,12 @@
 
 From top to bottom. The starter builds these; your work is the right content, photos and order. Leave out a part for which there is nothing true to say.
 
+## Above everything
+1. **Announcement bar:** one true sentence that helps to decide, under 80 characters, one line on a desktop
+2. **Header:** logo to the home page, then **Home, Shop, About us, Contact us, Track order, FAQ**, then search, account, cart. The categories open under Shop. On a phone everything stands behind one menu button, search and cart stay outside
+
+**Full width.** The first screen, colored grounds and large photos run from edge to edge. Words and product rows keep one common line left and right on every page, because lines that run across a wide screen are hard to read.
+
 ## Home
 1. What is sold, the strongest photo, one button
 2. Shipping, returns, payment, contact: one quiet row

@@ -1,6 +1,6 @@
 ---
 name: universal-astro-woo-gmc-storefront
-description: Design a whole e-commerce store from its link, in the store's own Shopify theme (Dawn), in WordPress (Flatsome UX Builder) or as a separate Astro storefront. Use when the owner says "design this store" or wants a better home page, header, footer, product page or policy pages, or a site and product feed that follow Google Merchant Center rules. Reads the store, decides colours, typography and layout, writes the copy, and tests every link and button.
+description: Design a whole e-commerce store from its link, in the store's own Shopify theme (Dawn or Horizon), in WordPress (Flatsome UX Builder) or as a separate Astro storefront. Use when the owner says "design this store" or wants a better home page, header, footer, product page or policy pages, or a site and product feed that follow Google Merchant Center rules. Reads the store, decides colours, typography and layout, writes the copy, and tests every link and button.
 ---
 
 # Master prompt: store link in, finished storefront out
@@ -21,9 +21,11 @@ Decide this first and write it in `store.config.json` as `target`. One config fe
 
 | The owner says | `target` | Result | Guide |
 |---|---|---|---|
-| Only a link, and the store is Shopify | `shopify` | A complete Dawn theme, added as a hidden theme | `docs/shopify-dawn.md` |
+| Only a link, and the store is Shopify | `shopify` | A complete theme on Dawn or Horizon, whichever the store uses, added as a hidden theme | `docs/shopify-dawn.md` |
 | Only a link, and the store is WordPress | `wordpress` | One plugin, editable in Flatsome's UX Builder, prepared as drafts | `docs/wordpress-flatsome.md` |
 | "in Astro", "headless", or the store already runs on this starter | `astro` | A separate, very light storefront. Payment stays on the store | `docs/deploy.md` |
+
+**Flatsome and Shopify come first.** Most stores stay in their own system, because the owner wants to change them himself. Use Astro only when he names it or the store runs on it already.
 
 Do not ask which one. Say in your first message which you chose and why, and carry on.
 
@@ -39,13 +41,15 @@ Do not ask which one. Say in your first message which you chose and why, and car
 | Icons, which products lead | Return window, who pays return shipping, fees |
 | Which categories appear first | Payment methods, brand, GTIN, MPN, reviews, awards |
 
-First look for the owner's facts in `store-profile.json`. If you have the owner's browser with the store admin open, read them there next, following `docs/browser-access.md`. Collect what is still missing and ask for it **once, in one short message**, in the owner's language. Keep building while you wait. A made-up address or delivery time can get a Merchant Center account suspended.
+First look for the owner's facts in `store-profile.json`. If you have the owner's browser with the store admin open, read them there next, following `docs/browser-access.md`. Collect what is still missing for **one short message**, in the owner's language, and keep building: he may be offline. A made-up address or delivery time can get a Merchant Center account suspended.
 
 ## How long to work
 
-**This is a full working day, about twelve hours for a new store, never under seven.** You do not look for the fastest way to the end. You go through 27 stations, from the logo to the last line of the footer, then shop, products, texts, cart, every policy, contact, tracking, links, Google texts and phone. `docs/workday.md` explains it, `npm run work` leads you:
+**This is a full working day, about thirteen hours for a new store, never under eight.** You do not look for the fastest way to the end. You go through 31 stations, from the announcement bar and the logo to the last line of the footer, then shop, products, texts, cart, every policy, contact, tracking, links, Google texts and phone. `docs/workday.md` explains it, `npm run work` leads you:
 
-- Each station has its own time (20 to 60 minutes), at least three rounds of *look, repair, look again*, and four points to prove. `npm run work -- done` refuses while something is missing, and `npm run final` refuses the store.
+- Each station has its own time (20 to 60 minutes), at least three rounds of *look, repair, look again*, and four points to prove. `npm run work -- done` refuses while something is missing. Then it opens a **gate** that looks at the real page by itself. `npm run final` refuses the store while a station is open.
+- **Build first, then polish.** The whole store stands on a hidden test place before the station for the announcement bar begins (`npm run work -- site ADDRESS`).
+- **The owner may be offline. Nothing waits for him.** A fact or a yes is missing: prepare it as a draft, `npm run work -- park "what is missing"`, go on. Everything parked goes into one message at the end. Nothing goes on a schedule.
 - Start the next station at once, by yourself. No "shall I continue?".
 - Waiting does not count, only work does. Never write an entry for something you did not do.
 - One repair in a finished store is not a day: `npm run work -- only STATIONS --owner "his words"`.
@@ -55,7 +59,7 @@ First look for the owner's facts in `store-profile.json`. If you have the owner'
 - **Every store gets its own design.** Never repeat the look of an earlier store. `npm run designs` lists them, and the score checks it. It works for any product: clothing, lighting, furniture, flooring, tools, beauty, food. The sample products in this repository are test data, never a model for the look. Always clean, open, easy to use and trustworthy.
 - **The owner explains nothing twice.** A store link is the whole order, for every store and every kind of product. Work out the rest from these files.
 - **Cross-check before you rely on something.** Use the free sources in `docs/inspiration.md` and `docs/free-resources.md` widely. A design idea should appear in two good stores or in published research. A product fact must come from the store itself. A Google rule must come from Google's own page.
-- Keep `PROGRESS.md` up to date after every step: what is done, decisions, the last score, the next action. If your session or usage ends, continue from it when you start again. If you can schedule yourself, schedule the continuation.
+- Keep `PROGRESS.md` up to date after every step: what is done, decisions, the last score, the next action. If your session or usage ends, continue from it when you start again. Do not end your turn yourself while a station is open.
 - Speak to the owner in between only for the one message with missing facts, or when a change needs a yes.
 
 ## Steps
@@ -90,6 +94,7 @@ npm run products
 
 **6. Loop.** Station by station (`npm run work`). After every change of texts: `npm run compare`. Links and Google texts: `docs/seo.md`.
 ```bash
+npm run gate -- header https://TEST-ADDRESS      # any station: what is still wrong?
 npm run compare; npm run products; npm run links -- https://STORE
 npm run test:all                                 # target astro
 npm run theme -- shopify                         # target shopify (or: wordpress), then put it in the store as a hidden draft
@@ -119,7 +124,7 @@ A slow, broken or ugly checkout: `docs/checkout.md`.
 6. **Free and licensed only.** Take icons, fonts and photos from `docs/free-resources.md`.
 7. **Payment stays on WooCommerce or Shopify.** Never collect card details in this site.
 8. **When the store behind it is down, answer 503.** The starter does this. An empty feed would remove every product from Google.
-9. **Stay light.** No sliders, animation libraries, page builders, chat widgets, pop-ups or tracking scripts unless the owner asks. `verify:ui` prints the weight and fails above the limit.
+9. **Stay light.** No sliders, animation libraries, second page builders, chat widgets, pop-ups or tracking scripts unless the owner asks. A free plugin or app is allowed on the test place when the design really needs it and the order form says so: weigh the page before and after (`npm run gate -- speed URL`), and take it out when the design works without it. Paid ones, and those that read customer data, need a yes.
 10. **Owner's browser is for reading.** Every change in the store admin needs a clear yes for that change. Hidden themes, drafts and the plugin are changes too. One yes may cover a list you have shown. Going live is always its own question.
 11. **Payment icons** are the real ones in `public/payments/`, and only for methods the checkout accepts. Never draw or recolour a brand's logo.
 12. **Learn from competitors, never copy them.** No text, photos, reviews or policies from their sites.
@@ -131,7 +136,10 @@ A slow, broken or ugly checkout: `docs/checkout.md`.
 17. **Never lose the store's content.** Backup before the first change, repair the sentence and not the text, never one template for many products, `npm run compare` after every batch.
 18. **One number everywhere.** Handling, delivery, returns and hours are the same on home, product, FAQ, About and every policy. If two pages differ, ask the owner which is true.
 19. **Never estimate a measurement or a material.** Size charts and materials come from the maker or the owner, with their source.
-20. **Never submit with an open line.** If something in `FINAL-CHECK.md` is open, say what and why. Do not call the store finished.
+20. **Everything fills itself.** Rows of products, categories, menu and footer come from the store: a new product in a category appears without any work. A fixed list only where the owner chose the products.
+21. **Nothing breaks when the owner touches it.** Section by section, with fields that have readable names. Small PHP or CSS only when no setting can do it, written down in `PROGRESS.md` with its reason, never in the theme's own files. `npm run probe` proves that color, phone and a new product follow everywhere.
+22. **A picture you make yourself shows a mood or a use, never a product as if it were its real photo**, and no invented people as customers (`docs/hero-image.md`).
+23. **Never submit with an open line.** If something in `FINAL-CHECK.md` is open, say what and why. Do not call the store finished.
 
 ## Saving usage
 
@@ -159,12 +167,12 @@ A slow, broken or ugly checkout: `docs/checkout.md`.
 | A hundred icons by kind of product | `docs/icons.md` |
 | Speed, SEO, accessibility and design guides by other experts | `library/README.md` |
 | Which direction for which products, and how stores stay different | `docs/niches.md` |
-| The working day: stations, time, rounds | `docs/workday.md` |
+| The working day: stations, gates, time, what to do when an answer is missing | `docs/workday.md` |
 | Rank Math, titles, photo descriptions, tables, broken links | `docs/seo.md` |
 | The roles and what a finished one looks like | `docs/roles.md` |
 | Product page, and how descriptions feed it | `docs/product-page.md` |
 | Headings, lists, tables and jump links on policy pages | `docs/policy-format.md` |
-| Shopify theme (Dawn) | `docs/shopify-dawn.md` |
+| Shopify theme (Dawn, Horizon) | `docs/shopify-dawn.md` |
 | WordPress (Flatsome, UX Builder) | `docs/wordpress-flatsome.md` |
 | Read facts from the store admin without API keys | `docs/browser-access.md` |
 | Meaning of each config field | `docs/config.md` |

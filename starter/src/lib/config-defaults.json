@@ -63,7 +63,8 @@
       "facts": "list",
       "story": "tint"
     },
-    "header": "left"
+    "header": "left",
+    "menu": "pages"
   },
   "business": {
     "searchedOn": null,

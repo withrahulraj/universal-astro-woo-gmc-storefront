@@ -23,8 +23,53 @@ function st_photo( $id, $sizes, $eager = false, $alt = null ) {
 }
 
 function st_product( $slug ) {
+	if ( is_numeric( $slug ) ) { $p = wc_get_product( absint( $slug ) ); return $p ? $p : null; } // UX Builder saves numbers
 	$post = $slug ? get_page_by_path( $slug, OBJECT, 'product' ) : null;
 	return $post ? wc_get_product( $post->ID ) : null;
+}
+
+/** Categories with products, the largest or the newest first. Those named in $first lead. A new category appears here without any work. */
+function st_category_terms( $first = array(), $limit = 4, $by = 'count' ) {
+	$out = array();
+	foreach ( $first as $slug ) {
+		$t = get_term_by( is_numeric( $slug ) ? 'term_id' : 'slug', $slug, 'product_cat' );
+		if ( $t ) { $out[ $t->term_id ] = $t; }
+	}
+	$terms = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => true, 'parent' => 0, 'orderby' => $by, 'order' => 'DESC', 'exclude' => array_merge( array_keys( $out ), array( (int) get_option( 'default_product_cat' ) ) ) ) );
+	foreach ( is_array( $terms ) ? $terms : array() as $t ) {
+		if ( count( $out ) >= $limit ) { break; }
+		$out[ $t->term_id ] = $t;
+	}
+	return array_slice( array_values( $out ), 0, max( $limit, count( $first ) ) );
+}
+/** Search fields for UX Builder: choose products and categories by name. They save the number of the product or category. */
+function st_find( $what, $many = true ) {
+	return array( 'multiple' => $many, 'placeholder' => 'Search by name', ( 'product' === $what ? 'postSelect' : 'termSelect' ) => 'product' === $what ? array( 'post_type' => array( 'product' ) ) : array( 'post_type' => 'product_cat', 'taxonomies' => 'product_cat' ) );
+}
+/** Products for a row: the chosen ones first, then filled up by the rule. Hidden, sold out and deleted ones drop out by themselves. */
+function st_pick_products( $slugs, $source, $category, $count ) {
+	$out = array();
+	foreach ( array_filter( array_map( 'st_product', array_filter( array_map( 'trim', explode( ',', (string) $slugs ) ) ) ) ) as $p ) {
+		if ( 'publish' === $p->get_status() && 'hidden' !== $p->get_catalog_visibility() && $p->is_in_stock() ) { $out[ $p->get_id() ] = $p; }
+	}
+	if ( 'chosen' === $source && count( $out ) >= 4 ) { return array_values( $out ); }
+	$q = array( 'limit' => $count + count( $out ), 'status' => 'publish', 'visibility' => 'catalog', 'stock_status' => 'instock', 'orderby' => 'date', 'order' => 'DESC' );
+	$term = $category ? get_term_by( is_numeric( $category ) ? 'term_id' : 'slug', $category, 'product_cat' ) : null;
+	if ( $term ) { $q['category'] = array( $term->slug ); }
+	if ( 'popular' === $source ) { $q['orderby'] = 'popularity'; }
+	if ( 'featured' === $source ) { $q['featured'] = true; }
+	if ( 'sale' === $source ) { $q['include'] = wc_get_product_ids_on_sale() ? wc_get_product_ids_on_sale() : array( 0 ); }
+	foreach ( wc_get_products( $q ) as $p ) {
+		if ( count( $out ) >= $count ) { break; }
+		$out[ $p->get_id() ] = $out[ $p->get_id() ] ?? $p;
+	}
+	return array_values( $out );
+}
+
+/** The short name from the design, otherwise the name in the store. */
+function st_category_name( $term ) {
+	$names = array_column( pp_design()['categories'], 'name', 'slug' );
+	return ! empty( $names[ $term->slug ] ) ? $names[ $term->slug ] : $term->name;
 }
 
 function st_fact_items() {
@@ -60,6 +105,13 @@ function st_join( $rows ) {
 function st_tag( $tag, $atts ) {
 	$out = '';
 	foreach ( $atts as $k => $v ) {
+		if ( in_array( $k, array( 'products', 'product', 'slugs', 'category' ), true ) && $v ) {
+			$v = implode( ',', array_filter( array_map( function ( $x ) use ( $k ) {
+				if ( in_array( $k, array( 'slugs', 'category' ), true ) ) { $t = get_term_by( is_numeric( $x ) ? 'term_id' : 'slug', $x, 'product_cat' ); return $t ? $t->term_id : 0; }
+				$p = st_product( $x );
+				return $p ? $p->get_id() : 0;
+			}, array_map( 'trim', explode( ',', (string) $v ) ) ) ) );
+		}
 		if ( '' !== (string) $v ) { $out .= ' ' . $k . '="' . strtr( (string) $v, array( '"' => '&quot;', '[' => '&#91;', ']' => '&#93;', '<' => '&lt;', '>' => '&gt;', "\r" => '', "\n" => ' || ' ) ) . '"'; }
 	}
 	return '[' . $tag . $out . ']';
@@ -70,11 +122,13 @@ function st_elements() {
 	return array(
 		'st_hero'       => array(
 			'name'    => 'First screen',
-			'options' => array( 'style' => array( 'select', $d['hero']['style'], array( 'stage' => 'Text and one photo', 'cover' => 'Photo behind a text panel', 'row' => 'Text above three photos', 'editorial' => 'Very large heading above a wide photo', 'mosaic' => 'Text beside four photos' ) ), 'heading' => array( 'textfield', $d['hero']['heading'] ), 'text' => array( 'textarea', $d['hero']['text'] ), 'label' => array( 'textfield', $d['hero']['label'] ), 'link' => array( 'textfield', $d['hero']['link'] ), 'products' => array( 'textfield', implode( ',', $d['hero']['products'] ) ), 'image' => array( 'image', '' ) ),
+			'options' => array( 'style' => array( 'select', $d['hero']['style'], array( 'stage' => 'Text and one photo', 'cover' => 'Photo behind a text panel', 'row' => 'Text above three photos', 'editorial' => 'Very large heading above a wide photo', 'mosaic' => 'Text beside four photos' ) ), 'heading' => array( 'textfield', $d['hero']['heading'] ), 'text' => array( 'textarea', $d['hero']['text'] ), 'label' => array( 'textfield', $d['hero']['label'] ), 'link' => array( 'textfield', $d['hero']['link'] ), 'products' => array( 'select', implode( ',', $d['hero']['products'] ), null, 'Photos in the first screen, strongest first', st_find( 'product' ) ), 'image' => array( 'image', '' ) ),
 			'render'  => function ( $a ) {
 				$items = array_values( array_filter( array_map( 'st_product', array_map( 'trim', explode( ',', $a['products'] ) ) ) ) );
+				$seen  = function ( $p ) { return (bool) $p->get_image_id(); };
+				$items = array_values( array_filter( $items, $seen ) );
 				if ( ! $items ) {
-					$items = wc_get_products( array( 'limit' => 4, 'status' => 'publish', 'orderby' => 'popularity' ) );
+					$items = array_values( array_filter( st_pick_products( '', 'popular', '', 24 ), $seen ) );
 				}
 				$html = '<div><h1>' . esc_html( $a['heading'] ) . '</h1>' . ( $a['text'] ? '<p>' . esc_html( $a['text'] ) . '</p>' : '' ) . ( $a['label'] && $a['link'] ? '<a class="st-btn" href="' . st_url( $a['link'] ) . '">' . esc_html( $a['label'] ) . '</a>' : '' ) . '</div>';
 				if ( in_array( $a['style'], array( 'row', 'mosaic' ), true ) ) {
@@ -95,17 +149,14 @@ function st_elements() {
 		'st_facts'      => array( 'name' => 'Shipping, returns, contact (text: Theme Options, Store design)', 'options' => array(), 'render' => function () { $li = st_fact_items(); return $li ? st_wrap( 'st-facts', '<div class="st-in"><ul>' . $li . '</ul></div>' ) : ''; } ),
 		'st_categories' => array(
 			'name'    => 'Categories',
-			'options' => array( 'style' => array( 'select', $d['styles']['categories'], array( 'tiles' => 'Upright photos', 'index' => 'Large names', 'banner' => 'Wide photos' ) ), 'heading' => array( 'textfield', pp_word( 'categories' ) ), 'slugs' => array( 'textfield', implode( ',', array_column( $d['categories'], 'slug' ) ) ) ),
+			'options' => array( 'style' => array( 'select', $d['styles']['categories'], array( 'tiles' => 'Upright photos', 'index' => 'Large names', 'banner' => 'Wide photos' ) ), 'heading' => array( 'textfield', pp_word( 'categories' ) ), 'slugs' => array( 'select', implode( ',', array_column( $d['categories'], 'slug' ) ), null, 'These come first. Others with products follow by themselves', st_find( 'category' ) ), 'count' => array( 'textfield', '8', null, 'How many at most. A new category with a product appears by itself' ) ),
 			'render'  => function ( $a ) {
 				$names = array_column( pp_design()['categories'], 'name', 'slug' );
 				$li    = '';
 				$n     = 0;
 				$used  = array(); // Every category gets its own photo, even when products sit in more than one category.
-				foreach ( array_filter( array_map( 'trim', explode( ',', $a['slugs'] ) ) ) as $slug ) {
-					$term = get_term_by( 'slug', $slug, 'product_cat' );
-					if ( ! $term ) {
-						continue;
-					}
+				foreach ( st_category_terms( array_filter( array_map( 'trim', explode( ',', $a['slugs'] ) ) ), max( 2, absint( $a['count'] ) ), 'term_id' ) as $term ) {
+					$slug  = $term->slug;
 					$photo = get_term_meta( $term->term_id, 'thumbnail_id', true );
 					if ( ! $photo || in_array( (int) $photo, $used, true ) ) {
 						foreach ( wc_get_products( array( 'limit' => 12, 'status' => 'publish', 'category' => array( $slug ) ) ) as $p ) {
@@ -117,17 +168,14 @@ function st_elements() {
 					$li .= '<li><a href="' . esc_url( get_term_link( $term ) ) . '">' . st_photo( $photo, '(min-width: 48rem) 50vw, 90vw', false, '' ) . '<b>' . esc_html( ! empty( $names[ $slug ] ) ? $names[ $slug ] : $term->name ) . '</b></a></li>';
 					$n++;
 				}
-				return $n > 1 ? st_wrap( 'st-cats is-' . $a['style'], '<div class="st-in"><div class="st-head"><h2>' . esc_html( $a['heading'] ) . '</h2></div><ul style="--n:' . min( 4, $n ) . '">' . $li . '</ul></div>' ) : '';
+				return $n > 1 ? st_wrap( 'st-cats is-' . $a['style'], '<div class="st-in"><div class="st-head"><h2>' . esc_html( $a['heading'] ) . '</h2></div><ul style="--n:' . ( $n < 5 ? $n : ( $n < 7 ? 3 : 4 ) ) . '">' . $li . '</ul></div>' ) : '';
 			},
 		),
 		'st_products'   => array(
 			'name'    => 'Products',
-			'options' => array( 'style' => array( 'select', $d['styles']['products'], array( 'grid' => 'Even grid', 'feature' => 'One large, others small', 'rail' => 'Swipe sideways' ) ), 'card' => array( 'select', $d['styles']['card'], array( 'plain' => 'Plain', 'framed' => 'Framed', 'overlay' => 'Name on the photo' ) ), 'heading' => array( 'textfield', pp_word( 'products' ) ), 'products' => array( 'textfield', implode( ',', $d['featured'] ) ), 'category' => array( 'textfield', '' ), 'count' => array( 'textfield', 'feature' === $d['styles']['products'] ? '5' : '8' ) ),
+			'options' => array( 'style' => array( 'select', $d['styles']['products'], array( 'grid' => 'Even grid', 'feature' => 'One large, others small', 'rail' => 'Swipe sideways' ) ), 'card' => array( 'select', $d['styles']['card'], array( 'plain' => 'Plain', 'framed' => 'Framed', 'overlay' => 'Name on the photo' ) ), 'heading' => array( 'textfield', pp_word( 'products' ) ), 'source' => array( 'select', $d['featured'] ? 'chosen' : 'new', array( 'new' => 'Newest first: new products appear by themselves', 'popular' => 'Best sellers', 'sale' => 'On sale', 'featured' => 'Marked with the star in the product list', 'chosen' => 'Only the products chosen below' ) ), 'category' => array( 'select', '', null, 'Only from this category. Empty: the whole shop', st_find( 'category', false ) ), 'products' => array( 'select', implode( ',', $d['featured'] ), null, 'These come first', st_find( 'product' ) ), 'count' => array( 'textfield', 'feature' === $d['styles']['products'] ? '5' : '8' ) ),
 			'render'  => function ( $a ) {
-				$items = array_values( array_filter( array_map( 'st_product', array_map( 'trim', explode( ',', $a['products'] ) ) ) ) );
-				if ( ! $items ) {
-					$items = wc_get_products( array_filter( array( 'limit' => max( 4, absint( $a['count'] ) ), 'status' => 'publish', 'visibility' => 'catalog', 'orderby' => 'date', 'order' => 'DESC', 'category' => $a['category'] ? array( $a['category'] ) : null ) ) );
-				}
+				$items = st_pick_products( $a['products'], $a['source'], $a['category'], max( 2, absint( $a['count'] ) ) );
 				$li = '';
 				foreach ( $items as $p ) {
 					$li .= st_card( $p );
@@ -137,7 +185,7 @@ function st_elements() {
 		),
 		'st_story'      => array(
 			'name'    => 'Photo and text',
-			'options' => array( 'number' => array( 'textfield', '1' ), 'heading' => array( 'textfield', '' ), 'text' => array( 'textarea', '' ), 'points' => array( 'textarea', '' ), 'label' => array( 'textfield', '' ), 'link' => array( 'textfield', '' ), 'product' => array( 'textfield', '' ), 'image' => array( 'image', '' ), 'side' => array( 'select', '', array( '' => 'Take turns', 'left' => 'Left', 'right' => 'Right' ) ), 'strong' => array( 'select', '', array( '' => 'As designed', 'yes' => 'On the accent color', 'no' => 'Plain' ) ) ),
+			'options' => array( 'number' => array( 'textfield', '1' ), 'heading' => array( 'textfield', '' ), 'text' => array( 'textarea', '' ), 'points' => array( 'textarea', '' ), 'label' => array( 'textfield', '' ), 'link' => array( 'textfield', '' ), 'product' => array( 'select', '', null, 'The photo of this product is shown', st_find( 'product', false ) ), 'image' => array( 'image', '' ), 'side' => array( 'select', '', array( '' => 'Take turns', 'left' => 'Left', 'right' => 'Right' ) ), 'strong' => array( 'select', '', array( '' => 'As designed', 'yes' => 'On the accent color', 'no' => 'Plain' ) ) ),
 			'render'  => function ( $a ) {
 				$n    = max( 1, absint( $a['number'] ) );
 				$base = pp_design()['stories'][ $n - 1 ] ?? array( 'heading' => '', 'text' => '', 'points' => array(), 'product' => '', 'label' => '', 'link' => '' );
@@ -212,13 +260,17 @@ function st_elements() {
 		),
 		'st_footer'     => array(
 			'name'    => 'Footer (phone, address, hours: Theme Options, Store design)',
-			'options' => array( 'links' => array( 'textarea', st_join( array_merge( ...array_map( function ( $col ) { return array_merge( array( array( '# ' . $col[0] ) ), $col[1] ); }, $d['footer']['links'] ) ) ), null, 'One per line: # heading of a column, then label | link' ) ),
+			'options' => array( 'links' => array( 'textarea', st_join( array_merge( ...array_map( function ( $col ) { return array_merge( array( array( '# ' . $col[0] ) ), $col[1] ); }, $d['footer']['links'] ) ) ), null, 'One per line: # heading of a column, then label | link. The line @categories | 5 lists the five largest categories by itself' ) ),
 			'render'  => function ( $a ) {
 				$d   = pp_design();
 				$f   = $d['footer'];
 				$nav = '';
 				$f['links'] = array();
 				foreach ( st_items( $a['links'] ) as $l ) {
+					if ( '@categories' === $l[0] && $f['links'] ) {
+						foreach ( st_category_terms( array_column( $d['categories'], 'slug' ), max( 1, absint( $l[1] ?? 5 ) ) ) as $term ) { $f['links'][ count( $f['links'] ) - 1 ][1][] = array( st_category_name( $term ), get_term_link( $term ) ); }
+						continue;
+					}
 					if ( '#' === $l[0][0] ) { $f['links'][] = array( trim( $l[0], '# ' ), array() ); } elseif ( $f['links'] ) { $f['links'][ count( $f['links'] ) - 1 ][1][] = array( $l[0], $l[1] ?? '/' ); }
 				}
 				foreach ( $f['links'] as $col ) {
@@ -277,6 +329,9 @@ add_action(
 				}
 				if ( ! empty( $o[2] ) ) {
 					$options[ $k ]['options'] = $o[2];
+				}
+				if ( ! empty( $o[4] ) ) {
+					$options[ $k ]['config'] = $o[4];
 				}
 			}
 			add_ux_builder_shortcode( $tag, array( 'name' => 'Store design: ' . $el['name'], 'category' => 'Store design', 'priority' => 1, 'options' => $options ) );
@@ -368,6 +423,34 @@ add_action(
 		if ( st_is_on() && 'flatsome' === get_template() && ! get_theme_mod( 'category_title_style', '' ) && ( is_shop() || is_product_taxonomy() ) ) {
 			echo st_heading( woocommerce_page_title( false ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 		}
+	},
+	5
+);
+
+add_filter( 'woocommerce_show_page_title', function ( $show ) { return $show && ! ( st_is_on() && 'flatsome' === get_template() && ! get_theme_mod( 'category_title_style', '' ) ); } ); // never two headings
+
+/* The entry "Shop" in the menu of the design carries the class st-auto. The categories stand under it by themselves: a new one appears as soon as it holds a product. */
+add_filter(
+	'wp_nav_menu_objects',
+	function ( $items ) {
+		$out = array();
+		foreach ( $items as $item ) {
+			$out[] = $item;
+			if ( ! in_array( 'st-auto', (array) $item->classes, true ) ) { continue; }
+			$terms = st_category_terms( array_column( pp_design()['categories'], 'slug' ), 12 );
+			if ( $terms ) { $item->classes[] = 'menu-item-has-children'; }
+			foreach ( $terms as $t ) {
+				$x                   = wp_setup_nav_menu_item( clone $t );
+				$x->ID               = 900000000 + $t->term_id;
+				$x->db_id            = $x->ID;
+				$x->menu_item_parent = $item->ID;
+				$x->title            = st_category_name( $t );
+				$x->classes          = array( 'menu-item', 'st-auto-item' );
+				$x->current          = is_tax( 'product_cat', $t->term_id );
+				$out[]               = $x;
+			}
+		}
+		return $out;
 	},
 	5
 );

@@ -1,0 +1,23 @@
+{%- liquid
+  for scheme in settings.color_schemes
+    if scheme.id == 'scheme-1'
+      assign bg = scheme.settings.background
+      assign ink = scheme.settings.text
+      assign accent = scheme.settings.button
+      assign accent_ink = scheme.settings.button_label
+    elsif scheme.id == 'scheme-2'
+      assign surface = scheme.settings.background
+    endif
+  endfor
+-%}
+{%- style -%}
+  html .pp:is(#pp, *), html .st:is(#pp, *), html .st-page:is(#pp, *) {
+    --pp-bg: {{ bg }}; --pp-ink: {{ ink }}; --pp-accent: {{ accent }}; --pp-accent-ink: {{ accent_ink }}; --pp-surface: {{ surface | default: bg }};
+    --pp-muted: {{ settings.st_muted | default: ink }}; --pp-line: {{ settings.st_line | default: ink }};
+    --pp-radius: {{ settings.media_radius }}px; --pp-radius-control: {{ settings.buttons_radius }}px; --st-width: {{ settings.page_width }}px;
+    {%- unless settings.st_fonts %} --pp-body: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }}; --pp-display: {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }}; --pp-display-weight: {{ settings.type_header_font.weight }};{%- endunless %}
+  }
+  {%- if settings.st_fonts %}
+  :root { --font-body-family: __bodyFont__; --font-heading-family: __displayFont__; --font-heading-weight: __displayWeight__; }
+  {%- endif %}
+{%- endstyle -%}

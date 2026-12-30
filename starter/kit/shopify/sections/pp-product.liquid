@@ -1,5 +1,5 @@
 {{ 'pp-page.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+__cartScript__
 <script src="{{ 'pp-page.js' | asset_url }}" defer="defer"></script>
 {%- liquid
   assign current = product.selected_or_first_available_variant
@@ -149,7 +149,7 @@
     endfor
   endfor
   if guide_body == blank
-    assign for_chart = product.title | append: ' ' | append: product.type | downcase | prepend: ' '
+__sizeChartsFor__
 __sizeCharts__
   endif
   unless section.settings.highlights
@@ -246,7 +246,7 @@ __sizeCharts__
         </p>
         {%- if hook != blank -%}<div class="pp-hook">{{ hook }}</div>{%- endif -%}
 
-        <product-form class="product-form" data-hide-errors="false" data-section-id="{{ section.id }}">
+        __formOpen__
           {%- form 'product', product, id: 'pp-form', class: 'pp-form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
             <input type="hidden" name="id" value="{{ current.id }}" class="product-variant-id" data-pp-id>
             {%- unless product.has_only_default_variant -%}
@@ -298,14 +298,14 @@ __sizeCharts__
               </div>
               <button type="submit" name="add" class="pp-btn product-form__submit" data-pp-add {% unless current.available %}disabled{% endunless %}>
                 <span>{%- if current.available -%}__add__{%- else -%}__out__{%- endif -%}</span>
-                {%- render 'loading-spinner' -%}
+                __spinner__
               </button>
             </div>
             {%- if section.settings.buy_now -%}<div class="pp-now-button">{{ form | payment_button }}</div>{%- endif -%}
             <div class="product-form__error-message-wrapper pp-note" role="alert" hidden><span class="product-form__error-message"></span></div>
           {%- endform -%}
-        </product-form>
-        <!--FACTS-->
+        __formClose__
+        {%- render 'st-facts', list_class: 'pp-facts' -%}
         {%- if section.settings.payments and shop.enabled_payment_types.size > 0 -%}
           <ul class="pp-pay">
             {%- for type in shop.enabled_payment_types -%}<li>{{ type | payment_type_svg_tag }}</li>{%- endfor -%}
@@ -375,7 +375,7 @@ __sizeCharts__
                   {%- if item.featured_image -%}
                     {{ item.featured_image | image_url: width: 800 | image_tag: widths: '240, 360, 540, 800', sizes: '(min-width: 62rem) 21vw, 45vw', loading: 'lazy', alt: '' }}
                   {%- endif -%}
-                  <b>{{ item.title | escape }}</b><span>{{ item.price | money }}</span>
+                  <b>{{ item.title | escape }}</b><span>{%- if item.price_varies -%}{{ item.price_min | money }} – {{ item.price_max | money }}{%- else -%}{{ item.price | money }}{%- endif -%}</span>
                 </a>
               </li>
             {%- endif -%}

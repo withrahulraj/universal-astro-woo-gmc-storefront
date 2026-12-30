@@ -1,0 +1,32 @@
+{% doc %}
+  Shipping, returns and contact in short. The words come from Theme settings > Store design, so one change reaches every page.
+
+  @param {string} [list_class] - Class of the list
+
+  @example
+  {% render 'st-facts', list_class: 'pp-facts' %}
+{% enddoc %}
+{%- capture items -%}
+  {%- for number in (1..4) -%}
+    {%- liquid
+      assign key = 'st_fact_' | append: number
+      assign key_icon = key | append: '_icon'
+      assign key_title = key | append: '_title'
+      assign key_text = key | append: '_text'
+      assign key_link = key | append: '_link'
+      assign fact_title = settings[key_title]
+      assign fact_text = settings[key_text]
+      assign fact_link = settings[key_link]
+    -%}
+    {%- if fact_title != blank -%}
+      <li>
+        {%- render 'st-icon', name: settings[key_icon] -%}
+        <div>
+          <b>{%- if fact_link != blank -%}<a href="{{ fact_link }}">{{ fact_title | escape }}</a>{%- else -%}{{ fact_title | escape }}{%- endif -%}</b>
+          {%- if fact_text != blank -%}<span>{{ fact_text | escape }}</span>{%- endif -%}
+        </div>
+      </li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if items != blank -%}<ul{% if list_class != blank %} class="{{ list_class }}"{% endif %}>{{ items }}</ul>{%- endif -%}

@@ -1,0 +1,29 @@
+{% doc %}
+  Business name, address, phone, email and hours from Theme settings > Store design.
+
+  @param {string} part - "address" for the block in the footer, "ask" for phone and email in one line
+  @param {boolean} [short] - Leave out phone and email
+
+  @example
+  {% render 'st-contact', part: 'address' %}
+{% enddoc %}
+{%- assign digits = settings.st_phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' | remove: '.' -%}
+{%- if part == 'ask' -%}
+  {%- if settings.st_phone != blank -%}<a href="tel:{{ digits }}">{{ settings.st_phone | escape }}</a>{%- endif -%}
+  {%- if settings.st_phone != blank and settings.st_email != blank %} &nbsp; {% endif -%}
+  {%- if settings.st_email != blank -%}<a href="mailto:{{ settings.st_email | escape }}">{{ settings.st_email | escape }}</a>{%- endif -%}
+{%- else -%}
+  {%- assign legal = settings.st_owner | downcase -%}
+  {%- assign plain = shop.name | downcase -%}
+  <p>
+    {%- if settings.st_owner != blank and legal != plain -%}{{ settings.st_owner | escape }}<br>{%- endif -%}
+    {{- settings.st_address | escape | newline_to_br -}}
+  </p>
+  {%- unless short -%}
+    <p>
+      {%- if settings.st_phone != blank -%}<a href="tel:{{ digits }}">{{ settings.st_phone | escape }}</a><br>{%- endif -%}
+      {%- if settings.st_email != blank -%}<a href="mailto:{{ settings.st_email | escape }}">{{ settings.st_email | escape }}</a>{%- endif -%}
+    </p>
+  {%- endunless -%}
+  {%- if settings.st_hours != blank -%}<p><small>__hours__</small>{{ settings.st_hours | escape | newline_to_br }}</p>{%- endif -%}
+{%- endif -%}

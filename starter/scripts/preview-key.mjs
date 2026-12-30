@@ -49,3 +49,15 @@ if (theme && place) {
     };
   } catch { /* no Playwright */ }
 }
+// WordPress without a staging copy: --with "st_view=KEY" from WooCommerce > Store design. The whole new design at its real addresses, for this test alone.
+const view = new URLSearchParams(extra ?? '').get('st_view');
+if (view && place) {
+  const home = new URL(place).origin, plain = globalThis.fetch, cookie = `wp-postpass_stview=${view}`;
+  globalThis.fetch = (u, o = {}) => { const url = String(u?.url ?? u); return plain(u, url.startsWith(home) ? { ...o, headers: { ...Object.fromEntries(new Headers(o.headers ?? {})), cookie: [new Headers(o.headers ?? {}).get('cookie'), cookie].filter(Boolean).join('; ') } } : o); };
+  const seen = await fetch(`${home}/`).then((r) => r.text()).catch(() => '');
+  if (!/<meta name="st-view" content="on">/.test(seen)) { console.error('The private view did not open. Copy the key again from WooCommerce > Store design (press Prepare first). If the design is live already, leave --with out.'); process.exit(2); }
+  try {
+    const { chromium } = createRequire(import.meta.url)('playwright'), launch = chromium.launch.bind(chromium);
+    chromium.launch = async (...a) => { const b = await launch(...a), make = b.newContext.bind(b); b.newContext = async (o) => { const x = await make(o); await x.addCookies([{ name: 'wp-postpass_stview', value: view, url: home, httpOnly: true, sameSite: 'Lax' }]); return x; }; return b; };
+  } catch { /* no Playwright */ }
+}

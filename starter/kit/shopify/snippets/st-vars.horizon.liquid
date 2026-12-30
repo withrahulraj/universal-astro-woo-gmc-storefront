@@ -1,0 +1,12 @@
+{%- assign colors = settings.color_palette -%}
+{%- style -%}
+  html .pp:is(#pp, *), html .st:is(#pp, *), html .st-page:is(#pp, *) {
+    --pp-bg: {{ colors.background }}; --pp-ink: {{ colors.foreground }}; --pp-accent: {{ settings.palette_primary_button_background }}; --pp-accent-ink: {{ settings.palette_primary_button_text }}; --pp-surface: {{ colors.color2 | default: colors.background }};
+    --pp-line: {{ colors.color3 | default: colors.foreground }}; --pp-muted: {{ settings.st_muted | default: colors.foreground }};
+    --pp-radius: {{ settings.product_corner_radius }}px; --pp-radius-control: {{ settings.button_border_radius_primary }}px; --st-width: var(--{{ settings.page_width }}-page-width, 90rem);
+    {%- unless settings.st_fonts %} --pp-body: var(--font-body--family); --pp-display: var(--font-heading--family);{%- endunless %}
+  }
+  {%- if settings.st_fonts %}
+  :root { --font-body--family: __bodyFont__; --font-subheading--family: __bodyFont__; --font-heading--family: __displayFont__; --font-accent--family: __displayFont__; --font-heading--weight: __displayWeight__; }
+  {%- endif %}
+{%- endstyle -%}

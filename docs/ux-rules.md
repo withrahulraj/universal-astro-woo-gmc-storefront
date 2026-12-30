@@ -16,7 +16,7 @@ They stand in `starter/ux-rules.json`. Check each one on the finished pages, on 
 | Page | What tests with shoppers show |
 |---|---|
 | Product | More than half of large stores still hide sizes in a closed list, and most give no price per unit. Shipping cost and return rules are looked for beside the button ([Baymard](https://baymard.com/research-articles/current-state-ecommerce-product-page-ux)) |
-| Menu | Real product categories on the first level, the current one marked, no slider that turns by itself, every mood photo linked to its product ([Baymard](https://baymard.com/research-articles/ecommerce-navigation-best_practice)) |
+| Menu | Home, Shop, About us, Contact us, Track order, FAQ, with the real categories one tap under Shop. More than about eight categories, or a store where people choose by category first: put them on the first level (`design.menu: "categories"`) and the help pages in the top bar. The current one marked, no slider that turns by itself, every mood photo linked to its product ([Baymard](https://baymard.com/research-articles/ecommerce-navigation-best_practice)) |
 | Lists | One entry per product with its colors, several photos, filters whose choice stays visible and can be removed ([Baymard](https://baymard.com/research-articles/current-state-product-list-and-filtering)) |
 | Checkout | Guest checkout that is easy to see, few fields, one column, errors beside the field, no cost that appears at the end ([Baymard](https://baymard.com/learn/checkout-flow-ux-optimization)) |
 | Contact | Phone and email stay visible. A form is an extra way, not a replacement ([Nielsen Norman Group](https://www.nngroup.com/articles/contact-us-pages/)) |

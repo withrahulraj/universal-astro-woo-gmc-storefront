@@ -1,7 +1,17 @@
 {%- liquid
   assign photo = section.settings.image | default: section.settings.product.featured_image
   assign style = section.settings.style
-  assign alt = photo.alt | default: section.settings.product.title | default: section.settings.heading
+  assign shown = section.settings.product
+  if photo == blank and section.settings.asset == blank
+    for item in collections.all.products limit: 24
+      if item.featured_image
+        assign photo = item.featured_image
+        assign shown = item
+        break
+      endif
+    endfor
+  endif
+  assign alt = photo.alt | default: shown.title | default: section.settings.heading
 -%}
 {%- capture words -%}
   <h1>{{ section.settings.heading | escape }}</h1>
@@ -19,6 +29,20 @@
               {{ block.settings.product.featured_image | image_url: width: 1100 | image_tag: widths: '360, 550, 800, 1100', sizes: '34vw', loading: 'eager', alt: block.settings.product.title }}
             </a>
           {%- endif -%}
+        {%- else -%}
+          {%- liquid
+            assign most = 4
+            if style == 'row'
+              assign most = 3
+            endif
+            assign n = 0
+          -%}
+          {%- for item in collections.all.products limit: 24 -%}
+            {%- if item.featured_image and n < most -%}
+              {%- assign n = n | plus: 1 -%}
+              <a class="st-photo" href="{{ item.url }}" aria-label="{{ item.title | escape }}">{{ item.featured_image | image_url: width: 1100 | image_tag: widths: '360, 550, 800, 1100', sizes: '34vw', loading: 'eager', alt: item.title }}</a>
+            {%- endif -%}
+          {%- endfor -%}
         {%- endfor -%}
       </div>
     {%- elsif section.settings.asset != blank -%}
@@ -40,7 +64,7 @@
     { "type": "textarea", "id": "text", "label": "Text" },
     { "type": "text", "id": "label", "label": "Button text" },
     { "type": "url", "id": "link", "label": "Button link" },
-    { "type": "product", "id": "product", "label": "Product whose photo is shown" },
+    { "type": "product", "id": "product", "label": "Product whose photo is shown", "info": "Empty: the first product with a photo" },
     { "type": "image_picker", "id": "image", "label": "Or another photo" },
     { "type": "text", "id": "asset", "label": "Picture made for this theme", "info": "Empty this field to use the photo above" },
     { "type": "text", "id": "asset_alt", "label": "What that picture shows" }

@@ -12,4 +12,5 @@ theme/
 backup/
 WORK.json
 .dawn/
+.horizon/
 .preview-key

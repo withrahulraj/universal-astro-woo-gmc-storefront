@@ -7,7 +7,7 @@ export function formatProblems(kind, html) {
   const heads = count(/<h[23]\b/gi), torn = text(html).match(TORN);
   if (torn) out.push(`a broken sentence: "…${text(html).slice(Math.max(0, torn.index - 25), torn.index + 30)}…". A word was torn out. Find out which one before you repair it`);
   if (kind === 'faq' && count(/<details\b|<h[234]\b|accordion-title|itemprop=["']name/gi) < 4) out.push('the questions are ordinary lines of text. Every question needs a heading, or opens on a tap');
-  if (!policy && kind !== 'faq' && words > 140 && heads < 2) out.push(`${words} words with ${heads} subheadings: a wall of text. Use headings, a table for facts, a list for steps`);
+  if (!policy && kind !== 'faq' && words > 140 && heads < (words < 260 && /<(table|dl)\b/i.test(html) ? 1 : 2)) out.push(`${words} words with ${heads} subheadings: a wall of text. Use headings, a table for facts, a list for steps`);
   if (kind === 'about' && !/<(table|dl|ul)\b/i.test(html)) out.push('address, hours, delivery and returns belong in a small table, not in a sentence');
   const holder = text(html).match(/lorem ipsum|\[[^\]]*(?:your|insert|company|store name|address|email|date)[^\]]*\]|\{\{.*?\}\}|suggested text:|xxx+|coming soon|\bTBD\b/i);
   if (holder) out.push(`placeholder text "${holder[0].slice(0, 40)}"`);

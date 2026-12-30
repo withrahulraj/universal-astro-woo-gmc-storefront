@@ -56,6 +56,8 @@ for (const x of c.copy.sizeCharts) { if (!x.source || x.source.length < 8) fix.p
 const service = c.copy.about.join(' ').match(/business days|return shipping|restocking|\b\d{1,2}(?::\d\d)? ?(?:AM|PM)\b/i);
 if (service) fix.push(`copy.about lists "${service[0]}". Hours, delivery and returns stand in the table below it by themselves. About tells what is sold, for whom, and who helps`);
 if (c.copy.about.some((x) => x.split(/\s+/).length > 75)) fix.push('copy.about has a paragraph of more than 75 words. Make it two or three');
+if (!c.announcement) fix.push('announcement is empty. The bar above the header needs one true sentence, such as "Free US shipping | 30-day returns"');
+else if (c.announcement.length > 80) fix.push(`the announcement has ${c.announcement.length} characters, 80 are the limit on a phone`);
 if (c.locale === 'en-US' && /\bcolour|\bgrey\b/i.test(JSON.stringify(c.copy))) fix.push('the text uses British spelling (colour, grey) in a US store: color, gray');
 if (c.products.hidePhotos.length && (c.target ?? 'astro') !== 'astro') warn.push('products.hidePhotos works only in the Astro storefront. In a Shopify or WordPress design, show the owner the list and remove the photos from the gallery after a yes.');
 if (c.siteUrl !== c.wooUrl && c.siteUrl.replace('://www.', '://') === c.wooUrl.replace('://www.', '://')) fix.push('siteUrl and wooUrl are the same store, once with www and once without. Write both the same, the way WordPress has it under Settings > General. Two spellings break the checkout (docs/checkout.md)');

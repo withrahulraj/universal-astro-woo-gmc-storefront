@@ -27,6 +27,7 @@ function st_fields() {
 		'facts'         => array( 'Product page: shipping and returns', 'select', $as + array( 'list' => 'List', 'row' => 'Row' ) ),
 		'story'         => array( 'Product page: ground of the reasons', 'select', $as + array( 'tint' => 'Soft color', 'plain' => 'Plain', 'strong' => 'Dark' ) ),
 		'details'       => array( 'Product page: details', 'select', $as + array( 'index' => 'Headings left, text right', 'accordion' => 'Open one by one', 'open' => 'All open' ) ),
+		'accent'        => array( 'Accent color. In Flatsome only until the design is live, then: Theme Options, Style, Colors', 'color' ),
 		'surface'       => array( 'Soft ground', 'color' ),
 		'muted'         => array( 'Quiet text', 'color' ),
 	);
@@ -123,6 +124,7 @@ function st_global_css() {
 	foreach ( array( 'surface', 'muted' ) as $k ) {
 		if ( '' !== st_set( $k ) ) { $vars[ $k ] = st_set( $k ); }
 	}
+	if ( '' !== st_set( 'accent' ) ) { $vars['accent'] = st_set( 'accent' ); $vars['accent-ink'] = st_ink_on( $vars['accent'] ); }
 	if ( 'flatsome' === get_template() && 'live' === get_option( 'pp_mode' ) ) {
 		$color = function ( $name ) { $v = trim( (string) get_theme_mod( $name, '' ) ); return preg_match( '/^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%\/]+\))$/i', $v ) ? $v : ''; };
 		foreach ( array( 'accent' => 'color_primary', 'ink' => 'color_texts', 'line' => 'color_divider', 'bg' => 'content_bg', 'head' => 'header_bg' ) as $var => $mod ) {
@@ -130,6 +132,7 @@ function st_global_css() {
 		}
 		if ( isset( $vars['accent'] ) && strtolower( $vars['accent'] ) !== strtolower( $d['colors']['accent'] ) ) { $vars['accent-ink'] = st_ink_on( $vars['accent'] ); }
 		if ( isset( $vars['head'] ) ) { $vars['head-ink'] = st_ink_on( $vars['head'], $vars['ink'] ?? $d['colors']['ink'] ); }
+		if ( $color( 'topbar_bg' ) ) { $vars['top-ink'] = st_ink_on( $color( 'topbar_bg' ) ); }
 		$radius = trim( (string) get_theme_mod( 'button_radius', '' ) );
 		if ( preg_match( '/^\d+(\.\d+)?(px|rem|em|%)?$/', $radius ) ) { $vars['radius'] = is_numeric( $radius ) ? $radius . 'px' : $radius; $vars['radius-control'] = $vars['radius']; }
 		$width = (int) get_theme_mod( 'site_width', 0 );

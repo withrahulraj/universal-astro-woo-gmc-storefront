@@ -71,6 +71,8 @@ One file holds the whole store. `null` means unknown: the site leaves that line 
 | `design.footer` | `plain` (columns), `statement` (large name on dark), `help` (question and phone first), `center` (one quiet column), `split` (colored block beside the links) |
 | `design.card` | `plain`, `framed` or `overlay` |
 | `design.product` | Product page: `{ "gallery": "stage", "buy": "plain", "details": "index", "highlights": true, "related": true }`. Also `side` (`right`, `left`), `facts` (`list`, `row`), `story` (`tint`, `plain`, `strong`). Choices in `docs/product-page.md` |
+| `design.menu` | `pages` (default): Home, Shop with the categories under it, About us, Contact us, Track order, FAQ. `categories`: the categories stand in the menu, the help pages in the top bar |
+| `shopifyTheme` | `dawn` or `horizon`: the theme that the design is built on. `npm run inspect` sets it |
 | `design.header` | `left`, `center` (name in the middle), `stacked` (name in the middle, menu below), `bar` (dark), `search` (large search field, for many products). `npm run design` chooses one for this store |
 | `design.colors` | Seven 6-digit hex values |
 

@@ -37,7 +37,7 @@ export interface StoreConfig {
     guides: { slug: string; title: string; summary: string; sections: { heading: string; body: string }[]; link?: { label: string; href: string } }[];
   };
   design: {
-    preset: string | null; sections: string[]; hero: string; card: string; header: string;
+    preset: string | null; sections: string[]; hero: string; card: string; header: string; menu: string;
     product: { gallery: string; buy: string; details: string; side: string; facts: string; story: string; highlights: boolean; related: boolean };
     photos: string; featured: string; categories: string; footer: string;
     colors: Record<'bg' | 'surface' | 'ink' | 'muted' | 'line' | 'accent' | 'accentInk', string>;

@@ -87,6 +87,7 @@
 .st-tag { position: absolute; left: .75rem; top: .75rem; padding: .2rem .6rem; border-radius: var(--pp-radius-control); background: var(--pp-bg); font-size: .8125rem; }
 
 /* Cards with a frame, or with the name on the photo. Products to swipe, or one large and four small */
+.st-goods a > .st-text { display: block; }
 .st-goods.is-framed li { border: 1px solid var(--pp-line); border-radius: var(--pp-radius); overflow: hidden; background: var(--pp-bg); }
 .st-goods.is-framed .st-photo { border-radius: 0; aspect-ratio: 1; }
 .st-goods.is-framed a { padding-bottom: 1rem; } .st-goods.is-framed a > :not(.st-photo) { margin-left: 1rem; margin-right: 1rem; }

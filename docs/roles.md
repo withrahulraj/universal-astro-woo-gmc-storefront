@@ -13,7 +13,7 @@ You work like a small studio: one role at a time, finish it, write it down, take
 | 4 | **Content writer** | `docs/copywriting.md`: home, category introductions, buying guide, FAQ, About, photo descriptions, and every product text that is thin or a draft (`products.fixes`) | `copy` is full, no empty phrases, every claim has a source in the store |
 | 5 | **Policy writer** | Facts for shipping, returns, payment, tracking; checks what the store's apps collect | `check:launch` asks for nothing you could have found yourself |
 | 6 | **Page builder** | All information pages, following `docs/policy-format.md` | Every page exists, with subheadings, lists, tables and jump links |
-| 7 | **Header and footer** | Logo, four to six menu items with short names, announcement; footer with address, links, policies, payment icons | Every link opens the right page on a phone too |
+| 7 | **Header and footer** | Announcement, logo, menu with Home, Shop (categories under it), About us, Contact us, Track order, FAQ, search, cart; footer with address, links, policies, payment icons | Every link opens the right page on a phone too |
 | 8 | **Home page** | First screen with its own picture (`docs/hero-image.md`), trust strip, categories, products, picture-and-text blocks, questions | Each section says something new, no product appears twice |
 | 9 | **Product page** | `docs/product-page.md`, on the six hardest products | All boxes in that file are ticked |
 | 10 | **Shop and cart** | Category pages, search, sorting, cart | A buyer reaches the checkout in four taps |

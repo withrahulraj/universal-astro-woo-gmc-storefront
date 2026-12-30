@@ -7,7 +7,9 @@ function st_flatsome_options( $footer_block ) {
 	$d = pp_design();
 	$c    = $d['colors'];
 	$dark = ! empty( $d['dark'] ); // Flatsome calls light text on a dark ground "dark"
-	return array(
+	// The announcement: HTML 1 in the top bar. The owner changes it in Theme Options > Header > Top bar.
+	$top = empty( $d['announcement'] ) ? array() : array( 'topbar_show' => 1, 'topbar_elements_left' => array(), 'topbar_elements_center' => array( 'html' ), 'topbar_elements_right' => array(), 'header_mobile_elements_top' => array( 'html' ), 'topbar_left' => '<span data-announce>' . esc_html( $d['announcement'] ) . '</span>', 'topbar_bg' => $c['ink'], 'topbar_color' => $dark ? 'light' : 'dark', 'header_top_height' => 36 );
+	return $top + array(
 		'color_primary' => $c['accent'], 'color_secondary' => $c['accent'], 'color_checkout' => $c['accent'], 'color_texts' => $c['ink'], 'type_headings_color' => $c['ink'], 'color_links' => $c['ink'], 'color_links_hover' => $c['muted'], 'color_divider' => $c['line'],
 		'disable_fonts' => 1, 'site_width' => 1376, 'content_bg' => $c['bg'], 'button_radius' => $d['radius'], 'text_transform_section_titles' => 'none', 'text_transform_widget_titles' => 'none', 'text_transform_navigation' => 'none', 'text_transform_buttons' => 'none',
 		'header_bg' => empty( $d['bar'] ) ? $c['bg'] : $c['ink'], 'header_color' => $dark || ! empty( $d['bar'] ) ? 'dark' : 'light', 'header_height' => 84, 'header_divider' => 0, 'nav_uppercase' => 0, 'type_nav_color' => empty( $d['bar'] ) ? $c['ink'] : $c['bg'], 'type_nav_color_hover' => $c['muted'], 'header_icons_color' => empty( $d['bar'] ) ? $c['ink'] : $c['bg'],
@@ -230,9 +232,40 @@ function st_prepare() {
 		}
 	}
 	update_option( 'st_made', $made );
+	st_menu(); // waits without a place in the header until the design is live
+	st_view_key();
 	return $log;
 }
 
+/** The pages that every visitor looks for in the header, in this order. */
+function st_menu_plan() {
+	$d    = pp_design();
+	$slug = array_column( $d['pages'], 'slug', 'key' );
+	$url  = function ( $key ) use ( $slug ) { $p = isset( $slug[ $key ] ) ? get_page_by_path( $slug[ $key ] ) : null; return ! $p ? '' : ( 'publish' === $p->post_status || ! get_option( 'permalink_structure' ) ? get_permalink( $p ) : home_url( user_trailingslashit( $slug[ $key ] ) ) ); };
+	return array_filter(
+		array(
+			array( 'Home', home_url( '/' ), '' ),
+			array( 'Shop', wc_get_page_permalink( 'shop' ), 'st-auto' ),
+			array( 'About us', $url( 'about' ), '' ),
+			array( 'Contact us', $url( 'contact' ), '' ),
+			array( 'Track order', $url( 'track' ), '' ),
+			array( 'FAQ', $url( 'faq' ), '' ),
+		),
+		function ( $x ) { return (bool) $x[1]; }
+	);
+}
+/** Entries of the plan that a menu does not have yet, compared by address. */
+function st_menu_gaps( $menu_id ) {
+	$path = function ( $u ) { return untrailingslashit( (string) wp_parse_url( $u, PHP_URL_PATH ) ); };
+	$have = array_map( function ( $i ) use ( $path ) { return $path( $i->url ); }, (array) wp_get_nav_menu_items( $menu_id ) );
+	return array_filter( st_menu_plan(), function ( $x ) use ( $have, $path ) { return ! in_array( $path( $x[1] ), $have, true ); } );
+}
+function st_menu_add( $menu_id, $rows ) {
+	foreach ( $rows as $x ) {
+		wp_update_nav_menu_item( $menu_id, 0, array( 'menu-item-title' => $x[0], 'menu-item-url' => $x[1], 'menu-item-classes' => $x[2], 'menu-item-status' => 'publish' ) );
+	}
+	return count( $rows );
+}
 function st_menu() {
 	$menu = wp_get_nav_menu_object( 'Store design' );
 	if ( $menu ) {
@@ -242,14 +275,7 @@ function st_menu() {
 	if ( is_wp_error( $id ) ) {
 		return 0;
 	}
-	$add = function ( $title, $url ) use ( $id ) { wp_update_nav_menu_item( $id, 0, array( 'menu-item-title' => $title, 'menu-item-url' => $url, 'menu-item-status' => 'publish' ) ); };
-	$add( 'Shop all', wc_get_page_permalink( 'shop' ) );
-	foreach ( pp_design()['categories'] as $c ) {
-		$t = get_term_by( 'slug', $c['slug'], 'product_cat' );
-		if ( $t ) {
-			$add( $c['name'] ? $c['name'] : $t->name, get_term_link( $t ) );
-		}
-	}
+	st_menu_add( $id, st_menu_plan() );
 	return $id;
 }
 
@@ -273,20 +299,14 @@ function st_go_live() {
 	st_put_pages();
 	if ( 'flatsome' === get_template() ) {
 		$mods = get_theme_mods();
-		foreach ( st_flatsome_options( 'store-design-footer' ) as $k => $v ) {
+		foreach ( st_design_options() as $k => $v ) {
 			$old['mods'][ $k ] = array_key_exists( $k, (array) $mods ) ? array( $mods[ $k ] ) : null;
 			set_theme_mod( $k, $v );
 		}
 	}
 	$menu = st_menu();
 	if ( $menu ) {
-		$where = $old['menus'];
-		foreach ( array_keys( get_registered_nav_menus() ) as $loc ) {
-			if ( preg_match( '/primary|main|header|mobile/i', $loc ) ) {
-				$where[ $loc ] = $menu;
-			}
-		}
-		set_theme_mod( 'nav_menu_locations', $where );
+		set_theme_mod( 'nav_menu_locations', st_design_menus( (array) $old['menus'], $menu ) );
 	}
 	update_option( 'show_on_front', 'page' );
 	update_option( 'page_on_front', $made['_home'] );
@@ -327,6 +347,7 @@ function st_admin_page() {
 	if ( isset( $_POST['st_do'] ) && current_user_can( 'manage_options' ) && check_admin_referer( 'st_design' ) ) {
 		$do = sanitize_key( $_POST['st_do'] );
 		if ( 'prepare' === $do ) { $log = st_prepare(); $note = 'Prepared. Visitors see no change yet.'; }
+		if ( 'newkey' === $do ) { st_view_key( true ); $note = 'New link made.'; }
 		if ( 'live' === $do ) { $note = st_go_live(); }
 		if ( 'back' === $do ) { $note = st_take_back(); }
 		if ( 'keep' === $do ) { update_option( 'st_keep', array_map( 'absint', (array) ( $_POST['st_keep'] ?? array() ) ) ); $note = 'Saved.'; }
@@ -334,6 +355,7 @@ function st_admin_page() {
 			$x    = empty( pp_design()['hold'] ) ? st_put_pages() : null;
 			$note = $x ? sprintf( '%d pages have the new text, %d second pages lead to the page that stays.', $x[0], $x[1] ) : 'Not done. ' . implode( ' ', pp_design()['hold'] );
 		}
+		if ( 'menu' === $do ) { $m = wp_get_nav_menu_object( 'Store design' ); $note = $m ? st_menu_add( $m->term_id, st_menu_gaps( $m->term_id ) ) . ' entries were added at the end of the menu. Put them in order under Appearance > Menus.' : 'The menu does not exist yet. It is made when the design goes live.'; }
 		if ( 'restore' === $do ) { $n = 0; foreach ( array_map( 'absint', (array) ( $_POST['st_ids'] ?? array() ) ) as $id ) { $n += st_restore( $id ) ? 1 : 0; } $note = $n . ' texts are back as they were.'; }
 		if ( 'builder' === $do ) { update_option( 'pp_mode', 'builder' ); $note = 'Product pages now follow the product layout chosen in Flatsome > Theme Options > WooCommerce > Product page.'; }
 	}
@@ -361,6 +383,12 @@ function st_admin_page() {
 		foreach ( $short as $id => $x ) { echo '<label style="display:block"><input type="checkbox" name="st_ids[]" value="' . (int) $id . '" checked> ' . esc_html( sprintf( '%s: %d words, now %d (%s)', $x[0], $x[1], $x[2], $x[3] ) ) . '</label>'; }
 		echo '<p><button class="button button-primary" name="st_do" value="restore">Bring the longer texts back</button></p></form></div>';
 	}
+	$menu = wp_get_nav_menu_object( 'Store design' );
+	$gaps = $menu ? st_menu_gaps( $menu->term_id ) : array();
+	if ( $gaps ) {
+		echo '<h2>Menu</h2><p>The menu in the header has no ' . esc_html( implode( ', ', array_column( $gaps, 0 ) ) ) . '.</p>';
+		$button( 'menu', 'Add them to the menu', '' );
+	}
 	$pages = st_old_pages();
 	$rows  = array();
 	foreach ( $pages['same'] as $slug => $new ) { $p = get_page_by_path( $slug ); if ( $p && ! get_post_meta( $p->ID, '_st_old', true ) ) { $rows[ $p->ID ] = array( $p->post_title, 'gets the new text', $new ); } }
@@ -373,7 +401,13 @@ function st_admin_page() {
 		echo '<p><button class="button" name="st_do" value="keep">Save this choice</button></p></form>';
 		if ( 'live' === $mode ) { $button( 'pages', 'The design is live already: change these pages now', 'button-primary' ); }
 	}
-	echo '<h2>2. Look</h2><p>Only shop managers can open these.</p><p>';
+	echo '<h2>2. Look</h2>';
+	if ( ! empty( $made['_home'] ) && 'live' !== $mode ) {
+		echo '<p><strong>Private view:</strong> the whole store as it will look, at its real addresses. Only a browser that opened this link sees it. Visitors and Google see the old store.</p><p><input type="text" readonly class="large-text code" style="max-width:48rem" value="' . esc_attr( st_view_link() ) . '" onclick="this.select()"></p><p><a class="button button-primary" target="_blank" href="' . esc_url( st_view_link() ) . '">Open the private view</a> ';
+		$button( 'newkey', 'Make a new link, the old one stops working' );
+		echo '</p>';
+	}
+	echo '<p>Single pages, for shop managers:</p><p>';
 	if ( ! empty( $made['_home'] ) ) {
 		echo '<a class="button" href="' . esc_url( add_query_arg( 'pp_preview', 1, 'publish' === get_post_status( $made['_home'] ) ? get_permalink( $made['_home'] ) : get_preview_post_link( $made['_home'] ) ) ) . '">Home page</a> ';
 	}

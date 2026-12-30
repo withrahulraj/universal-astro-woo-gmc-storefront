@@ -13,6 +13,8 @@
 | `npm run products` | Photos of other products, logos and icons in galleries, the same photo twice, claims without proof, missing size or material. It saves all photos as sheets |
 | `npm run verify:checkout -- URL` | A checkout that loads forever, a card field that is too narrow, no payment method, forced login, sample text and dead links on the checkout and account pages, menu and logo there |
 | `npm run verify:checkout -- URL --quick` | In seconds and without a browser: does WooCommerce answer behind the checkout, or does it load forever |
+| `npm run gate -- STATION URL` | One part of the store: `announce`, `logo`, `header`, `hero`, `footer`, `pictures`, `size`, `speed` and the others in `work-plan.json`. `npm run work -- done` runs it |
+| `npm run probe -- before\|changed\|back URL` | Can the owner change color and phone in the settings, and does a new product appear by itself? Finds every place where something was written by hand |
 | `npm run confirm` | Is a YES from the shop needed? Writes the message, and checks who answered |
 | `npm run golive -- URL` | `YES` or `NO` before a real domain is connected: finished final check of this build, and a clear identity |
 | **`npm run final -- URL`** | **Everything above on one address, plus every page on phone and desktop.** Required before handover: `final-check.md` |

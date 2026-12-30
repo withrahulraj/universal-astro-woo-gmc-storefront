@@ -16,6 +16,7 @@ require_once __DIR__ . '/render.php';
 require_once __DIR__ . '/ux-builder.php';
 require_once __DIR__ . '/store.php';
 require_once __DIR__ . '/setup.php';
+require_once __DIR__ . '/private.php';
 
 function pp_design() {
 	static $design = null, $with = null, $merged = null;

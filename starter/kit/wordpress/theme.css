@@ -3,6 +3,7 @@ html body, body :is(button, input, select, textarea) { font-family: VAR_BODY; }
 body { font-family: VAR_BODY; color: VAR_INK; background-color: VAR_BG; }
 h1, h2, h3, h4, .heading-font, .logo-text { font-family: VAR_DISPLAY; font-weight: VAR_WEIGHT; letter-spacing: VAR_TRACKING; text-transform: VAR_CASE; color: VAR_INK; }
 #header .nav > li > a, #header .nav-dropdown a { font-family: VAR_BODY; font-weight: 500; letter-spacing: 0; text-transform: none; }
+#header #top-bar :is(a, span, p, li, strong, b, i, button):not(.button, .nav-dropdown *) { color: var(--st-top-ink, inherit); } /* readable on whatever ground the owner chooses for the top bar */
 #header .header-main { border-bottom: 1px solid VAR_LINE; }
 #header .logo a { font-family: VAR_DISPLAY; font-weight: VAR_WEIGHT; text-transform: none; }
 .woocommerce a.button, .woocommerce button.button, .button.primary, .button.checkout-button { border-radius: VAR_RADIUS; font-weight: 650; letter-spacing: 0; text-transform: none; }

@@ -16,6 +16,8 @@
     "compare": "node scripts/backup.mjs compare",
     "links": "node scripts/check-links.mjs",
     "work": "node scripts/work.mjs",
+    "gate": "node scripts/gate.mjs",
+    "probe": "node scripts/probe.mjs",
     "hero": "node scripts/make-hero.mjs",
     "tones": "node scripts/tones.mjs",
     "dev": "astro dev",

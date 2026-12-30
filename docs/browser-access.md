@@ -25,6 +25,10 @@ Shipping origin and true delivery time are usually not in the admin. Ask the own
 
 **Ask first, naming the exact change:** editing a product, page, menu or theme, installing a plugin or app, publishing, connecting a domain, changing DNS, adding a feed in Merchant Center. Show the text before and after. Do one product as a sample before changing many.
 
+**When the order form gives permission for plugins and apps:** you may install a free one from the official directory on the test place, when the design needs it. Before: does the theme or the "Store Design" plugin do it already? After: weigh the page (`npm run gate -- speed URL`), write name, reason and weight in `PROGRESS.md`. An app or plugin on a live store works for visitors at once, also in a hidden theme: if it shows them something, reads customer data, asks for payment, or wants access to orders, ask first.
+
+**You have your own browser in the cloud:** use it for the public store, competitors and tests, day and night. Only the store admin needs the owner's sign-in. When it is signed out, `park` what needs it and go on with the rest.
+
 **Never:**
 - Type or read out a password, one-time code, API key or card number. The owner signs in.
 - Delete products, orders, customers, pages or media. Set to draft instead, after asking.

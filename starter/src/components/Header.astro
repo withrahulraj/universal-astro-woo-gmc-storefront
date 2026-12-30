@@ -3,13 +3,23 @@ import Icon from './Icon.astro';
 import { store, categoryName } from '../lib/store';
 import { getCategories } from '../lib/woocommerce';
 const cats = (await getCategories().catch(() => [])).sort((a, b) => b.count - a.count).slice(0, 5);
-const nav = [{ href: '/shop', label: 'Shop all' }, ...cats.map((c) => ({ href: `/collections/${c.slug}`, label: categoryName(c) }))];
+type Item = { href: string; label: string; sub?: Item[] };
+const kinds: Item[] = cats.map((c) => ({ href: `/collections/${c.slug}`, label: categoryName(c) })), all = { href: '/shop', label: 'All products' };
+const help: Item[] = [{ href: '/about', label: 'About us' }, { href: '/contact', label: 'Contact us' }, { href: '/track', label: 'Track order' }, { href: '/faq', label: 'FAQ' }];
+// "pages": Home, Shop with the categories inside, About, Contact, Track order, FAQ. "categories": the categories in the menu, the help pages in the top bar.
+const byKind = store.design.menu === 'categories' && kinds.length > 2;
+const nav: Item[] = byKind ? [{ href: '/', label: 'Home' }, { href: '/shop', label: 'Shop' }, ...kinds.slice(0, 4)] : [{ href: '/', label: 'Home' }, { href: '/shop', label: 'Shop', sub: kinds.length ? [all, ...kinds] : undefined }, ...help];
 const here = Astro.url.pathname;
 // left: name and menu in one row. center: name in the middle. stacked: name in the middle, menu below. bar: dark. search: large search field.
 const kind = store.design.header, centered = kind === 'center', two = kind === 'stacked' || kind === 'search';
 const bar = two ? 'hidden lg:block' : centered ? 'hidden xl:order-1 xl:block' : 'hidden lg:block';
 ---
-{store.announcement && <p class:list={['px-4 py-2 text-center text-sm', kind === 'bar' ? 'bg-accent text-accent-ink' : kind === 'stacked' ? 'bg-surface text-ink' : 'bg-ink text-bg']}>{store.announcement}</p>}
+{(store.announcement || byKind) && <div data-announce class:list={['px-4 py-2 text-sm', kind === 'bar' ? 'bg-accent text-accent-ink' : kind === 'stacked' ? 'bg-surface text-ink' : 'bg-ink text-bg']}>
+  <div class:list={[byKind && 'wrap lg:flex lg:justify-between lg:gap-8']}>
+    <p class:list={['text-center', byKind && 'lg:text-left']}>{store.announcement}</p>
+    {byKind && <ul class="hidden gap-6 lg:flex">{help.map((n) => <li><a class="hover:underline" href={n.href}>{n.label}</a></li>)}</ul>}
+  </div>
+</div>}
 <header class:list={['sticky top-0 z-30 border-b border-line bg-bg', kind === 'bar' && 'ground-dark']} data-header={kind}>
   <div class:list={['wrap grid min-h-18 grid-cols-[1fr_auto] items-center gap-4 lg:gap-10', centered ? 'xl:grid-cols-[1fr_auto_1fr]' : kind === 'stacked' ? 'lg:min-h-20 lg:grid-cols-[1fr_auto_1fr]' : kind === 'search' ? 'lg:grid-cols-[auto_minmax(16rem,40rem)_1fr]' : 'lg:grid-cols-[auto_1fr_auto]']}>
     <a href="/" class:list={['py-3', centered && 'xl:order-2 xl:justify-self-center', kind === 'stacked' && 'lg:order-2 lg:justify-self-center']} aria-label={`${store.name}, home`}>
@@ -18,8 +28,9 @@ const bar = two ? 'hidden lg:block' : centered ? 'hidden xl:order-1 xl:block' : 
     {kind === 'stacked' && <p class="order-1 hidden text-sm text-muted lg:block">{store.contact.phone ? <a class="link inline-block py-2" href={`tel:${store.contact.phone.replace(/[^+\d]/g, '')}`}>{store.contact.phone}</a> : <a class="link inline-block py-2" href="/contact">Contact us</a>}</p>}
     {kind === 'search' && <form action="/search" role="search" class="hidden lg:flex"><label class="flex-1"><span class="sr-only">Search products</span><input class="field !rounded-r-none !border-r-0" type="search" name="q" placeholder="Search products" required /></label><button type="submit" class="btn !min-h-12 !rounded-l-none" aria-label="Search the store"><Icon name="search" /></button></form>}
     {!two && <nav aria-label="Main" class={bar}>
-      <ul class="flex gap-6 text-[.95rem]">
-        {nav.slice(0, centered ? 4 : 6).map((n) => <li><a href={n.href} aria-current={here === n.href ? 'page' : undefined} class="whitespace-nowrap py-3 decoration-1 underline-offset-8 hover:underline aria-[current=page]:underline">{n.label}</a></li>)}
+      <ul class:list={['flex text-[.95rem]', centered ? 'gap-4 2xl:gap-6' : 'gap-5 xl:gap-7']}>
+        {nav.map((n) => <li class="group relative" data-has-sub={n.sub ? '' : undefined}><a href={n.href} aria-current={here === n.href ? 'page' : undefined} class="inline-block whitespace-nowrap py-3 decoration-1 underline-offset-8 hover:underline aria-[current=page]:underline">{n.label}{n.sub && <span aria-hidden="true" class="ml-1.5 inline-block h-1.5 w-1.5 -translate-y-0.5 rotate-45 border-b border-r border-current"></span>}</a>
+          {n.sub && <ul data-drop class="invisible absolute left-0 top-full z-40 min-w-56 border border-line bg-bg py-2 text-ink opacity-0 shadow-lg transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 group-data-[shut]:invisible">{n.sub.map((s) => <li><a href={s.href} class="block px-4 py-2 hover:underline">{s.label}</a></li>)}</ul>}</li>)}
       </ul>
     </nav>}
     <div class:list={['flex items-center justify-self-end', centered && 'xl:order-3', kind === 'stacked' && 'lg:order-3']}>
@@ -30,7 +41,8 @@ const bar = two ? 'hidden lg:block' : centered ? 'hidden xl:order-1 xl:block' : 
   </div>
   {two && <div class:list={['hidden border-t border-line lg:block', kind === 'search' && 'bg-surface']}><nav aria-label="Main" class="wrap">
     <ul class:list={['flex gap-8 text-[.95rem]', kind === 'stacked' && 'justify-center']}>
-      {nav.slice(0, 6).map((n) => <li><a href={n.href} aria-current={here === n.href ? 'page' : undefined} class="block whitespace-nowrap py-3 decoration-1 underline-offset-8 hover:underline aria-[current=page]:underline">{n.label}</a></li>)}
+      {nav.map((n) => <li class="group relative" data-has-sub={n.sub ? '' : undefined}><a href={n.href} aria-current={here === n.href ? 'page' : undefined} class="block whitespace-nowrap py-3 decoration-1 underline-offset-8 hover:underline aria-[current=page]:underline">{n.label}{n.sub && <span aria-hidden="true" class="ml-1.5 inline-block h-1.5 w-1.5 -translate-y-0.5 rotate-45 border-b border-r border-current"></span>}</a>
+          {n.sub && <ul data-drop class="invisible absolute left-0 top-full z-40 min-w-56 border border-line bg-bg py-2 text-ink opacity-0 shadow-lg transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 group-data-[shut]:invisible">{n.sub.map((s) => <li><a href={s.href} class="block px-4 py-2 hover:underline">{s.label}</a></li>)}</ul>}</li>)}
     </ul>
   </nav></div>}
 </header>
@@ -40,7 +52,7 @@ const bar = two ? 'hidden lg:block' : centered ? 'hidden xl:order-1 xl:block' : 
     <button type="button" class="icon-btn" data-menu-close aria-label="Close menu"><Icon name="x" /></button>
   </div>
   <nav aria-label="Mobile"><ul class="p-4 text-lg">
-    {[...nav, { href: '/about', label: 'About us' }, { href: '/track', label: 'Track your order' }, { href: '/faq', label: 'Questions and answers' }, { href: '/contact', label: 'Contact' }].map((n) => <li><a href={n.href} class="block border-b border-line py-3">{n.label}</a></li>)}
+    {[...nav.flatMap((n) => [n, ...(n.sub ?? []).slice(1).map((s) => ({ ...s, inner: true }))]), ...(byKind ? help : [])].map((n: Item & { inner?: boolean }) => <li><a href={n.href} class:list={['block border-b border-line', n.inner ? 'py-2.5 pl-5 text-base text-muted' : 'py-3']}>{n.label}</a></li>)}
   </ul></nav>
 </dialog>
 <script>
@@ -49,6 +61,8 @@ const bar = two ? 'hidden lg:block' : centered ? 'hidden xl:order-1 xl:block' : 
   document.querySelector('[data-menu-open]')!.addEventListener('click', () => dialog.showModal());
   document.querySelector('[data-menu-close]')!.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  // Escape closes the list under "Shop" until the pointer or the focus comes back.
+  document.querySelectorAll<HTMLElement>('[data-has-sub]').forEach((li) => { li.addEventListener('keydown', (e) => { if (e.key === 'Escape') li.dataset.shut = ''; }); for (const x of ['pointerenter', 'focusin']) li.addEventListener(x, () => delete li.dataset.shut); });
   const badge = document.querySelector<HTMLElement>('[data-cart-count]');
   const paint = () => { if (badge) { const n = cartCount(); badge.textContent = String(n); badge.hidden = n === 0; } };
   paint();
