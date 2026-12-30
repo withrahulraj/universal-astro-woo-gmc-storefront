@@ -1,5 +1,5 @@
 // Reads a public Shopify store and returns it in the same shape as WooCommerce, so pages do not care which one is behind them.
-import { WOO, store } from './store';
+import { WOO, showPhoto, store } from './store';
 import { UpstreamError } from './errors';
 import gtins from '../data/gtins.json';
 import type { ListOptions, WooCategory, WooImage, WooProduct } from './woocommerce';
@@ -41,7 +41,7 @@ const isSimple = (p: FeedProduct) => p.variants.length === 1 && p.variants[0].ti
 const gtin = (id: number) => (gtins as Record<string, string>)[id] ?? '';
 
 function toProduct(p: FeedProduct): WooProduct {
-  const images = p.images.map(image), lead = p.variants.find((v) => v.available) ?? p.variants[0];
+  const images = p.images.map(image).filter(showPhoto), lead = p.variants.find((v) => v.available) ?? p.variants[0];
   const common = { ...base(p), images, prices: prices(lead), on_sale: cents(lead.compare_at_price) > cents(lead.price), is_in_stock: p.variants.some((v) => v.available), attributes: [], variations: [], parent: 0 };
   if (isSimple(p)) return { ...common, id: lead.id, type: 'simple', sku: lead.sku ?? '', global_unique_id: gtin(lead.id) };
   const all = p.variants.map((v) => cents(v.price));
@@ -54,7 +54,7 @@ function toProduct(p: FeedProduct): WooProduct {
 }
 const toVariations = (p: FeedProduct): WooProduct[] => isSimple(p) ? [] : p.variants.map((v) => ({
   ...base(p), id: v.id, parent: p.id, type: 'variation', sku: v.sku ?? '', global_unique_id: gtin(v.id), prices: prices(v), on_sale: cents(v.compare_at_price) > cents(v.price),
-  images: v.featured_image ? [image(v.featured_image, 0)] : [], attributes: [], variations: [], is_in_stock: v.available,
+  images: v.featured_image ? [image(v.featured_image, 0)].filter(showPhoto) : [], attributes: [], variations: [], is_in_stock: v.available,
 }));
 
 let memo: { at: number; items: Promise<FeedProduct[]> } | null = null;

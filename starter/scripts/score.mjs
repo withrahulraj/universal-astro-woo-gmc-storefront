@@ -74,7 +74,7 @@ const twins = tooSimilar();
 if (twins.length) console.log(`\nEVERY STORE NEEDS ITS OWN LOOK\n${twins.map((x) => `  - ${x}`).join('\n')}`);
 const done = total >= TARGET && rounds.length >= MIN_ROUNDS && !gaps.length && !twins.length;
 if (done) remember();
-if (done) console.log(`\nSTOP: ${total} points after ${rounds.length} rounds. Show it to the owner.`);
+if (done) console.log(`\nSTOP: ${total} points after ${rounds.length} rounds. The design is good enough. Now run "npm run final -- https://ADDRESS": hand over only when it prints READY TO SUBMIT.`);
 else if (rounds.length >= MAX_ROUNDS) console.log(`\nSTOP: ${MAX_ROUNDS} rounds used. Tell the owner the real score, ${total}, and what holds it back.${total < FLOOR ? ' It is below 90, so do not call it finished.' : ''}`);
 else console.log(`\nKEEP GOING: ${total < TARGET ? `the target is ${TARGET}` : rounds.length < MIN_ROUNDS ? `at least ${MIN_ROUNDS} rounds are needed` : gaps.length ? 'the research is missing' : 'the look is too close to an earlier store'}. Fix the points above, build, test, look at the new pictures, add a round, score again. Do not hand over yet.`);
 process.exit(done ? 0 : 1);

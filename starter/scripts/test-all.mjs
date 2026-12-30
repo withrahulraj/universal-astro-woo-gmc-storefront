@@ -7,7 +7,7 @@ const up = async () => fetch(url).then(() => true).catch(() => false);
 spawnSync('npx', ['astro', 'preview', 'stop'], { cwd: root, stdio: 'ignore' });
 const server = spawn('npx', ['astro', 'preview', '--port', '4321'], { cwd: root, stdio: 'ignore', detached: true });
 for (let i = 0; i < 60 && !(await up()); i++) await new Promise((r) => setTimeout(r, 1000));
-node('verify-site.mjs', url); node('verify-ui.mjs', url); node('check-launch.mjs');
+node('check-products.mjs'); node('verify-site.mjs', url); node('verify-ui.mjs', url); node('check-launch.mjs');
 spawnSync('npx', ['astro', 'preview', 'stop'], { cwd: root, stdio: 'ignore' });
 try { process.kill(-server.pid); } catch { /* already stopped */ }
 process.exit(node('score.mjs').status ?? 1);

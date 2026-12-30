@@ -24,7 +24,10 @@
   "products": {
     "ownerConfirmedNoIdentifiers": false,
     "feedIdPrefix": "",
-    "vendorIsBrand": false
+    "vendorIsBrand": false,
+    "hidePhotos": [],
+    "keptPhotos": [],
+    "provenClaims": []
   },
   "copy": {
     "heroProducts": [],
@@ -53,5 +56,10 @@
       "highlights": true,
       "related": true
     }
+  },
+  "business": {
+    "searchedOn": null,
+    "found": [],
+    "proof": null
   }
 }

@@ -27,9 +27,23 @@ need(c.tracking?.carriers?.length || c.tracking?.statusUrl, 'which carriers deli
 need(c.payments.length, 'payment methods the checkout really offers (payments)');
 if (!c.contact.phone) warn.push('No phone on the site. Google needs at least one contact method here, but Merchant Center itself asks for a verified phone.');
 if (!c.products.ownerConfirmedNoIdentifiers) warn.push('identifier_exists=no is off. Ask the owner whether the products have any brand, GTIN or MPN. Turn it on only if they have none.');
+// Whose store is it? See docs/identity.md
+if (!c.business.searchedOn) fix.push('business.searchedOn is empty: search the web for the store name, address and phone first (docs/identity.md)');
+if (c.business.found.length && !c.business.proof) owner.push(`proof that this is their business. The search found: ${c.business.found.join('; ')}. Do not publish under this name, address or phone without it (docs/identity.md)`);
+// Photos and claims of the products
+const seen = existsSync(`${root}.report/products.json`) ? JSON.parse(readFileSync(`${root}.report/products.json`, 'utf8')) : null;
+if (!seen) fix.push('the products were not checked: run npm run products and look at the photo sheets');
+else {
+  const open = seen.photos.filter((p) => ![...c.products.hidePhotos, ...c.products.keptPhotos].some((x) => x && p.file.includes(x)));
+  if (open.length) fix.push(`${open.length} doubtful product photos are undecided (${open.slice(0, 3).map((p) => p.file).join(', ')}): npm run products says what to do`);
+  const proven = c.products.provenClaims.map((x) => x.toLowerCase().replace(/[-\s]+/g, ' ').replace(/^hand /, 'hand'));
+  const claims = seen.claims.filter((x) => !proven.includes(x.claim));
+  if (claims.length) owner.push(`whether these claims are true, and how they know: ${claims.map((x) => `"${x.claim}"`).join(', ')}. True ones go in products.provenClaims. The others leave your texts, and the owner corrects the product names`);
+}
+if (c.products.hidePhotos.length && (c.target ?? 'astro') !== 'astro') warn.push('products.hidePhotos works only in the Astro storefront. In a Shopify or WordPress design, show the owner the list and remove the photos from the gallery after a yes.');
 for (const u of ['siteUrl', 'wooUrl']) if (!/^https:\/\/[^/]+$/.test(c[u]) || /example\.com/.test(c[u])) fix.push(`${u} must be a real https origin with no trailing path, got ${c[u]}`);
 if (existsSync(`${root}.env`) && /localhost|127\.0\.0\.1/.test(readFileSync(`${root}.env`, 'utf8'))) fix.push('.env still points at the mock store: delete .env, then build again');
-if ((c.target ?? 'astro') === 'astro' && c.siteUrl === c.wooUrl) fix.push('siteUrl and wooUrl are the same host. The new front end and WordPress cannot both answer on one address. See docs/deploy.md.');
+if ((c.target ?? 'astro') === 'astro' && c.siteUrl === c.wooUrl) warn.push(c.platform === 'shopify' ? 'siteUrl and wooUrl are the same: use the myshopify.com address as wooUrl' : 'One domain for the storefront and WordPress: connect it with a Worker ROUTE, not a custom domain, then run npm run verify:checkout on it (docs/deploy.md, "One domain")');
 if (!c.name || c.name === 'Store name') fix.push('name is not set');
 for (const k of ['tagline', 'description', 'policiesUpdated']) if (!c[k]) fix.push(`${k} is empty`);
 const known = readFileSync(`${root}src/lib/payments.ts`, 'utf8').toLowerCase();
@@ -51,6 +65,14 @@ const icons = new Set([...readFileSync(`${root}src/lib/icons.ts`, 'utf8').split(
 for (const v of c.copy.values) if (!icons.has(v.icon) && !existsSync(`${root}kit/icons/niche/${v.icon}.svg`)) fix.push(`copy.values icon "${v.icon}" does not exist. Names are in docs/icons.md`);
 if (!['astro', 'shopify', 'wordpress'].includes(c.target ?? 'astro')) fix.push('target must be "astro", "shopify" or "wordpress"');
 if (!['woocommerce', 'shopify'].includes(c.platform)) fix.push('platform must be "woocommerce" or "shopify"');
+// Menu labels: "Home" for home textiles sends people to the wrong place, and two equal labels are a guess.
+const labels = Object.values(c.copy.categoryNames).map((x) => x.trim().toLowerCase());
+for (const l of new Set(labels)) {
+  if (/^(home|shop|shop all|store|about|about us|contact|cart|search|track|more|other)$/.test(l)) fix.push(`copy.categoryNames uses "${l}", which reads like a page of the site. Say what is in it, such as "Home textiles"`);
+  if (labels.filter((x) => x === l).length > 1) fix.push(`copy.categoryNames uses "${l}" for two categories`);
+}
+const buyer = JSON.stringify([c.tagline, c.description, c.announcement, c.copy]).match(/WooCommerce|WordPress|Shopify|Cloudflare|\bAstro\b|headless|Merchant Center|\bSEO\b|dropship\w*/i);
+if (buyer) fix.push(`the text for buyers says "${buyer[0]}". Buyers do not care which software runs the store. Say "secure checkout" or leave it out`);
 const words = JSON.stringify({ ...c, design: null });
 for (const [re, why] of [
   [/lorem ipsum|TODO|TBD|yourdomain|your store|123 (commerce|main)|\b555[- ]?\d{4}/i, 'placeholder text'],

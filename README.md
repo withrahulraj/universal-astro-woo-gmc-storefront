@@ -19,7 +19,8 @@ Design this store: https://
 ১. উপরের লেখাটা কপি করে Muse-এ দিন, শেষে আপনার স্টোরের লিঙ্ক বসান। Shopify হলে Dawn থিমে, WordPress হলে Flatsome-এ কাজ করবে। Astro চাইলে শেষে লিখুন `in Astro`।
 ২. রিসার্চ, লেখা, পলিসি, হেডার, ফুটার, হোম পেজ, প্রোডাক্ট পেজ আর টেস্ট Muse একটার পর একটা নিজে করবে।
 ৩. ঠিকানা, শিপিং খরচ, ডেলিভারির সময় আর রিটার্নের নিয়ম না পেলে সে একবারে জিজ্ঞেস করবে। সত্যি তথ্য দিন, কারণ ভুল তথ্যে Merchant Center অ্যাকাউন্ট সাসপেন্ড হতে পারে।
-৪. মাঝপথে থেমে গেলে লিখুন: `Read PROGRESS.md and continue.`
+৪. কাজ শেষ বললে লিখুন: `Send me the table from FINAL-CHECK.md`। সেখানে সব "Passed" না হলে কাজ শেষ হয়নি।
+৫. মাঝপথে থেমে গেলে লিখুন: `Read PROGRESS.md and continue.`
 
 ## What is inside
 
@@ -30,14 +31,16 @@ Design this store: https://
 | `starter/kit/` | The same design for Shopify (Dawn sections) and WordPress (plugin with UX Builder elements), and the shared product page |
 | `library/` | Guides on speed, SEO, accessibility and design by Addy Osmani, Vercel and Anthropic, with their licences |
 | `starter/design-presets.json` | Thirteen starting designs for different kinds of products |
-| `starter/scripts/` | Store reader, design tool, link, button, contrast and weight tests, launch check, mock stores |
+| `starter/scripts/` | Store reader, design tool, link, button, checkout, contrast and weight tests, the final check of every page, launch check, mock stores |
 | `docs/` | Order of work by role, product page, policy format, Shopify and Flatsome guides, competitor research and content, the 100-point score, free design inspiration, design guide, working in the owner's browser, Merchant Center rules with sources, free icons, fonts and photos, quality gates, deployment |
 
 ## Good to know
 
 - **WooCommerce and Shopify.** The store must be public, without a password page.
 - **Nothing goes live by itself.** Shopify gets a hidden theme, WordPress gets drafts and a "Take back" button. You say yes first.
-- **Astro only: before launch, the old store needs its own address**, such as `shop.store.com`. See [`docs/deploy.md`](docs/deploy.md). You can try the design on a test address without moving anything.
+- **Every page is cross-checked before handover.** The agent must run `npm run final` and send you its table. If a line says "open", the store is not finished. Ask for it: `Send me the table from FINAL-CHECK.md.`
+- **Use your own business name, address and phone.** The agent searches them first and stops if they belong to another shop.
+- **Astro only:** WordPress keeps the checkout, on the same domain or on its own address such as `shop.store.com`. See [`docs/deploy.md`](docs/deploy.md). You can try the design on a test address without moving anything.
 - **Deep work takes time.** Expect hours, not minutes. A free plan can run out of usage in the middle. The agent saves its place, so write `Read PROGRESS.md and continue.`
 - **No invented reviews.** Real store reviews appear by themselves.
 - **Google decides on approval.** The tests remove common causes of rejection. They cannot promise approval.

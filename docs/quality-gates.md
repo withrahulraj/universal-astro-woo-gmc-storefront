@@ -10,6 +10,9 @@
 | `npm run verify:ui` | **Buttons that cannot be clicked** because something covers them; sideways scroll; tap targets that are too small; script errors; menu, photo, option and quantity controls; Add to cart, cart and Buy now, on phone and desktop; text that is too faint; a price pushed too far down on phones; **page weight** |
 | `npm run check:launch` | Missing owner facts, placeholder text, claims without proof, weak contrast, fonts that are not installed, mock data still connected |
 
+| `npm run products` | Photos of other products, logos and icons in galleries, the same photo twice, claims without proof, missing size or material. It saves all photos as sheets |
+| `npm run verify:checkout -- URL` | A checkout that loads forever, a card field that is too narrow, no payment method, forced login, sample text and dead links on the checkout and account pages, menu and logo there |
+| **`npm run final -- URL`** | **Everything above on one address, plus every page on phone and desktop.** Required before handover: `final-check.md` |
 | `npm run verify:live -- URL` | The same for a Shopify or WordPress store: links, photos, options, Add to cart, menu, sideways scroll, titles, descriptions, product data, and the **format of every policy page**. It never checks out |
 
 `verify` reads up to 400 pages and compares up to about 60 feed items. For a big catalog run `VERIFY_LIMIT=5000 npm run verify -- http://localhost:4321`.
@@ -40,6 +43,16 @@ Do these by hand on a phone-sized window, and say in the final message that you 
 6. Press Buy now.
 7. On the tracking page: enter a number and check that the carrier's page opens.
 8. Press every link in the footer, including email and phone.
+
+## Checkout by hand
+
+If `verify:checkout` cannot run, on a phone:
+
+1. Put a product in the cart and open the checkout. The loading mark must disappear within ten seconds.
+2. Change the country or ZIP code. The total must update.
+3. Tap the card field. Number, date and code must be visible together.
+4. Open the menu and press the logo on the checkout and on "My account".
+5. Stop before "Place order".
 
 ## Only on the real store
 

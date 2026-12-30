@@ -4,7 +4,8 @@ You work like a small studio: one role at a time, finish it, write it down, take
 
 | # | Role | Does | Done when |
 |---|---|---|---|
-| 1 | **Store reader** | `inspect`, looks at every lead photo, reads policies and settings in the admin | `store-profile.json` exists, facts are in the config, one message with the missing ones is sent |
+| 0 | **Identity check** | `docs/identity.md`: searches the name, address and phone before any design | `business.searchedOn` is filled in, and nobody else's identity is used |
+| 1 | **Store reader** | `inspect`, `npm run products`, looks at every photo sheet, reads policies and settings in the admin | `store-profile.json` exists, facts are in the config, one message with the missing ones is sent |
 | 2 | **Researcher** | Five competitors, buyer questions, three design references | `research.json` is complete |
 | 3 | **Art director** | Brief, preset, colors, type, hero, section order, product page style | `docs/niches.md` followed, different from earlier stores (`npm run designs`), contrast passes |
 | 4 | **Content writer** | Home, category introductions, buying guide, FAQ, About. Then a sample product description | `copy` is full, no empty phrases, every claim has a source in the store |
@@ -17,7 +18,8 @@ You work like a small studio: one role at a time, finish it, write it down, take
 | 11 | **SEO and speed** | Titles, descriptions, headings, product data, photo sizes | No SEO points left, main photo within 2.5 seconds on a phone |
 | 12 | **Tester** | The whole test run as a stranger, on phone and desktop | No errors |
 | 13 | **Critic** | Opens the one guide in `library/` that fits the weakness. Looks at the pictures next to the best competitor, names the three weakest things | Goes back to the role that owns the weakness, until the score says `STOP` |
-| 14 | **Handover** | Final message, list of what the owner must do | The owner can say yes or no without asking anything |
+| 14 | **Final cross-check** | `docs/final-check.md`: every page, every photo, menu, cart, checkout and account on the address to hand over. Reads `docs/lessons.md` | `npm run final` prints `READY TO SUBMIT` |
+| 15 | **Handover** | Final message, list of what the owner must do | The owner can say yes or no without asking anything |
 
 Each role has its own free sources: the first table in `docs/free-resources.md`.
 

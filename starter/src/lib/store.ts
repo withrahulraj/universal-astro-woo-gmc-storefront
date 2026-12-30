@@ -20,7 +20,9 @@ export interface StoreConfig {
   };
   tracking: { carriers: string[]; statusUrl: string | null };
   payments: string[]; policiesUpdated: string | null; cart: boolean;
-  products: { ownerConfirmedNoIdentifiers: boolean; feedIdPrefix: string; vendorIsBrand: boolean };
+  products: { ownerConfirmedNoIdentifiers: boolean; feedIdPrefix: string; vendorIsBrand: boolean; hidePhotos: string[]; keptPhotos: string[]; provenClaims: string[] };
+  /** What a search for the name, address and phone found. See docs/identity.md */
+  business: { searchedOn: string | null; found: string[]; proof: string | null };
   copy: {
     heroHeading: string | null; heroBody: string | null; heroCta: string; heroImage: string | null; heroImageAlt: string; heroProducts?: string[]; featuredProducts?: string[];
     storyHeading: string | null; storyBody: string | null;
@@ -50,8 +52,14 @@ export const SHOPIFY = store.platform === 'shopify';
 /** Origin of the WooCommerce or Shopify store that holds the products and the checkout. */
 export const WOO = (import.meta.env.PUBLIC_WP_URL || store.wooUrl).replace(/\/$/, '');
 
+/** The storefront and WordPress share one address. See docs/deploy.md, "One domain". */
+export const ONE_DOMAIN = !SHOPIFY && SITE === store.wooUrl.replace(/\/$/, '');
+
 /** Short menu label for a category whose WooCommerce name is long. */
 export const categoryName = (c: { slug: string; name: string }) => store.copy.categoryNames[c.slug] ?? c.name;
+
+/** Photos that do not belong to the product (products.hidePhotos) stay out of the pages, the product data and the feed. */
+export const showPhoto = (i: { src: string }) => !store.products.hidePhotos.some((x) => x && i.src.includes(x));
 
 export const days = (r: Range) =>
   !r ? null : r.min === r.max ? `${r.min} business ${r.min === 1 ? 'day' : 'days'}` : `${r.min}–${r.max} business days`;
@@ -74,8 +82,9 @@ export const returnsLine = () => {
 };
 
 /** Where "Buy now" sends the form, and the start of the cart's checkout link. */
-export const BUY_ACTION = SHOPIFY ? '/buy' : `${WOO}/checkout/`;
-export const CART_LINK = SHOPIFY ? `${WOO}/cart/` : `${WOO}/checkout-link/?products=`;
+const PAY = ONE_DOMAIN ? '' : WOO;
+export const BUY_ACTION = SHOPIFY ? '/buy' : `${PAY}/checkout/`;
+export const CART_LINK = SHOPIFY ? `${WOO}/cart/` : `${PAY}/checkout-link/?products=`;
 
 /** Adds true store facts to a description that is too short for Google. */
 export const seoText = (text: string | null | undefined, extra: (string | null | undefined)[] = []) => {

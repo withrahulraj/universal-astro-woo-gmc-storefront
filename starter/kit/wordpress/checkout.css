@@ -1,0 +1,21 @@
+/* Checkout, account and order pages of WooCommerce: one calm column on a phone, no box inside a box, fields as wide as the screen allows. */
+.woocommerce-checkout :is(.col2-set, .woocommerce-checkout-review-order, #order_review, .checkout-sidebar, .is-well, .has-border) { background: transparent !important; box-shadow: none !important; }
+.woocommerce-checkout :is(#payment, #payment .payment_methods, #payment .place-order, #payment li) { background: transparent !important; border: 0 !important; padding: 0 !important; margin-left: 0 !important; margin-right: 0 !important; box-shadow: none !important; }
+.woocommerce-checkout #payment .wc_payment_method { border-top: 1px solid VAR_LINE !important; padding: 1rem 0 !important; list-style: none; }
+.woocommerce-checkout #payment .payment_box { background: transparent !important; color: VAR_INK; padding: .75rem 0 0 !important; margin: 0 !important; border: 0 !important; }
+.woocommerce-checkout #payment .payment_box::before { display: none !important; }
+.woocommerce-checkout #payment .payment_box :is(fieldset, .form-row, .wc-credit-card-form, .wc-payment-form) { padding: 0 !important; margin: 0 0 1rem !important; border: 0 !important; width: 100% !important; float: none !important; background: transparent !important; }
+.woocommerce-checkout #payment .payment_methods > li > label { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; font-weight: 600; }
+.woocommerce-checkout #payment .payment_methods > li > label img { height: 24px; width: auto; max-height: 24px; margin: 0; float: none; }
+.woocommerce :is(input.input-text, textarea, select, .select2-selection) { min-height: 3rem; width: 100%; font-size: 1rem !important; border-radius: min(VAR_RADIUS, 10px); }
+.woocommerce-checkout #place_order { width: 100%; min-height: 3.25rem; font-size: 1.0625rem; margin: 1rem 0 0; float: none; }
+.woocommerce-checkout-review-order-table { border: 0 !important; width: 100%; }
+.woocommerce-checkout-review-order-table :is(th, td) { border: 0 !important; border-bottom: 1px solid VAR_LINE !important; padding: .75rem 0 !important; background: transparent !important; vertical-align: top; }
+.woocommerce-checkout-review-order-table :is(th, td):last-child { text-align: right; padding-left: 1rem !important; }
+/* WooCommerce's loading mark is a black ball. A thin ring says "loading" without looking like a fault. */
+.woocommerce .blockUI.blockOverlay { background: VAR_BG !important; opacity: .6 !important; }
+.woocommerce .blockUI.blockOverlay::before { background: none !important; width: 28px !important; height: 28px !important; margin: -14px 0 0 -14px !important; left: 50% !important; top: 50% !important; border: 3px solid VAR_LINE; border-top-color: VAR_INK; border-radius: 50%; }
+@media (max-width: 849px) {
+  .woocommerce-checkout :is(.col-1, .col-2, .form-row-first, .form-row-last) { float: none !important; width: 100% !important; }
+  .woocommerce-checkout :is(#order_review, .checkout-sidebar, .col-inner, .is-well) { padding-left: 0 !important; padding-right: 0 !important; border: 0 !important; }
+}

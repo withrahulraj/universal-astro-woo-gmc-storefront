@@ -1,4 +1,4 @@
-import { SHOPIFY, SITE, WOO, store } from './store';
+import { SHOPIFY, SITE, WOO, showPhoto, store } from './store';
 import { UpstreamError } from './errors';
 import * as shopify from './shopify';
 export { UpstreamError };
@@ -61,7 +61,7 @@ async function api<T>(path: string): Promise<{ data: T; pages: number } | null> 
 const clean = (p: WooProduct): WooProduct => ({
   ...p, name: decode(p.name),
   categories: (p.categories ?? []).map((c) => ({ ...c, name: decode(c.name) })),
-  images: p.images ?? [], variations: p.variations ?? [], attributes: p.attributes ?? [],
+  images: (p.images ?? []).filter(showPhoto), variations: p.variations ?? [], attributes: p.attributes ?? [],
 });
 
 export interface ListOptions { page?: number; perPage?: number; category?: string; search?: string; sort?: string; ids?: number[] }

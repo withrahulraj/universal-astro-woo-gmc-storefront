@@ -127,7 +127,7 @@ const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: st
         </ul></section>
       )}
       {section === 'products' && (data.newest.length >= 4 || data.popular.length === 0) && (
-        <section class="wrap band"><h2 class="h-lg mb-8">New in the store</h2>{data.newest.length ? <ProductGrid products={data.newest} /> : <p>Products will appear here as soon as they are published in WooCommerce.</p>}</section>
+        <section class="wrap band"><h2 class="h-lg mb-8">New in the store</h2>{data.newest.length ? <ProductGrid products={data.newest} /> : <p>Products will appear here soon.</p>}</section>
       )}
       {section === 'faq' && copy.faq.length > 0 && (
         <section class="wrap band grid gap-8 lg:grid-cols-[1fr_1.6fr]"><h2 class="h-lg">Questions before you order</h2><div class="border-t border-line">

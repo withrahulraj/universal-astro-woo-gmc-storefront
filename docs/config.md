@@ -7,7 +7,7 @@ One file holds the whole store. `null` means unknown: the site leaves that line 
 | `platform` | `woocommerce` or `shopify`. `inspect` sets it |
 | `target` | Where the design goes: `astro`, `shopify` (Dawn theme) or `wordpress` (Flatsome plugin) |
 | `siteUrl` | Public address of the site, such as `https://store.com`. No slash at the end. For `shopify` and `wordpress` this is the store's own address |
-| `wooUrl` | Address where the WooCommerce **or Shopify** store and its checkout run, such as `https://shop.store.com` or `https://name.myshopify.com`. Must differ from `siteUrl` at launch when `target` is `astro`. Otherwise both are the same |
+| `wooUrl` | Address where the WooCommerce **or Shopify** store and its checkout run, such as `https://shop.store.com` or `https://name.myshopify.com`. The same as `siteUrl` only with the one-domain setup in `deploy.md`. Otherwise both are the same |
 | `name`, `legalName` | Store name and registered business name |
 | `tagline`, `description` | One line, and one or two sentences (used in Google results) |
 | `logo` | Path in `public/`, such as `/logo.svg`, or `null` for the name in type |
@@ -38,6 +38,10 @@ One file holds the whole store. `null` means unknown: the site leaves that line 
 | `cart` | `true` shows a cart. `inspect` turns it off when WooCommerce has no `/checkout-link/` |
 | `products.ownerConfirmedNoIdentifiers` | `true` only after the owner confirms no brand, GTIN or MPN exists |
 | `products.vendorIsBrand` | Shopify only. `true` when "Vendor" holds the real product brand, not your store or supplier |
+| `products.hidePhotos` | Parts of photo file names that do not belong to the product, such as `Cat_Ball_Logo`. They leave the pages and the feed. Astro only |
+| `products.keptPhotos` | Doubtful file names that you looked at and found right |
+| `products.provenClaims` | Claims the owner proved, such as `handwoven` |
+| `business` | What the web search found about the name: `identity.md` |
 | `products.feedIdPrefix` | Text before each feed id. Match an existing feed's ids, so products keep their history |
 | `copy.*` | Text for the home and About pages. See `docs/design.md` |
 | `copy.categoryIntros` | `{ "category-address": "Two or three sentences" }`. Used when the store has no category text |

@@ -59,4 +59,5 @@
   .prose table { width: 100%; border-collapse: collapse; } .prose :is(td, th) { border-bottom: 1px solid var(--c-line); padding: .6rem .5rem; text-align: left; }
   .prose li + li { margin-top: .4rem; } .prose p + :is(ul, ol) { margin-top: .5rem; } .prose tbody td { min-width: 6rem; } .prose th { font-weight: 500; }
   .prose img { max-width: 100%; height: auto; border-radius: var(--radius); }
+  .prose ul[class*="flex"] { list-style: none; padding-left: 0; } .prose ul[class*="flex"] li + li { margin-top: 0; }
 }
