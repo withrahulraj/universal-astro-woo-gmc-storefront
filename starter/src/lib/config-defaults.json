@@ -60,6 +60,7 @@
   "business": {
     "searchedOn": null,
     "found": [],
-    "proof": null
+    "proof": null,
+    "sameTrade": null
   }
 }

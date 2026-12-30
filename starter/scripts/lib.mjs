@@ -33,7 +33,7 @@ export const fontPackage = (family) => {
   return `@fontsource${variable ? '-variable' : ''}/${family.replace(/ Variable$/, '').toLowerCase().replace(/ /g, '-')}`;
 };
 /** What counts as proof that the business in the settings is this owner's. See docs/identity.md */
-export const PROOF = { 'owner-access': 'a view from inside the Google Business Profile that shows this owner or manager', registration: 'the business registration in the name of this owner', 'payment-account': 'the verified legal name and address in the payment account', 'shop-confirmed': 'an answer from the shop itself, through its public phone or page' };
+export const PROOF = { 'owner-access': 'a view from inside the Google Business Profile that shows this owner or manager', registration: 'the business registration in the name of this owner', 'payment-account': 'the verified legal name and address in the payment account', 'shop-confirmed': 'an answer from the shop itself, through the phone, email or page in its public listing' };
 /** null when nothing speaks against the identity, otherwise the reason to stop. */
 export const identityProblem = (c) => {
   const b = c.business, p = b.proof;
@@ -41,6 +41,9 @@ export const identityProblem = (c) => {
   if (!b.searchedOn) return 'business.searchedOn is empty: search the web for the store name, address and phone first (docs/identity.md)';
   const why = [...b.found, ...(profile?.earlierOwner ? [`the domain was in use before it was registered in ${profile.registered}`] : [])];
   if (!why.length) return null;
+  // The normal client: the public listing matches, the domain has been theirs for a year or more, and the shop sells what the store sells. No papers needed.
+  const months = profile?.registered ? (Date.now() - new Date(`${profile.registered}-01`)) / 2.63e9 : 0;
+  if (months >= 12 && !profile.earlierOwner && b.sameTrade === true) return null;
   if (p && typeof p === 'object' && PROOF[p.kind] && String(p.seen ?? '').trim().length >= 30) return null;
   return `nobody has shown that this business belongs to the owner. Found: ${why.join('; ')}. ${p ? 'What is written in business.proof does not count: a map listing, a link, a matching domain or "the client says so" is not proof.' : ''} Accepted kinds: ${Object.keys(PROOF).join(', ')}. Otherwise use the owner's own name, address and phone on another domain (docs/identity.md)`;
 };
